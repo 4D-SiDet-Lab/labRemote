@@ -14,7 +14,8 @@ set(SrcFiles AgilentPs.cpp
   RigolDP832.cpp
   Keithley24XX.cpp
   TTIMX180TPPs.cpp
-  TTITSX1820PPs.cpp)
+  TTITSX1820PPs.cpp
+  Bk16XXPs.cpp)
 
 add_library(PS SHARED ${SrcFiles})
 add_dependencies(PS COM)

@@ -9,6 +9,7 @@ include_directories( ../libGalil )
 include_directories( ../libZaber )
 include_directories( ../libWaferProb )
 include_directories( ../libScope )
+include_directories( ../libArduino )
 
 link_directories( ${CMAKE_BINARY_DIR}/lib )
 
@@ -31,8 +32,8 @@ foreach(target ${tools})
   get_filename_component(srcfile ${target} NAME)
 
   add_executable(${execname} ${srcfile})
-  target_link_libraries(${execname} -lCOM -lPS -lMETER -lLOAD -lDevCom)
-  add_dependencies(${execname} COM PS METER LOAD DevCom)
+  target_link_libraries(${execname} -lCOM -lPS -lMETER -lArduino -lLOAD -lDevCom)
+  add_dependencies(${execname} COM PS METER Arduino LOAD DevCom)
 
   if( ${ENABLE_SCOPE} )
     target_link_libraries(${execname} -lScope)
