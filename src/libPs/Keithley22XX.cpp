@@ -15,7 +15,7 @@ Keithley22XX::~Keithley22XX() {
 
 // TODO send/receive should be in prologix class
 void Keithley22XX::send(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
+//    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
     m_com->write(cmd);
@@ -23,7 +23,7 @@ void Keithley22XX::send(std::string cmd) {
 }
 
 std::string Keithley22XX::receive(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
+//    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
     m_com->write(cmd);
@@ -43,15 +43,18 @@ void Keithley22XX::init() {
                 return !std::isspace(ch);
                 }).base(), idn.end());
 
-    if(idn.find("Keithley instruments, 2231A-30-3, 0123456789ABCDEFGH, 1.01-1.04")==std::string::npos)
+    if(idn.find("Keithley instruments, 2231A-30-3")==std::string::npos)
         throw std::domain_error("Unknown power supply: "+idn);
-    return;
+    this->send("SYST:REM");
+    //this->send("APP:VOLT volt,0,0");
+    this->send("OUTP:ALL 0");
+
     // Prepare everything else
-    this->send("OUTPUT OFF");
-    this->send("*RST");
-    this->send(":TRIGGER:COUNT 1");
-    this->send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
-    this->send(":SYST:BEEP:STAT OFF");//disable beep
+//    this->send("*RST");
+//    this->send(":TRIGGER:COUNT 1");
+//    this->send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
+//    this->send(":SYST:BEEP:STAT OFF");//disable beep
+    return;
 }
 
 void Keithley22XX::turnOn() {
