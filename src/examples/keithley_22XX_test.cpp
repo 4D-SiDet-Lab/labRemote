@@ -27,10 +27,19 @@ int main(int argc, char*argv[]) {
     power_on =atoi(argv[5]); //Convert power string to int for later
     
     if(power_on){ //If power!=0, turn on and initiate
-      meter.turnOn();
       std::cout << "Keithley is turning on..." << std::endl;
-      meter.setVoltage(volt);
-      meter.setCurrent(cur);
+      for (unsigned int i=0; i<3; i++) {
+// power_on contains a channel mask,i.e. device channels 1,2,3 map on values equal 1,2,4, summ of second numbers deliver multiple channels on or off, i.e. 7 turns all channels on
+	if (power_on & (1 << i) ) {
+          meter.setVoltage(volt, i);
+          meter.setCurrent(cur, i);
+          meter.turnOn(i);
+        }
+      }
+      sleep(1);
+      for (unsigned int i=0; i<3; i++) {
+        std::cout << "Channel: " << i+1 << " Voltage: " << meter.getVoltage(i) << "[V] Current: " << meter.getCurrent(i) << "[A]" << std::endl;
+      }
     }
     else{ //If power=0 turn off
       meter.turnOff();

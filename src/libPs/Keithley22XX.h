@@ -33,18 +33,27 @@ class Keithley22XX : public GenericPs{
         void turnOff();
         bool isOn();
 
-        void setCurrent(double cur);
-	std::string getCurrent();
-	std::string getVoltage();
-	std::string volt;//="APP:VOLT 3,0,0";
-        void setVoltage(double volt);
-	std::string curr;//="APP:CURR 1,0,0";
-//        void setCompl(enum KeithleyMode, double protection);
+        void turnOn(unsigned int channel);
+        void turnOff(unsigned int channel);
+        bool isOn(unsigned int channel);
 
+        void setCurrent(double cur, unsigned int channel);
+	std::string getCurrent(unsigned int channel);
+	std::string getVoltage(unsigned int channel);
+        void setVoltage(double volt, unsigned int channel);
+
+        void setCurrent(double cur) {this->setCurrent(cur, 0);}
+	std::string getCurrent()  {return this->getCurrent(0);}
+	std::string getVoltage()  {return this->getVoltage(0);}
+        void setVoltage(double volt) {this->setVoltage(volt, 0);}
 
     private:
         SerialCom *m_com;
         unsigned m_addr;
+
+	std::array<double,3> m_volt;
+	std::array<double,3> m_cur;
+
 
         void send(std::string cmd);
         std::string receive(std::string cmd);

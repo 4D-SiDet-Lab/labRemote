@@ -61,19 +61,41 @@ void Keithley22XX::turnOn() {
     this->send("OUTPUT ON");
 }
 
+void Keithley22XX::turnOn(unsigned int channel) {
+    this->send("INST CH" + std::to_string(channel+1));
+    this->send("Chan:outp 1"); //Turns currently selected channel on
+}
+
 void Keithley22XX::turnOff() {
     this->send("OUTPUT OFF");
 }
 
-std::string Keithley22XX::getCurrent() {return std::string("Testing getCurrent");}
-std::string Keithley22XX::getVoltage() {return std::string("Testing getVoltage");}
-
-void Keithley22XX::setCurrent(double cur) {
-	this->send("APP:CURR " + std::to_string(cur) + ",0,0");
+void Keithley22XX::turnOff(unsigned int channel) {
+    this->send("INST CH" + std::to_string(channel+1));
+    this->send("Chan:outp 0"); //Turns currently selected channel off
 }
 
-void Keithley22XX::setVoltage(double volt) {
-	this->send("APP:VOLT " + std::to_string(volt) + ",0,0");
+std::string Keithley22XX::getVoltage(unsigned int channel) {
+    this->send("INST CH" + std::to_string(channel+1));
+    this->send("MEAS:VOLT?");
+    std::string result=this->receive("");//FETC:VOLT?");
+    return result.substr(0, result.length()-1);
+}
+std::string Keithley22XX::getCurrent(unsigned int channel) {
+    this->send("INST CH" + std::to_string(channel+1));
+    this->send("MEAS:CURR?");
+    std::string result=this->receive("");//FETC:CURR?");
+    return result.substr(0, result.length()-1);
+}
+
+void Keithley22XX::setCurrent(double cur, unsigned int channel) {
+	m_cur[channel] = cur;
+	this->send("APP:CURR " + std::to_string(m_cur[0]) + ","+ std::to_string(m_cur[1]) + ","+ std::to_string(m_cur[2]));
+}
+
+void Keithley22XX::setVoltage(double volt, unsigned int channel) {
+	m_volt[channel] = volt;
+	this->send("APP:VOLT " + std::to_string(m_volt[0]) + ","+ std::to_string(m_volt[1]) + ","+ std::to_string(m_volt[2]) );
 }
 
 /*
