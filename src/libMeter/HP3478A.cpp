@@ -41,6 +41,7 @@ std::string HP3478A::receive(std::string cmd) {
 
 //All these settings uses digit_mode="N5" ( 5 1/2 digit mode; best noise rejection, but slowest reading rate).
 std::string HP3478A::setSense(enum HPMode mode) {
+	std::string temp = "";
 	switch (mode) {
 		case HPMode::SETTING:  //currently not working
 			this->send("\"S\"");
@@ -84,8 +85,10 @@ std::string HP3478A::setSense(enum HPMode mode) {
 			break;
 		default:
 			logger(logERROR) << __PRETTY_FUNCTION__ << " : Unknown mode!";
+			temp = std::string(__PRETTY_FUNCTION__) + " : Unknown model";
 			break;
 	}
+	return temp;
 }
 
 
