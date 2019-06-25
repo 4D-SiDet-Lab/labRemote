@@ -14,6 +14,7 @@
 #include <chrono>
 #include <iomanip>
 #include <sstream>
+#include <array>
 
 #include "SerialCom.h"
 #include "GenericPs.h"
