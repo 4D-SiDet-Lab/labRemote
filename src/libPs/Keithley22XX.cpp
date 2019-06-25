@@ -6,7 +6,11 @@
 Keithley22XX::Keithley22XX(std::string dev, unsigned addr) {
     m_com = new SerialCom(dev, B9600); // 115200);
     m_addr = addr;
-    m_com->write("++auto 0\n\r");
+//    m_com->write("++auto 0\n\r");
+    for(unsigned int i=0; i<3; i++) {
+        m_volt[i] = 0.0;
+        m_cur[i] = 0.0;
+    }
 }
 
 Keithley22XX::~Keithley22XX() {
