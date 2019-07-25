@@ -12,10 +12,12 @@ set(SrcFiles DeviceCom.cpp
 
   ComIOException.cpp
   NotSupportedException.cpp
+  ChecksumException.cpp
 
   ClimateSensor.cpp
   #BME280.cpp
   HIH6130.cpp
+  SHT85.cpp
 
   DACDevice.cpp
   DAC5574.cpp
