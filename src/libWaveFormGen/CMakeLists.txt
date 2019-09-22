@@ -1,15 +1,10 @@
 #
 # Prepare the library
-
-# Add the headers
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libCom/ )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libUtils/ )
-
-# Add all *.c* files as source code
-set(SrcFiles PG8133A.cpp
-  WF33120A.cpp)
-
-add_library(WAVEFORMGEN SHARED ${SrcFiles})
-add_dependencies(WAVEFORMGEN COM)
-target_link_libraries(WAVEFORMGEN COM)
+add_library(WaveFormGen SHARED)
+target_sources(WaveFormGen
+  PRIVATE
+  PG8133A.cpp
+  WF33120A.cpp
+  )
+target_link_libraries(WaveFormGen PRIVATE Com Utils)
+target_include_directories(Meter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

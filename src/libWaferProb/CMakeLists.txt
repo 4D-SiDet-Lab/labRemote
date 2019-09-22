@@ -1,20 +1,25 @@
-if ( ${libGalil_FOUND} AND ${libZaber_FOUND} )
-  # Add the headers
-  include_directories( ./ )
-  include_directories( ../libGalil )
-  include_directories( ../libZaber )
-
-  # Add all *.c* files as source code
-  file(GLOB SrcFiles *.c*)
-  add_library(WaferProb SHARED ${SrcFiles})
-  target_link_libraries(WaferProb Galil Zaber)
-
-  # Tell rest of labRemote that the library exists
-  set(libWaferProb_FOUND TRUE PARENT_SCOPE)
-else()
+if ( NOT "${libGalil_FOUND}" )
   message("Disabling libWaferProb due to missing dependencies")
   message(" libGalil = ${libGalil_FOUND}")
-  message(" libZaber = ${libZaber_FOUND}")
 
   set(libWaferProb_FOUND FALSE PARENT_SCOPE)
+  return()
 endif()
+
+#
+#
+add_library(WaferProb SHARED)
+target_sources(WaferProb
+  PRIVATE
+  ControllerBase.cpp
+  ControllerGalil.cpp
+  ControllerZaber.cpp
+  Handler.cpp    
+  Helper.cpp
+  MotionController.cpp
+  )
+
+target_link_libraries(WaferProb Galil Zaber)
+
+# Tell rest of labRemote that the library exists
+set(libWaferProb_FOUND TRUE PARENT_SCOPE)

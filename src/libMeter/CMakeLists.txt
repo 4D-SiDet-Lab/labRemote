@@ -1,18 +1,11 @@
-#
-# Prepare the library
-
-# Add the headers
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libCom )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libUtils )
-
-# Add all *.c* files as source code
-set(SrcFiles
+add_library(Meter SHARED)
+target_sources(Meter
+  PRIVATE
   Keithley2000.cpp
   Fluke8842.cpp
   HP3478A.cpp
-  PM6680)
+  PM6680.cpp
+  )
+target_link_libraries(Meter PRIVATE Com Utils)
+target_include_directories(Meter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_library(METER SHARED ${SrcFiles})
-add_dependencies(METER COM)
-target_link_libraries(METER COM)

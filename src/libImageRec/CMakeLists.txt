@@ -13,12 +13,8 @@ else()
 endif()
 
 if ( ${OpenCV_FOUND} AND ${OpenCV_xfeatures2d_FOUND} )
-  # Add the headers
-  include_directories( ./ )
-
-  # Add all *.c* files as source code
-  file(GLOB SrcFiles *.c*)
-  add_library(ImageRec SHARED ${SrcFiles})
+  add_library(ImageRec SHARED)
+  target_sources(ImageRec PRIVATE OpenCVHelper.cpp)
   target_link_libraries(ImageRec ${OpenCV_LIBS})
 
   # Tell rest of labRemote that the library exists

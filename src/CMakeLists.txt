@@ -24,7 +24,6 @@ add_compile_options(-Wall)
 add_compile_options(-fPIC)
 add_compile_options(-pthread)
 add_compile_options(-m64)
-add_compile_options(-I/usr/include/root)
 
 #
 # Check dependencies
@@ -46,7 +45,7 @@ endif()
 
 #
 # Add libraries
-add_subdirectory(libPs)
+add_subdirectory(libPS)
 add_subdirectory(libMeter)
 add_subdirectory(libLoad)
 add_subdirectory(libCom)
