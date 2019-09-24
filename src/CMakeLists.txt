@@ -17,13 +17,6 @@ if(CMAKE_BUILD_TYPE MATCHES Debug)
 else()
   add_compile_options(-O2)
 endif()
-add_compile_options(-Wfatal-errors)
-add_compile_options(-Wno-deprecated)
-add_compile_options(-std=c++11)
-add_compile_options(-Wall)
-add_compile_options(-fPIC)
-add_compile_options(-pthread)
-add_compile_options(-m64)
 
 #
 # Check dependencies
