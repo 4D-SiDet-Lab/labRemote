@@ -4,7 +4,7 @@ add_library(DevCom SHARED)
 target_sources(DevCom
   PRIVATE
   DeviceCom.cpp
-  #UIOCom.cpp
+  UIOCom.cpp
 
   I2CCom.cpp
   I2CDevCom.cpp
