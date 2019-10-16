@@ -29,7 +29,7 @@ void usage(char *argv[]) {
   std::cerr << " -c, --channel Ch  Set PS channel to work on to Ch (default: " << channel << ")" << std::endl;
   std::cerr << " -p, --port        Set serial port to which the PS is connected to (default: " << port << ")" << std::endl;
   std::cerr << " -g, --gpib        Set GPIB adress to which the PS is connected to (default: " << gpib << ")" << std::endl;
-  std::cerr << " --debug           Enable more verbose printout"  << std::endl;
+  std::cerr << " -d, --debug       Enable more verbose printout"  << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "" << std::endl;
 }
@@ -50,11 +50,12 @@ int main(int argc, char*argv[]) {
       {"channel",  required_argument, 0,  'c' },
       {"port",     required_argument, 0,  'p' },
       {"gpib",     required_argument, 0,  'g' },
-      {"debug",    required_argument, 0,  DEBUG_OPTION },
+      {"debug",    no_argument      , 0,  'd' },
       {0,          0,                 0,  0 }
     };
     
-    c = getopt_long(argc, argv, "c:p:g:", long_options, &option_index);
+    c = getopt_long(argc, argv, "c:p:g:d", long_options, &option_index);
+
     if (c == -1)
       break;
 
@@ -68,8 +69,8 @@ int main(int argc, char*argv[]) {
     case 'g':
       gpib = atoi(optarg);
       break;
-    case DEBUG_OPTION:
-      loglevel = logDEBUG;
+    case 'd':
+      loglevel = logDEBUG2;
       break;
     default:
       std::cerr << "Invalid option supplied. Aborting." << std::endl;
@@ -100,6 +101,8 @@ int main(int argc, char*argv[]) {
     std::cout << " USB port: " << port << std::endl;
     std::cout << " PS channel: " << channel << std::endl;
     std::cout << " GPIB adress: " << gpib << std::endl;
+    
+    std::cout << "Command: " << command << std::endl;
   }
 
   //Initialize PS communication
