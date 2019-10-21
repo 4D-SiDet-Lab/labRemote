@@ -22,6 +22,7 @@ target_sources(DevCom
   SHT85.cpp
 
   DACDevice.cpp
+  DAC5571.cpp
   DAC5574.cpp
   MCP4801.cpp
   #LTC2666.cpp
@@ -30,6 +31,9 @@ target_sources(DevCom
   AD799X.cpp
   MAX11619.cpp
   #LTC2333.cpp
+
+  IOExpander.cpp
+  MCP23008.cpp
 
   #AD5160.cpp
 
