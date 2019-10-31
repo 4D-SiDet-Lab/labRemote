@@ -15,6 +15,7 @@ target_sources(DevCom
   ComIOException.cpp
   NotSupportedException.cpp
   ChecksumException.cpp
+  OutOfRangeException.cpp
 
   ClimateSensor.cpp
   #BME280.cpp
