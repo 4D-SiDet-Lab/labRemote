@@ -31,10 +31,12 @@ target_sources(DevCom
   ADCDevice.cpp
   AD799X.cpp
   MAX11619.cpp
+  MCP3425.cpp
   #LTC2333.cpp
 
   IOExpander.cpp
   MCP23008.cpp
+  MCP23017.cpp
 
   #AD5160.cpp
 

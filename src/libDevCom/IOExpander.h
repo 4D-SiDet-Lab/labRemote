@@ -14,11 +14,12 @@ public:
 
 
   // bit operations
-  virtual void setIO(uint32_t bit, bool output) =0;
-  virtual void write(uint32_t bit, bool value) =0;
-  virtual bool read(uint32_t bit) =0;
+  void setIO(uint32_t bit, bool output);
+  void write(uint32_t bit, bool value);
+  bool read(uint32_t bit);
   
   // block operations
+  virtual uint32_t getIO() =0;
   virtual void setIO(uint32_t output) =0;
   virtual void write(uint32_t value) =0;
   virtual uint32_t read() =0;

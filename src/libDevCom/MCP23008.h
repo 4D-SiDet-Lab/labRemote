@@ -23,11 +23,8 @@ public:
   MCP23008(std::shared_ptr<I2CCom> com);
   virtual ~MCP23008() =default;
 
-  virtual void setIO(uint32_t bit, bool output);
-  virtual void write(uint32_t bit, bool value);
-  virtual bool read(uint32_t bit);
-  
-  virtual void setIO(uint32_t output);
+  virtual uint32_t getIO();
+  virtual void setIO(uint32_t input);
   virtual void write(uint32_t value);
   virtual uint32_t read();
 
