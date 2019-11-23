@@ -159,7 +159,7 @@ uint32_t I2CDevCom::read_reg32(uint32_t address)
   msgs[0].buf = inbuf;
 
   msgs[1].addr = deviceAddr();
-  msgs[1].flags = I2C_M_RD | I2C_M_NOSTART;
+  msgs[1].flags = I2C_M_RD;
   msgs[1].len = 4;
   msgs[1].buf = outbuf;
 
@@ -185,7 +185,7 @@ uint16_t I2CDevCom::read_reg16(uint32_t address)
   msgs[0].buf = inbuf;
 
   msgs[1].addr = deviceAddr();
-  msgs[1].flags = I2C_M_RD | I2C_M_NOSTART;
+  msgs[1].flags = I2C_M_RD;
   msgs[1].len = 2;
   msgs[1].buf = outbuf;
 
@@ -211,7 +211,7 @@ uint8_t  I2CDevCom::read_reg8 (uint32_t address)
   msgs[0].buf = inbuf;
 
   msgs[1].addr = deviceAddr();
-  msgs[1].flags = I2C_M_RD | I2C_M_NOSTART;
+  msgs[1].flags = I2C_M_RD;
   msgs[1].len = 1;
   msgs[1].buf = outbuf;
 
