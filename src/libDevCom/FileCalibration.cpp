@@ -22,7 +22,7 @@ FileCalibration::FileCalibration(const std::string& path)
 FileCalibration::~FileCalibration()
 { }
 
-double FileCalibration::calibrate(uint32_t counts)
+double FileCalibration::calibrate(int32_t counts)
 {
   for(uint32_t i=0; i<m_counts.size()-1; i++)
     {
@@ -32,7 +32,7 @@ double FileCalibration::calibrate(uint32_t counts)
   return 0.;
 }
   
-uint32_t FileCalibration::uncalibrate(double value)
+int32_t FileCalibration::uncalibrate(double value)
 {
   for(uint32_t i=0; i<m_values.size()-1; i++)
     {

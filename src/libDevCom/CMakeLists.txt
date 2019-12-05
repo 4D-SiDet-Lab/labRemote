@@ -33,7 +33,7 @@ target_sources(DevCom
   MAX11619.cpp
   MCP3425.cpp
   #LTC2333.cpp
-
+  MCP3428.cpp
   IOExpander.cpp
   MCP23008.cpp
   MCP23017.cpp
@@ -46,6 +46,7 @@ target_sources(DevCom
   DummyCalibration.cpp
   LinearCalibration.cpp
   FileCalibration.cpp  
+  GainCalibration.cpp
   )
 target_include_directories(DevCom PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

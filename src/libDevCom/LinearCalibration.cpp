@@ -2,15 +2,15 @@
 
 #include <cmath>
 
-LinearCalibration::LinearCalibration(double reference, uint32_t max)
-  : m_reference(reference), m_max(max)
+LinearCalibration::LinearCalibration(uint32_t max, double reference_max, double reference_min)
+  : m_reference_max(reference_max), m_reference_min(reference_min), m_max(max)
 { }
 
 LinearCalibration::~LinearCalibration()
 { }
 
-double LinearCalibration::calibrate(uint32_t counts)
-{ return (double)counts/m_max*m_reference; }
+double LinearCalibration::calibrate(int32_t counts)
+{ return (double)counts/m_max*(m_reference_max-m_reference_min); }
 
-uint32_t LinearCalibration::uncalibrate(double value)
-{ return round(value*m_max/m_reference); }
+int32_t LinearCalibration::uncalibrate(double value)
+{ return round(value*m_max/(m_reference_max-m_reference_min)); }

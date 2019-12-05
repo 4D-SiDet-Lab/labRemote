@@ -6,14 +6,15 @@
 class LinearCalibration : public DeviceCalibration
 {
 public:
-  LinearCalibration(double reference, uint32_t max);
+  LinearCalibration(uint32_t max, double reference_max, double reference_min = 0);
   virtual ~LinearCalibration();
 
-  virtual double calibrate(uint32_t counts);
-  virtual uint32_t uncalibrate(double value);
+  virtual double calibrate(int32_t counts);
+  virtual int32_t uncalibrate(double value);
 
 private:
-  double m_reference;
+  double m_reference_max;
+  double m_reference_min;
   uint32_t m_max;
 };
 
