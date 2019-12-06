@@ -30,7 +30,7 @@ int32_t MAX11619::readCount(uint8_t ch)
   return (chvalue>>2)&0x3FF;
 }
 
-void MAX11619::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void MAX11619::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   m_com->write_block({0x18,0xF9});
 

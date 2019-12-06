@@ -3,17 +3,9 @@
 #include "LinearCalibration.h"
 #include "NotSupportedException.h"
 #include <cmath>
-/*
-const std::map<MCP3428::BitRes, MCP3428BitResInfo> MCP3428::BitResInfo = 
-  {
-   {MCP3428::BitRes::12Bit, MCP3428BitResInfo({.MaxValue=0xFFF}) },
-   {MCP3428::BitRes::14Bit, MCP3428BitResInfo({.MaxValue=0x3FFF}) },
-   {MCP3428::BitRes::16Bit, MCP3428BitResInfo({.MaxValue=0xFFFF}) },
-*/
 
-
-MCP3428::MCP3428(double reference, nr_bit bit_res, conversion conv_mode, gain_PGA PGA, std::shared_ptr<I2CCom> com)
-  : ADCDevice(std::make_shared<LinearCalibration>((uint16_t)pow(2,bit_res), reference, -reference)), m_bit_res(bit_res), m_conv_mode(conv_mode), m_PGA(PGA), m_com(com)
+MCP3428::MCP3428(nr_bit bit_res, conversion conv_mode, gain_PGA PGA, std::shared_ptr<I2CCom> com)
+  : ADCDevice(std::make_shared<LinearCalibration>(2.048, (uint16_t)pow(2,bit_res - 1))), m_bit_res(bit_res), m_conv_mode(conv_mode), m_PGA(PGA), m_com(com)
 { }
 
 MCP3428::~MCP3428()
@@ -71,12 +63,15 @@ int32_t  MCP3428::readCount()
     {
     case e12_bit:
       chcount = 0x0FFF & chresult;
+      chcount = ((int32_t)(chcount << 20) >> 20);
       break;
     case e14_bit:
       chcount = 0x3FFF & chresult;
+      chcount = ((int32_t)(chcount << 18) >> 18);
       break;
     case e16_bit:
       chcount = 0xFFFF & chresult;
+      chcount = ((int32_t)(chcount << 16) >> 16);
       break;
     default:
       throw NotSupportedException("Model not supported by MCP3428");
@@ -148,7 +143,7 @@ int32_t MCP3428::readCount(uint8_t ch)
 	  break;
 	case e16_bit:
 	  chcount = 0xFFFF & chresult;
-          chcount = ((int32_t)(chcount << 16));
+          chcount = ((int32_t)(chcount << 16) >> 16);
 	  break;
 	default:
 	  throw NotSupportedException("Model not supported by MCP3428");
@@ -161,7 +156,7 @@ int32_t MCP3428::readCount(uint8_t ch)
   return chcount;
 }
 
-void MCP3428::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void MCP3428::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   //Clear counts table
   counts.clear();
@@ -221,12 +216,15 @@ void MCP3428::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& 
 	  {
 	  case e12_bit:
 	    counts[i] = 0x0FFF & chresult;
+            counts[i] = ((int32_t)(counts[i] << 20) >> 20);
 	    break;
 	  case e14_bit:
 	    counts[i] = 0x3FFF & chresult;
+            counts[i] = ((int32_t)(counts[i] << 18) >> 18);
 	    break;
 	  case e16_bit:
 	    counts[i] = 0xFFFF & chresult;
+            counts[i] = ((int32_t)(counts[i] << 16) >> 16);
 	    break;
 	  default:
 	    throw NotSupportedException("Model not supported by MCP3428");

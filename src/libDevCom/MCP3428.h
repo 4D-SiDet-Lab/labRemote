@@ -23,13 +23,13 @@ public:
   enum gain_PGA {e_x1 = 0, e_x2 = 1, e_x4 = 2, e_x8 = 3};
 
   //Initialisation of ADC
-  MCP3428(double reference, nr_bit bit_res, conversion conv_mode, gain_PGA PGA, std::shared_ptr<I2CCom> com);
+  MCP3428(nr_bit bit_res, conversion conv_mode, gain_PGA PGA, std::shared_ptr<I2CCom> com);
   virtual ~MCP3428();
 
   //Read value from ADC
   virtual int32_t readCount();
   virtual int32_t readCount(uint8_t ch);
-  virtual void 	 readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data);
+  virtual void 	 readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data);
 
 private:
 

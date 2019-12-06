@@ -61,7 +61,7 @@ int32_t AD799X::readCount(uint8_t ch)
   return chcounts;
 }
 
-void AD799X::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void AD799X::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   uint8_t chmask=0;
   for(uint8_t ch : chs)

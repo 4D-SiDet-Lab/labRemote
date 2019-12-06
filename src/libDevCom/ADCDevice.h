@@ -24,7 +24,7 @@ public:
 
   virtual int32_t readCount() =0;
   virtual int32_t readCount(uint8_t ch) =0;
-  virtual void readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data) =0;
+  virtual void readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data) =0;
 
 private:
   std::shared_ptr<DeviceCalibration> findCalibration(uint8_t ch) const;
