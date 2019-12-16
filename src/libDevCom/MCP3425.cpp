@@ -12,19 +12,19 @@ MCP3425::MCP3425(std::shared_ptr<I2CCom> com)
   m_com->write_reg8(0x18);
 }
 
-uint32_t MCP3425::readCount()
+int32_t MCP3425::readCount()
 {
-  uint16_t value=m_com->read_reg16();
+  int16_t value=m_com->read_reg16();
   return value&0x7FFF;
 }
 
-uint32_t MCP3425::readCount(uint8_t ch)
+int32_t MCP3425::readCount(uint8_t ch)
 {
   if(ch!=0) throw OutOfRangeException(ch,0,0);
   return readCount();
 }
 
-void MCP3425::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void MCP3425::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   for(uint8_t ch : chs)
     {

@@ -12,13 +12,13 @@ DAC5574::DAC5574(float reference, std::shared_ptr<I2CCom> com)
 DAC5574::~DAC5574()
 { }
 
-void DAC5574::setCount(uint32_t counts)
+void DAC5574::setCount(int32_t counts)
 {
   m_com->write_block({static_cast<uint8_t>((counts>>0)&0xFF),
 	0x00});
 }
 
-void DAC5574::setCount(uint8_t ch, uint32_t counts)
+void DAC5574::setCount(uint8_t ch, int32_t counts)
 {
   uint8_t controlbyte=0x10|(ch<<1);
   m_com->write_block({controlbyte,
@@ -26,7 +26,7 @@ void DAC5574::setCount(uint8_t ch, uint32_t counts)
 	0x00});
 }
 
-void DAC5574::setCount(const std::vector<uint8_t>& chs, const std::vector<uint32_t>& counts)
+void DAC5574::setCount(const std::vector<uint8_t>& chs, const std::vector<int32_t>& counts)
 {
   if(chs.size()==1)
     { // only one
@@ -50,17 +50,17 @@ void DAC5574::setCount(const std::vector<uint8_t>& chs, const std::vector<uint32
     }
 }
 
-uint32_t DAC5574::readCount()
+int32_t DAC5574::readCount()
 {
   return m_com->read_reg16()>>8;
 }
  
-uint32_t DAC5574::readCount(uint8_t ch)
+int32_t DAC5574::readCount(uint8_t ch)
 {
   return m_com->read_reg16(ch<<1)>>8;
 }
  
-void DAC5574::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data)
+void DAC5574::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data)
 {
   data.clear();
   for(uint8_t ch : chs)

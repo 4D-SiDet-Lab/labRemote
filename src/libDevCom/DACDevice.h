@@ -18,13 +18,13 @@ public:
   void setCalibration(std::shared_ptr<DeviceCalibration> calibration);
   void setCalibration(uint8_t ch, std::shared_ptr<DeviceCalibration> calibration);
 
-  virtual void setCount(uint32_t counts) =0;
-  virtual void setCount(uint8_t ch, uint32_t counts) =0;
-  virtual void setCount(const std::vector<uint8_t>& chs, const std::vector<uint32_t>& counts) =0;
+  virtual void setCount(int32_t counts) =0;
+  virtual void setCount(uint8_t ch, int32_t counts) =0;
+  virtual void setCount(const std::vector<uint8_t>& chs, const std::vector<int32_t>& counts) =0;
 
-  virtual uint32_t readCount() =0;
-  virtual uint32_t readCount(uint8_t ch) =0;
-  virtual void readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data) =0;
+  virtual int32_t readCount() =0;
+  virtual int32_t readCount(uint8_t ch) =0;
+  virtual void readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data) =0;
 
   double set(double value);
   double set(uint8_t ch, double value);
