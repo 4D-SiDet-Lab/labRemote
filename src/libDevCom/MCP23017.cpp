@@ -14,7 +14,7 @@ uint32_t MCP23017::getIO()
 { 
   uint16_t ioa=m_com->read_reg8(MCP23017_IODIRA);
   uint16_t iob=m_com->read_reg8(MCP23017_IODIRB);
-  return (iob<<8)&(ioa<<0);
+  return (iob<<8)|(ioa<<0);
 }
 
 void MCP23017::setIO(uint32_t output)
@@ -33,6 +33,6 @@ uint32_t MCP23017::read()
 { 
   uint16_t reada=m_com->read_reg8(MCP23017_OLATA);
   uint16_t readb=m_com->read_reg8(MCP23017_OLATB);
-  return (readb<<8)&(reada<<0);
+  return (readb<<8)|(reada<<0);
 }
 
