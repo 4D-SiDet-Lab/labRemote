@@ -5,8 +5,16 @@
 
 #include <cmath>
 
-MCP3428::MCP3428(nr_bit bit_res, conversion conv_mode, gain_PGA PGA, std::shared_ptr<I2CCom> com)
-  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,PGA), (uint16_t)pow(2,bit_res - 1))), m_bit_res(bit_res), m_conv_mode(conv_mode), m_PGA(PGA), m_com(com)
+MCP3428::MCP3428(Resolution bit_res, ConversionMode conv_mode, Gain gain, std::shared_ptr<I2CCom> com)
+  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,gain),
+						  (uint16_t)pow(2,bit_res - 1))),
+    m_resolution(bit_res), m_conv_mode(conv_mode), m_gain(gain), m_com(com)
+{ }
+
+MCP3428::MCP3428(std::shared_ptr<I2CCom> com)
+  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,Gain::x1),
+						    (uint16_t)pow(2,Resolution::bit16 - 1))),
+    m_resolution(Resolution::bit16), m_conv_mode(ConversionMode::Shot), m_gain(Gain::x1), m_com(com)
 { }
 
 MCP3428::~MCP3428()
@@ -17,15 +25,15 @@ int32_t  MCP3428::readCount()
 {
   //Resolution bit
   uint8_t bit;
-  switch(m_bit_res)
+  switch(m_resolution)
     {
-    case e12_bit:
+    case bit12:
       bit = 0;
       break;
-    case e14_bit:
+    case bit14:
       bit = 1;
       break;
-    case e16_bit:
+    case bit16:
       bit = 2;
       break;
     default:
@@ -34,7 +42,7 @@ int32_t  MCP3428::readCount()
     }
 
   //Configuration register
-  uint8_t vConfig = 0x80|(m_conv_mode << 4)|(bit << 2)|m_PGA;
+  uint8_t vConfig = 0x80|(m_conv_mode << 4)|(bit << 2)|m_gain;
 
   //Write on configuration register
   m_com->write_reg8(vConfig);
@@ -43,20 +51,17 @@ int32_t  MCP3428::readCount()
   std::vector<uint8_t>data(3);
 
   //Wait until the read value is not ready
-  bool ready = 0;
-  while(ready != 1)
+  bool ready = false;
+  while(!ready)
     {
       m_com->read_block(0x7F&vConfig,data);
 
       //Test if the conversion result is ready
       if ((data[2]&0x80) == 0x00)
-	{
-	  ready = 1;
-	}
+	ready = true;
     }
 
-
-  int32_t chcount = (data[0]<<8)|(data[1]<<0);
+  int16_t chcount = (data[0]<<8)|(data[1]<<0);
   return chcount;
 }
 
@@ -68,15 +73,15 @@ int32_t MCP3428::readCount(uint8_t ch)
 
   //Resolution bit
   uint8_t bit;
-  switch(m_bit_res)
+  switch(m_resolution)
     {
-    case e12_bit:
+    case bit12:
       bit = 0;
       break;
-    case e14_bit:
+    case bit14:
       bit = 1;
       break;
-    case e16_bit:
+    case bit16:
       bit = 2;
       break;
     default:
@@ -86,7 +91,7 @@ int32_t MCP3428::readCount(uint8_t ch)
 
   //Configuration register
   uint8_t vConfig = 0;
-  vConfig = 0x80|(ch<<5)|(m_conv_mode << 4)|(bit << 2)|m_PGA;
+  vConfig = 0x80|(ch<<5)|(m_conv_mode << 4)|(bit << 2)|m_gain;
 
   //Write on configuration register
   m_com->write_reg8(vConfig);
@@ -105,7 +110,7 @@ int32_t MCP3428::readCount(uint8_t ch)
 	ready = true;
     }
     
-  int32_t chcount = (data[0]<<8)|(data[1]<<0);
+  int16_t chcount = (data[0]<<8)|(data[1]<<0);
   return chcount;
 }
 
