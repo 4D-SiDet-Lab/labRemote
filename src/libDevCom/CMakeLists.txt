@@ -26,7 +26,7 @@ target_sources(DevCom
   DAC5571.cpp
   DAC5574.cpp
   MCP4801.cpp
-  #LTC2666.cpp
+  AD56X9.cpp
 
   ADCDevice.cpp
   AD799X.cpp
