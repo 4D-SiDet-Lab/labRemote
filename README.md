@@ -7,7 +7,7 @@ Create new branch with your initials and short description, for example `jd_mybr
 To start with:
 ```shell
 mkdir build; cd build
-cmake ..
+cmake .. # On CentOS, use the cmake3 command
 make -j4
 ```
 

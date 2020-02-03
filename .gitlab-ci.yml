@@ -3,7 +3,7 @@ image: centos:7
 before_script:
 - yum -y install epel-release
 - yum -y install make gcc gcc-c++ autoconf
-- yum -y install cmake
+- yum -y install cmake3
 - yum -y install json-devel
 
 build-bare:
@@ -11,7 +11,7 @@ build-bare:
   - echo "Hello World"
   - mkdir build
   - cd build
-  - cmake ..
+  - cmake3 ..
   - make
 
 build:
@@ -34,5 +34,5 @@ build:
   - popd  
   - mkdir build
   - cd build
-  - cmake ..
+  - cmake3 ..
   - make

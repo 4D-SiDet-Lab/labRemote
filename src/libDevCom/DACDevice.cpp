@@ -29,14 +29,14 @@ double DACDevice::set(double value)
 
 double DACDevice::set(uint8_t ch, double value)
 {
-  uint32_t counts=findCalibration(ch)->uncalibrate(value);
+  int32_t counts=findCalibration(ch)->uncalibrate(value);
   setCount(ch, counts);
   return findCalibration(ch)->calibrate(counts);
 }
 
 void DACDevice::set(const std::vector<uint8_t>& chs, const std::vector<double>& values)
 {
-  std::vector<uint32_t> counts;
+  std::vector<int32_t> counts;
   for(uint32_t i=0;i<chs.size();i++)
     counts.push_back(findCalibration(chs[i])->uncalibrate(values[i]));
   setCount(chs, counts);
@@ -50,7 +50,7 @@ double DACDevice::read(uint8_t ch)
 
 void DACDevice::read(const std::vector<uint8_t>& chs, std::vector<double>& data)
 {
-  std::vector<uint32_t> counts(chs.size());
+  std::vector<int32_t> counts(chs.size());
   readCount(chs, counts);
 
   data.clear();

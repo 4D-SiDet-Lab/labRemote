@@ -2,8 +2,8 @@
 
 #include <cmath>
 
-double DummyCalibration::calibrate(uint32_t counts)
+double DummyCalibration::calibrate(int32_t counts)
 { return counts; }
 
-uint32_t DummyCalibration::uncalibrate(double value)
+int32_t DummyCalibration::uncalibrate(double value)
 { return round(value); }

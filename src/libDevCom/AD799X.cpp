@@ -20,7 +20,7 @@ AD799X::AD799X(double reference, Model model, std::shared_ptr<I2CCom> com)
 AD799X::~AD799X()
 { }
 
-uint32_t AD799X::readCount()
+int32_t AD799X::readCount()
 {
   std::vector<uint8_t> data(2);
   m_com->read_block(0x0, data);
@@ -32,7 +32,7 @@ uint32_t AD799X::readCount()
   return chcounts;
 }
 
-uint32_t AD799X::readCount(uint8_t ch)
+int32_t AD799X::readCount(uint8_t ch)
 {
   uint8_t chmask=0;
 
@@ -61,7 +61,7 @@ uint32_t AD799X::readCount(uint8_t ch)
   return chcounts;
 }
 
-void AD799X::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void AD799X::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   uint8_t chmask=0;
   for(uint8_t ch : chs)

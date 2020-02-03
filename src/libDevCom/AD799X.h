@@ -23,9 +23,9 @@ public:
   AD799X(double reference, Model model, std::shared_ptr<I2CCom> com);
   virtual ~AD799X();
 
-  virtual uint32_t readCount();
-  virtual uint32_t readCount(uint8_t ch);
-  virtual void     readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data);
+  virtual int32_t readCount();
+  virtual int32_t readCount(uint8_t ch);
+  virtual void     readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data);
 
 private:
   // Model information

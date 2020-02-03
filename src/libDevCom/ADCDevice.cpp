@@ -28,7 +28,7 @@ double ADCDevice::read(uint8_t ch)
 
 void ADCDevice::read(const std::vector<uint8_t>& chs, std::vector<double>& data)
 {
-  std::vector<uint32_t> counts(chs.size());
+  std::vector<int32_t> counts(chs.size());
   readCount(chs, counts);
 
   data.clear();

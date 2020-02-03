@@ -15,9 +15,9 @@ public:
   MAX11619(double reference, std::shared_ptr<SPICom> com);
   virtual ~MAX11619();
 
-  virtual uint32_t readCount();
-  virtual uint32_t readCount(uint8_t ch);
-  virtual void     readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& data);
+  virtual int32_t readCount();
+  virtual int32_t readCount(uint8_t ch);
+  virtual void     readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data);
 
 private:
   std::shared_ptr<SPICom> m_com;

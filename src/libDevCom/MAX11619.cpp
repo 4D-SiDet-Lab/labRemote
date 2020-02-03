@@ -12,14 +12,14 @@ MAX11619::MAX11619(double reference, std::shared_ptr<SPICom> com)
 MAX11619::~MAX11619()
 { }
 
-uint32_t MAX11619::readCount()
+int32_t MAX11619::readCount()
 {
   m_com->write_block({0x18,0xF9});
 
   return (m_com->read_reg16(16)>>2)&0x3FF;
 }
 
-uint32_t MAX11619::readCount(uint8_t ch)
+int32_t MAX11619::readCount(uint8_t ch)
 {
   m_com->write_block({0x18,0xF9});
 
@@ -30,7 +30,7 @@ uint32_t MAX11619::readCount(uint8_t ch)
   return (chvalue>>2)&0x3FF;
 }
 
-void MAX11619::readCount(const std::vector<uint8_t>& chs, std::vector<uint32_t>& counts)
+void MAX11619::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& counts)
 {
   m_com->write_block({0x18,0xF9});
 

@@ -1,30 +1,25 @@
-
 #
 # Find libpico
 find_package(Pico)
 
-set(ENABLE_SCOPE ${LIBPICO_FOUND} CACHE BOOL "Enable libScope")
-
-if ( NOT "${ENABLE_SCOPE}" )
+if ( NOT "${LIBPICO_FOUND}" )
   message("Disabling libScope due to missing libpico")
+  message(" libpico = ${LIBPICO_FOUND}")
+  set(libScope_FOUND FALSE PARENT_SCOPE)
   return()
 endif()
 
 #
 # Prepare the library
-
-# Add the headers
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libCom )
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libUtils )
-
-# Add all *.c* files as source code
-set(SrcFiles PicoScope.cpp
+add_library(Scope SHARED)
+target_sources(Scope
+  PRIVATE
+  PicoScope.cpp
   PS6000.cpp
   Tektronix654C.cpp
-)
+  )
+target_include_directories(Scope PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${LIBPICO_INCLUDE_DIR} )
+target_link_libraries(Scope PRIVATE Com Utils ${LIBPICO_LIBRARIES})
 
-include_directories( ${LIBPICO_INCLUDE_DIR} )
-add_library(Scope SHARED ${SrcFiles})
-target_link_libraries(Scope COM ${LIBPICO_LIBRARIES})
-add_dependencies(Scope COM)
+# Tell rest of labRemote that the library exists
+set(libScope_FOUND TRUE PARENT_SCOPE)
