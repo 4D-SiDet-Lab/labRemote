@@ -14,14 +14,16 @@
 #include <chrono>
 
 #include "SerialCom.h"
-#include "GenericPs.h"
+#include "IPowerSupply.h"
 
-class AgilentPs : public GenericPs {
-    public:
-        AgilentPs(std::string dev, unsigned addr);
+//class AgilentPs : public GenericPs {
+class AgilentPs {
+ public:
+        AgilentPs();
         ~AgilentPs();
-
-        void init();
+        
+        // deprecated members
+        AgilentPs(std::string dev, unsigned addr);        
         void setCh(unsigned ch);
         void setRange(unsigned range);
         void setVoltage(double volt);
@@ -33,7 +35,13 @@ class AgilentPs : public GenericPs {
 	void turnOn();
         void turnOff();
 	void beepOff(); 
-   private:
+	void initialize();
+
+
+ protected: 
+          void connect_usb(std::string dev, unsigned addr);
+          
+ private:
         SerialCom *m_com;
         unsigned m_addr;
 

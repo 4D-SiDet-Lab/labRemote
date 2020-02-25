@@ -15,5 +15,9 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_MACOSX_RPATH 1)
+
+# Allow internal or external JSON library
+option(USE_EXTERNAL_JSON "Use an external nlohmann JSON library" OFF)
+
 # Source code
 add_subdirectory(src)

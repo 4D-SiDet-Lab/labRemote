@@ -17,14 +17,13 @@
 #include <array>
 
 #include "SerialCom.h"
-#include "GenericPs.h"
 
 enum class KeithleyMode {
     VOLTAGE,
     CURRENT
 };
 
-class Keithley22XX : public GenericPs{
+class Keithley22XX {
     public:
         Keithley22XX(std::string dev, unsigned addr);
         ~Keithley22XX();

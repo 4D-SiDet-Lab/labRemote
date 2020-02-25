@@ -12,11 +12,11 @@
 #include <string>
 #include <thread>
 #include <chrono>
-#include "GenericPs.h"
+#include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-class TTIMX180TPPs : public GenericPs{
+class TTIMX180TPPs {
     public:
         TTIMX180TPPs(std::string dev, unsigned addr);
         ~TTIMX180TPPs();

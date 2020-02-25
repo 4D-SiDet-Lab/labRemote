@@ -13,30 +13,40 @@
 #include <thread>
 #include <chrono>
 
+#include "IPowerSupply.h"
+
 #include "SerialCom.h"
 
-class RigolDP832 {
+class RigolDP832 : public IPowerSupply {
     public:
-        RigolDP832(std::string dev);
+        RigolDP832(std::string name);
         ~RigolDP832();
 
-        void init();
-        void turnOn(unsigned channel);
-        void turnOff(unsigned channel);
-	//void setCh(unsigned ch);
-        void setVoltageCurrent(unsigned channel, float volt, float cur);
-        float getVoltage(unsigned channel);
-        float getCurrent(unsigned channel);
-        std::string getVoltageStr(unsigned channel);
-        std::string getCurrentStr(unsigned channel);
+        virtual bool connect();
 
-    private:
+        virtual bool initialize();
+
+        bool turnOn(unsigned channel);
+        bool turnOff(unsigned channel);
+        
+        virtual std::string getCurrentStr(int channel = 0);
+        virtual std::string getVoltageStr(int channel = 0);
+
+        virtual bool setCurrent(double cur, int channel = 0);        
+        virtual bool setVoltage(double volt, int channel = 0);        
+        bool setVoltageCurrent(unsigned channel, float volt, float cur);        
+
+    public:
+        bool connect_usb(std::string dev);
+        
+    private:        
         SerialCom *m_com;
 
-        void send(std::string cmd);
+        bool send(std::string cmd);
         std::string receive(std::string cmd);
 
         std::chrono::milliseconds m_wait{200};
+
 };
 
 #endif

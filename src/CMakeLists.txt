@@ -21,7 +21,6 @@ endif()
 #
 # Check dependencies
 
-
 # Find libFTDI1
 find_package ( LibFTDI1 )
 
@@ -34,6 +33,18 @@ else()
   message("Disabling FTDI code due to missing libftdi1 or libmpsse")
   message(" libftdi1 = ${LIBFTDI_FOUND}")
   message(" libmpsse = ${LIBMPSSE_FOUND}")
+endif()
+
+# Find nlohmann json or use integrated one
+if (USE_EXTERNAL_JSON)
+  find_package(nlohmann_json 3.2.0 REQUIRED)
+  set(JSON_LIBS "nlohmann_json")
+else()
+  message("Using internal JSON library")
+  #set(JSON_BuildTests OFF CACHE INTERNAL "")
+  #add_subdirectory(nlohmann_json)
+  include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/nlohmann_json )
+  set(JSON_LIBS "")  
 endif()
 
 #
@@ -51,6 +62,7 @@ add_subdirectory(libScope)
 add_subdirectory(libWaveFormGen)
 add_subdirectory(libUtils)
 add_subdirectory(libArduino)
+add_subdirectory(libEquipConf)
 
 #
 # Add binaries

@@ -14,9 +14,9 @@
 #include <chrono>
 
 #include "SerialCom.h"
-#include "GenericPs.h"
+#include "IPowerSupply.h"
 
-class TTITSX1820PPs : public GenericPs {
+class TTITSX1820PPs {
     public:
         TTITSX1820PPs(std::string dev, unsigned addr);
         ~TTITSX1820PPs();

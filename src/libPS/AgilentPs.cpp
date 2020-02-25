@@ -6,16 +6,24 @@
 
 loglevel_e loglevel;
 
+//Register power supply
+//#include "GenericPsRegistry.h"
+//bool AgilentPs_registered =
+//  EquipRegistry::registerPs("AgilentPs",
+//                      []() { return std::shared_ptr<GenericPs>(new AgilentPs); });
 
-AgilentPs::AgilentPs(std::string dev, unsigned addr) {
-    m_com = new SerialCom(dev, B115200);
-    m_addr = addr;
-    m_com->write("++auto 0\n\r");
+
+AgilentPs::AgilentPs() {
 }
 
 AgilentPs::~AgilentPs() {
     delete m_com;
 }
+
+AgilentPs::AgilentPs(std::string dev, unsigned addr) {
+  connect_usb(dev, addr);
+}
+
 
 void AgilentPs::send(std::string cmd) {
     m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
@@ -39,7 +47,15 @@ std::string AgilentPs::receive(std::string cmd)
     return buf;
 }
 
-void AgilentPs::init() {
+void AgilentPs::connect_usb(std::string dev, unsigned addr) {
+  m_com = new SerialCom(dev, B115200);
+  m_addr = addr;
+  m_com->write("++auto 0\n\r");
+}
+
+
+void AgilentPs::initialize(){
+  
     // Check if the PS is connected
     std::string idn=this->receive("*idn?");
     idn.erase(std::find_if(idn.rbegin(), idn.rend(), [](int ch) {
@@ -49,14 +65,14 @@ void AgilentPs::init() {
     if(idn!="HEWLETT-PACKARD,E3633A,0,2.4-6.1-2.1" && idn.find("E3644A") == std::string::npos ){
       throw "Unknown power supply: "+idn;
     }
-
+    
     // Prepare everything else
     this->send("OUTPUT OFF");
     this->send("*RST");
     this->send("TRIGGER:SOURCE IMM");
     this->send("VOLT:PROT MAX");
     this->send("SYST:BEEP:STAT OFF");//disable beep
-}
+  }
 
 
 void AgilentPs::setCh(unsigned ch) {
