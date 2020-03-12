@@ -1,5 +1,5 @@
-#ifndef GENERICPS_H
-#define GENERICPS_H
+#ifndef IPOWERSUPPLY_H
+#define IPOWERSUPPLY_H
 
 #include <string>
 #include <nlohmann/json.hpp>
@@ -8,116 +8,115 @@
 
     Functions that should be optional but expected to be generic enough
     to end up in this class should not be virtual pure and instead should
-    have a dummy implementation in Generic.cpp throwing an error that such
+    have a dummy implementation in IPowerSupply.cpp throwing an error that such
     functionality is not implemented.
+
     The hardware configuration is given via a json object and can be harware
     specific. 
     A typical workflow would be:
       IPowerSupply *ps;
-      ps->configure(specificPSConfigJSON);
+      ps->setConfiguration(specificPSConfigJSON);
       ps->connect();
-      ps->initialize();
-      ps->setVoltage(1.2, 1);
+      ps->checkCompatibilityList();
+      ps->program(); 
       ps->turnOn();
+      ps->setVoltage(1.2, 1); //to change the voltage      
       //....
       ps->turnOff();
+
     More commonly the power supply will be retrieved from the equipment registry, 
     which will take care of its configuration already, e.g.:
       EquipConf hw(completeConfigJSON);
       td::shared_ptr<IPowerSupply> PS = hw.getPowerSupply("PS");
       ps->connect(); 
-      ps->initialize(); 
-      ps->setVoltage(1.2, 1);
-      ps->turnOn(); 
+      ps->checkCompatibilityList();
+      ps->program();  
+      ps->turnOn();       
+      ps->setVoltage(1.2, 1); //to change the voltage      
       //....
       ps->turnOff();
  */
-class IPowerSupply {
- public:
-
+class IPowerSupply
+{
+public:
+  
   /** Constructor. 
    * Note: do NOT do any active command in the constructor. Only initialize local variables.
    */
-  IPowerSupply(std::string name);
+  IPowerSupply(const std::string& name);
 
   /** Store JSON hardware configuration 
    * @param config JSON configuration for the given power supply only
    */
-  virtual bool configure(nlohmann::json config);
+  virtual void setConfiguration(const nlohmann::json& config);
 
   /** Retrieve hardware configuration 
       @return hardware JSON configuration
-   */
-  nlohmann::json getConfiguration();
-  
-  /** Connect to device and update configuration.
+  */
+  const nlohmann::json& getConfiguration() const;
+
+  /** Connect to device 
    * @param configuration stored as JSON. 
    */
-  virtual bool connect(nlohmann::json config);
+  virtual void connect(const nlohmann::json& config);
 
   /** Connect to device using existing configuration. */
-  virtual bool connect() = 0;
-  
-  /** Execute any device initialization [optional] */
-  virtual bool initialize();
+  virtual void connect() = 0;
+
+  /** Execute reset of the device  */
+  virtual void reset() = 0 ;
+
+  /** Program the device according to the JSON configuration [optional] */
+  virtual void program();
+
+  /** Check that the device model is supported  */
+  virtual void checkCompatibilityList();
 
   /** Turn on power supply. 
    * @param channel channel, if any
    */  
-  virtual bool turnOn(unsigned channel = 0) = 0;
+  virtual void turnOn(unsigned channel = 0) = 0;
 
   /** Turn off power supply 
    * @param channel channel, if any
    */
-  virtual bool turnOff(unsigned channel = 0) = 0;
+  virtual void turnOff(unsigned channel = 0) = 0;
 
   /** Set current of PS
       @param cur current [A]
       @param channel channel (if any)
    */
-  virtual bool setCurrent(double cur, int channel = 0) = 0;
+  virtual void setCurrent(double cur, unsigned channel = 0) = 0;
 
   /** Set current protection [optional]
    * @param cur maximum current [A]
    * @param channel channel (if any)
    */
-  virtual bool setCurrentProtect(double cur, int channel = 0);
-
-  /** Get current of PS
-   * @param channel channel (if any)
-   * @return current as string ([A] or as specified)
-   */
-  virtual std::string getCurrentStr(int channel = 0) = 0;
+  virtual void setCurrentProtect(double cur, unsigned channel = 0);
 
   /** Get current of PS
    * @param channel channel (if any)
    * @return current, convert to [A]
    */
-  virtual float getCurrent(int channel = 0);
-  
+  virtual double getCurrent(unsigned channel = 0) = 0;
+ 
   /** Set voltage of PS       
    * @param volt voltage [V]
    * @param channel channel (if any)
    */
-  virtual bool setVoltage(double volt, int channel = 0) = 0;
+  virtual void setVoltage(double volt, unsigned channel = 0) = 0;
 
   /** Set current protection [optional]
    * @param volt maximum current [A]
    * @param channel channel (if any)
    */
-  virtual bool setVoltageProtect(double volt, int channel = 0);  
-
-  /** Get voltage of PS.
-   * @param channel channel (if any)
-   * @return voltage as string ([V] or as specified)
-   */
-  virtual std::string getVoltageStr(int channel = 0) = 0;
+  virtual void setVoltageProtect(double volt, unsigned channel = 0);  
 
   /** Get voltage of PS.
    * @param channel channel (if any)
    * @return voltage, convert to [V]
    */
-  virtual float getVoltage(int channel = 0);
+  virtual double getVoltage(unsigned channel = 0) = 0;
 
  protected:
 
@@ -126,7 +125,7 @@ class IPowerSupply {
 
   /** Store device configuration name */
   std::string m_name;
-  
+
 };
 
 #endif

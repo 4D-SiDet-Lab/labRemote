@@ -16,7 +16,12 @@
 			"channels": {
 				"low-voltage": 1,
 				"peltier": 2
-			}			
+			}
+			"program": {
+			    "low-voltage": {
+				"maxvoltage": 5 				
+			    }
+			}		    
 		},
 		"PS2": {
 			"hw-type": "PS",

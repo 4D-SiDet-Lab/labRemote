@@ -19,13 +19,13 @@ class ClassRegistry {
 
  public:
 
-    bool registerClass(std::string name,
+    bool registerClass(const std::string& name,
                        FunctionType func) {
         registry[name] = func;
         return true;
     }
 
-    std::shared_ptr<T> makeClass(std::string name, A... args) {
+    std::shared_ptr<T> makeClass(const std::string& name, A... args) {
         try {
             return registry.at(name)(args...);
         } catch(std::out_of_range &e) {

@@ -1,58 +1,85 @@
 #include "IPowerSupply.h"
 
 #include <iostream>
+#include <stdexcept>
+#include "Logger.h"
 
-IPowerSupply::IPowerSupply(std::string name)
+IPowerSupply::IPowerSupply(const std::string& name)
 {
   m_name = name;
 }
 
-bool IPowerSupply::configure(nlohmann::json config)
+void IPowerSupply::setConfiguration(const nlohmann::json& config)
 {  
   m_config = config;
-  return true;
 }
 
-nlohmann::json IPowerSupply::getConfiguration()
+const nlohmann::json& IPowerSupply::getConfiguration() const
 {
   return m_config;
 }
 
-bool IPowerSupply::connect(nlohmann::json config)
+void IPowerSupply::connect(const nlohmann::json& config)
 {  
-  this->configure(config);
+  setConfiguration(config); 
   return connect();
 }
 
-bool IPowerSupply::initialize()
+void IPowerSupply::program()
 {
-  //@TODO: use logger instead!
-  std::cout << "init() not implemented for this PS." << std::endl;
-  return true;
+  if (m_config.contains("program"))
+    {
+    
+      if (!m_config.contains("channels"))
+	{
+	  logger(logERROR) << "No channel defined for hardware " << m_name;
+	  throw std::runtime_error("No channel defined for hardware " + m_name);
+	}
+
+      for (nlohmann::json::iterator channel= m_config["program"].begin(); channel!= m_config["program"].end(); ++channel)
+	{
+	  for (nlohmann::json::iterator el=m_config["program"][channel.key()].begin(); el!= m_config["program"][channel.key()].end(); ++el)
+	    {
+	      if (el.key()=="maxvoltage")
+		{
+		  setVoltageProtect(el.value(),m_config["channels"][channel.key()]);
+		}
+	      else if (el.key()=="maxcurrent")
+		{
+		  setCurrentProtect(el.value(),m_config["channels"][channel.key()]);
+		}
+	      else if (el.key()=="voltage")
+		{
+		  setVoltage(el.value(),m_config["channels"][channel.key()]);
+		}
+	      else if (el.key()=="current")
+		{
+		  setCurrent(el.value(),m_config["channels"][channel.key()]);
+		}
+	      else
+		{
+		  logger(logWARNING) << "Unknow program option "<<el.key()<<" " <<el.value();
+		}	     
+	    }
+	}  
+    }
+  else
+    {
+      logger(logWARNING) << "No programs block in configuration JSON";
+    }
 }
 
-bool IPowerSupply::setCurrentProtect(double cur, int channel)
+void IPowerSupply::checkCompatibilityList()
 {
-  //@TODO: use logger instead!
-  std::cout << "setCurrentProtect() not implemented for this PS." << std::endl;
-  return false;
+  logger(logWARNING) << "checkCompatibiltyList() not implemented for this PS.";
 }
 
-bool IPowerSupply::setVoltageProtect(double volt, int channel)
+void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
 {
-  //@TODO: use logger instead!
-  std::cout << "setVoltageProtect() not implemented for this PS." << std::endl;
-  return false;
+  logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";
 }
 
-float IPowerSupply::getCurrent(int channel)
+void IPowerSupply::setVoltageProtect(double volt, unsigned channel)
 {
-  std::string i = getCurrentStr(channel);
-  return atof(i.c_str());  
-}
-
-float IPowerSupply::getVoltage(int channel)
-{
-  std::string i = getVoltageStr(channel);
-  return atof(i.c_str());  
+  logger(logWARNING) << "setVoltageProtect() not implemented for this PS.";
 }

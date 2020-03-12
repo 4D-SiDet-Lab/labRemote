@@ -12,41 +12,46 @@
 #include <string>
 #include <thread>
 #include <chrono>
+#include <memory>
 
 #include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-class RigolDP832 : public IPowerSupply {
-    public:
-        RigolDP832(std::string name);
-        ~RigolDP832();
+class RigolDP832 : public IPowerSupply
+{
+public:
+  RigolDP832(const std::string& name);
+  ~RigolDP832();
 
-        virtual bool connect();
+  virtual void connect();
 
-        virtual bool initialize();
+  virtual void reset();
 
-        bool turnOn(unsigned channel);
-        bool turnOff(unsigned channel);
+  virtual void checkCompatibilityList();
+
+  virtual void turnOn(unsigned channel);
+  virtual void turnOff(unsigned channel);
+
+  virtual double getCurrent(unsigned channel = 0);
+  virtual double getVoltage(unsigned channel = 0);
+
+  virtual void setCurrent(double cur, unsigned channel = 0);        
+  virtual void setVoltage(double volt, unsigned channel = 0);        
+
+  virtual void setVoltageProtect(double maxvolt , unsigned channel );
+  virtual void setCurrentProtect(double maxcur  , unsigned channel );
+
+public:
+  void connect_usb(const std::string& dev);
         
-        virtual std::string getCurrentStr(int channel = 0);
-        virtual std::string getVoltageStr(int channel = 0);
+private:        
+  std::unique_ptr<SerialCom> m_com=nullptr;
 
-        virtual bool setCurrent(double cur, int channel = 0);        
-        virtual bool setVoltage(double volt, int channel = 0);        
-        bool setVoltageCurrent(unsigned channel, float volt, float cur);        
+  void send(const std::string& cmd);
+  std::string receive(const std::string& cmd);
 
-    public:
-        bool connect_usb(std::string dev);
-        
-    private:        
-        SerialCom *m_com;
-
-        bool send(std::string cmd);
-        std::string receive(std::string cmd);
-
-        std::chrono::milliseconds m_wait{200};
-
+  std::chrono::milliseconds m_wait{200};
 };
 
 #endif

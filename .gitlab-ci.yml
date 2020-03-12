@@ -18,11 +18,11 @@ build-bare:
 build:
  script:
   - echo "Hello World"
-  - curl -o /etc/yum.repos.d/picoscope.repo https://labs.picotech.com/rpm/picoscope.repo
-  - rpmkeys --import https://labs.picotech.com/rpm/repodata/repomd.xml.key  
+#  - curl -o /etc/yum.repos.d/picoscope.repo https://labs.picotech.com/rpm/picoscope.repo
+#  - rpmkeys --import https://labs.picotech.com/rpm/repodata/repomd.xml.key  
   - yum -y install libftdi-devel libftdi-c++-devel
   - yum -y install opencv-devel
-  - yum -y install picoscope
+#  - yum -y install picoscope
   - yum -y install autoconf automake git swig
   - pushd $(mktemp -d)
   - git clone https://github.com/l29ah/libmpsse.git

@@ -19,7 +19,7 @@ EquipConf::~EquipConf()
 {
 }
 
-EquipConf::EquipConf(std::string hardwareConfigFile)
+EquipConf::EquipConf(const std::string& hardwareConfigFile)
 {
   setHardwareConfig(hardwareConfigFile);
 }
@@ -29,7 +29,7 @@ EquipConf::EquipConf(json hardwareConfig)
   setHardwareConfig(hardwareConfig);
 }
 
-bool EquipConf::setHardwareConfig(std::string hardwareConfigFile)
+bool EquipConf::setHardwareConfig(const std::string& hardwareConfigFile)
 {
   //load JSON object from file
   std::ifstream i(hardwareConfigFile);
@@ -46,7 +46,7 @@ bool EquipConf::setHardwareConfig(json hardwareConfig)
   return autoConfigure(); 
 }
 
-json EquipConf::getDeviceConf(std::string label)
+json EquipConf::getDeviceConf(const std::string& label)
 {
   for (auto& hw : m_hardwareConfig["hardware"].items()) {
     //check label 
@@ -55,7 +55,7 @@ json EquipConf::getDeviceConf(std::string label)
   return json();
 }
 
-template <class T> T& EquipConf::getProperty(std::string label, std::string key)
+template <class T> T& EquipConf::getProperty(const std::string& label, const std::string& key)
 {
   json& deviceConf = getDeviceConf(label);
   if (not deviceConf.contains(key)) {
@@ -64,7 +64,7 @@ template <class T> T& EquipConf::getProperty(std::string label, std::string key)
   return deviceConf[key];
 }
 
-template <class T> const T EquipConf::getPropertyConst(std::string label, std::string key)
+template <class T> const T EquipConf::getPropertyConst(const std::string& label, const std::string& key)
 {
   json& deviceConf = getDeviceConf(label);
   if (not deviceConf.contains(key)) {
@@ -148,7 +148,7 @@ bool EquipConf::autoConfigurePS(json device)
   return false;
 }
 
-std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(std::string name)
+std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(const std::string& name)
 {
   //first check if an object with the same name/type is already available (was already instantiated)
   if (m_listPowerSupply.find(name) != m_listPowerSupply.end()) {
@@ -171,7 +171,7 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(std::string name)
   std::shared_ptr<IPowerSupply> ps = EquipRegistry::createPowerSupply(reqPSConf["hw-model"], name);
 
   //configure already the PS
-  ps->configure(reqPSConf);
+  ps->setConfiguration(reqPSConf);
 
   return ps;
 }

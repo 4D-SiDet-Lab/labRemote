@@ -13,14 +13,14 @@ namespace EquipRegistry {
   }
   
 
-  bool registerPowerSupply(std::string model, std::function<std::shared_ptr<IPowerSupply>(std::string)> f)
+  bool registerPowerSupply(const std::string& model, std::function<std::shared_ptr<IPowerSupply>(const std::string&)> f)
   {
     std::string model_lower = model;
     std::transform(model_lower.begin(), model_lower.end(), model_lower.begin(), ::tolower);
     return registry().registerClass(model_lower, f);
   }
   
-  std::shared_ptr<IPowerSupply> createPowerSupply(std::string model, std::string name) {
+  std::shared_ptr<IPowerSupply> createPowerSupply(const std::string& model, const std::string& name) {
     std::string model_lower = model;
     std::transform(model_lower.begin(), model_lower.end(), model_lower.begin(), ::tolower);
     auto result = registry().makeClass(model_lower, name);

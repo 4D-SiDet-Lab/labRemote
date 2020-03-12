@@ -12,7 +12,7 @@ file(GLOB SrcFiles *.cpp)
 
 # create target library
 add_library(EquipConf SHARED ${SrcFiles})
-target_link_libraries(EquipConf usb ${JSON_LIBS})
+target_link_libraries(EquipConf ${JSON_LIBS})
 target_include_directories(EquipConf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Tell rest of labRemote that the library exists

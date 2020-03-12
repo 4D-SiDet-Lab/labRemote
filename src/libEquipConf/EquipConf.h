@@ -21,7 +21,7 @@ class EquipConf {
   /** Constructor
    * @param hardwareConfigFile input JSON file with list of hardware resrouces and options
    */
-  EquipConf(std::string hardwareConfigFile);
+  EquipConf(const std::string& hardwareConfigFile);
 
   /** Constructor
    * @param hardwareConfig JSON object with list of hardware sources and options
@@ -33,7 +33,7 @@ class EquipConf {
   /** Set input hardware list file
    * @param hardwareConfigFile input JSON file with list of hardware resrouces and options
    */
-  bool setHardwareConfig(std::string hardwareConfigFile);
+  bool setHardwareConfig(const std::string& hardwareConfigFile);
 
   /** Set input hardware list file
    * @param hardwareConfig input JSON object with list of hardware resrouces and options
@@ -44,21 +44,21 @@ class EquipConf {
       @param label device name
       @return device JSON configuration (by reference)
    */  
-  json getDeviceConf(std::string label);
+  json getDeviceConf(const std::string& label);
 
   /** Get specific device property
       @param label device name
       @param key configuration key
       @return property value (templated)
   */
-  template <class T> T& getProperty(std::string label, std::string key);
+  template <class T> T& getProperty(const std::string& label, const std::string& key);
 
   /** Get specific device property (const value) 
       @param label device name
       @param key configuration key
       @return property value (templated, const)
    */
-  template <class T> const T getPropertyConst(std::string label, std::string key);
+  template <class T> const T getPropertyConst(const std::string& label, const std::string& key);
   
   /** @} */
 
@@ -70,7 +70,7 @@ class EquipConf {
   /** Get Power-Supply object; if it was not instantiated yet, create the object.
    * @param name label for the hardware object in JSON configuration file (*not* the model)
    */
-  std::shared_ptr<IPowerSupply> getPowerSupply(std::string name);  
+  std::shared_ptr<IPowerSupply> getPowerSupply(const std::string& name);  
 
   /** @} */
   
