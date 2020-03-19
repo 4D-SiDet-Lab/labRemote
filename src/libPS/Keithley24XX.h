@@ -8,52 +8,53 @@
 // Notes: Assuming Prologix GPIB to USB
 // ###################
 
-#include <iostream>
-#include <string>
-#include <thread>
 #include <chrono>
-#include <iomanip>
-#include <sstream>
+#include <memory>
+#include <string>
+
+#include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-enum class KeithleyMode {
-    VOLTAGE,
-    CURRENT
-};
+/**
+ * Implementation for the Keithley 2410 power supply. Other
+ * Keithley 24xx power supplies might be supported too, but have
+ * not been checked.
+ */
+class Keithley24XX : public IPowerSupply
+{
+public:
+  Keithley24XX(const std::string& name);
+  ~Keithley24XX();
 
-class Keithley24XX {
-    public:
-        Keithley24XX(std::string dev, unsigned addr);
-        ~Keithley24XX();
+  virtual void connect();
 
-        void init();
-        void turnOn();
-        void turnOff();
-        bool isOn();
-        void setSource(enum KeithleyMode, double range, double value);
-        void setSense(enum KeithleyMode, double range, double protection);
-        std::string sense(enum KeithleyMode);
-        void setCompl(enum KeithleyMode, double protection);
+  virtual void reset();
 
+  virtual void checkCompatibilityList();
 
-    private:
-        SerialCom *m_com;
-        unsigned m_addr;
+  virtual void turnOn(unsigned channel);
+  virtual void turnOff(unsigned channel);
 
-        void send(std::string cmd);
-        std::string receive(std::string cmd);
+  virtual double getCurrent(unsigned channel = 0);
+  virtual double getVoltage(unsigned channel = 0);
 
-        std::chrono::milliseconds m_wait{200};
-        
-        template <typename T>
-            std::string to_string_with_precision(const T a_value, const int n = 6)
-            {
-                std::ostringstream out;
-                out << std::setprecision(n) << a_value;
-                return out.str();
+  virtual void setCurrent(double cur, unsigned channel = 0);        
+  virtual void setVoltage(double volt, unsigned channel = 0);        
 
-            }
+  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+
+public:
+  void connect_usb(const std::string& dev);
+
+private:
+  std::unique_ptr<SerialCom> m_com=nullptr;
+
+  void send(const std::string& cmd);
+  std::string receive(const std::string& cmd);
+
+  std::chrono::milliseconds m_wait{200};
 };
 
 #endif

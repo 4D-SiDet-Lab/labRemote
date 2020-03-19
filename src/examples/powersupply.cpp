@@ -67,7 +67,7 @@ int main(int argc, char*argv[])
       {0,          0,                 0,  0 }
     };
     
-    c = getopt_long(argc, argv, "n:e:p:f:d", long_options, &option_index);
+    c = getopt_long(argc, argv, "n:c:p:e:d", long_options, &option_index);
     if (c == -1)
       break;
 
@@ -82,7 +82,7 @@ int main(int argc, char*argv[])
       case 'p':
 	port = optarg;
 	break;
-      case 'f':
+      case 'e':
 	configFile = optarg;
 	break;
       case 'd':
@@ -120,7 +120,9 @@ int main(int argc, char*argv[])
   //check if config file is provided, if not create JSON config
   EquipConf hw;
   if (configFile.empty())
-    {
+  {
+    logger(logDEBUG)<<"No input config file, using default";
+    
       json jconfig = R"(
       {
          "version": "1.0",

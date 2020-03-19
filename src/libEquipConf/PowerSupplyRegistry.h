@@ -23,4 +23,3 @@ namespace EquipRegistry {
   static bool _registered_##model = \
     EquipRegistry::registerPowerSupply(#model, \
     std::function<std::shared_ptr<IPowerSupply>(const std::string&)>([](const std::string& name) { return std::shared_ptr<IPowerSupply>(new model(name)); }));
-

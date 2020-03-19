@@ -8,47 +8,63 @@
 // Notes: Assuming Prologix GPIB to USB
 // ###################
 
-#include <iostream>
-#include <string>
-#include <thread>
 #include <chrono>
+#include <memory>
+#include <string>
 
-#include "SerialCom.h"
 #include "IPowerSupply.h"
 
-//class AgilentPs : public GenericPs {
-class AgilentPs {
- public:
-        AgilentPs();
-        ~AgilentPs();
-        
-        // deprecated members
-        AgilentPs(std::string dev, unsigned addr);        
-        void setCh(unsigned ch);
-        void setRange(unsigned range);
-        void setVoltage(double volt);
-        std::string getVoltage();
-        void setCurrent(double cur);
-        std::string getCurrent();
-	void setVoltageProtect(double volt);
-        void setCurrentProtect(double cur);
-	void turnOn();
-        void turnOff();
-	void beepOff(); 
-	void initialize();
+#include "SerialCom.h"
 
+/**
+ * Implementation for the E3631 and E3644 Agilent/Keysight
+ * power supplier. Others might be supported too, but have
+ * not been checked.
+ *
+ * Using numerical channel mapping from the power supply
+ * operations:
+ *  P6V  -> 1
+ *  P25V -> 2
+ *  M25V -> 3
+ */
+class AgilentPs : public IPowerSupply
+{
+public:
+  AgilentPs(const std::string& name);
+  ~AgilentPs();
 
- protected: 
-          void connect_usb(std::string dev, unsigned addr);
-          
- private:
-        SerialCom *m_com;
-        unsigned m_addr;
+  virtual void connect();
 
-        void send(std::string cmd);
-        std::string receive(std::string cmd);
-        
-        std::chrono::milliseconds m_wait{200};
+  virtual void reset();
+
+  virtual void checkCompatibilityList();
+
+  virtual void turnOn(unsigned channel);
+  virtual void turnOff(unsigned channel);
+
+  virtual double getCurrent(unsigned channel = 0);
+  virtual double getVoltage(unsigned channel = 0);
+
+  virtual void setCurrent(double cur, unsigned channel = 0);        
+  virtual void setVoltage(double volt, unsigned channel = 0);        
+
+  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+
+  // extra functionality
+  void beepOff();
+
+public:
+  void connect_usb(const std::string& dev);
+
+private:        
+  std::unique_ptr<SerialCom> m_com=nullptr;
+
+  void send(const std::string& cmd);
+  std::string receive(const std::string& cmd);
+
+  std::chrono::milliseconds m_wait{200};
 };
 
 #endif
+

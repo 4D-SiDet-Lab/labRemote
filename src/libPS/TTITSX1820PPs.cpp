@@ -1,35 +1,125 @@
 #include "TTITSX1820PPs.h"
 
 #include <algorithm>
+#include <thread>
 
 #include "Logger.h"
 
+//Register power supply
+#include "PowerSupplyRegistry.h"
+REGISTER_POWERSUPPLY(TTITSX1820PPs)
 
 
-TTITSX1820PPs::TTITSX1820PPs(std::string dev, unsigned addr) {
-  m_com = new SerialCom(dev, B115200);
-  m_addr = addr;
+TTITSX1820PPs::TTITSX1820PPs(const std::string& name) :
+IPowerSupply(name)
+{ }
+
+TTITSX1820PPs::~TTITSX1820PPs()
+{ }
+
+void TTITSX1820PPs::connect()
+{
+  if (m_config["communication"]["protocol"] == "usb")
+    {
+      connect_usb(m_config["communication"]["port"]);
+
+      std::string result=this->receive("*IDN?");
+      if (result.empty())
+	{
+	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  throw std::runtime_error("Failed communication with the PS");
+	}
+    }
+  else
+    {
+      logger(logERROR) << "Unknown communication protocol for hardware " << m_name << ": " << m_config["communication"]["protocol"];
+      throw std::runtime_error("Unknown communication protocol for hardware " + m_name + ": " + m_config["communication"]["protocol"].get<std::string>());
+    }
+}
+
+void TTITSX1820PPs::connect_usb(const std::string& dev)
+{
+  m_com.reset(new SerialCom(dev));
   m_com->write("++auto 0\n\r");
 }
 
-TTITSX1820PPs::~TTITSX1820PPs() {
-  delete m_com;
-}
-
-void TTITSX1820PPs::send(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-}
-
-std::string TTITSX1820PPs::receive(std::string cmd) 
+void TTITSX1820PPs::reset()
 {
-  m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
+  send("OPALL 0");
+  send("*RST");
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
+}
+
+void TTITSX1820PPs::checkCompatibilityList()
+{
+
+  // Check if the PS belong to the list of the support PS models
+  std::string idn=this->receive("*IDN?");
+
+  //Add here other version of support Keithley 24xx power supplies
+  if(idn.find("THURLBY-THANDAR,TSX1820P,0,1.20") == std::string::npos)
+    {
+      logger(logERROR)<< "Unknown power supply: " << idn;
+      throw std::runtime_error("Unknown power supply: " + idn);
+    }
+}
+
+void TTITSX1820PPs::turnOn(unsigned channel)
+{
+  send("OP 1");
+}
+
+void TTITSX1820PPs::turnOff(unsigned channel)
+{
+  send("OP 0");
+}
+
+double TTITSX1820PPs::getVoltage(unsigned channel)
+{
+  return std::stod(receive("VO?").substr(0,5));
+}
+
+double TTITSX1820PPs::getCurrent(unsigned channel)
+{
+  return std::stod(receive("IO?").substr(0,5));
+}
+
+void TTITSX1820PPs::setVoltage(double volt, unsigned channel)
+{
+  send("V "+std::to_string(volt));
+}
+
+void TTITSX1820PPs::setCurrent(double cur, unsigned channel)
+{
+  send("I "+std::to_string(cur));
+}
+
+void TTITSX1820PPs::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  setVoltage(maxvolt, channel);
+}
+
+void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
+{
+  setCurrent(maxcur, channel);
+}
+
+void TTITSX1820PPs::send(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
   logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  cmd += "\r\n";
-  m_com->write(cmd);
+  m_com->write(cmd+"\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+}
+
+std::string TTITSX1820PPs::receive(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  m_com->write(cmd+"\n\r");
   m_com->write("++read eoi\n\r");
   std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
   std::string buf;
@@ -37,57 +127,3 @@ std::string TTITSX1820PPs::receive(std::string cmd)
   logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
   return buf;
 }
-
-void TTITSX1820PPs::init() {
-  // Check if the PS is connected
-  std::string idn=this->receive("*idn?");
-  
-  idn.erase(std::find_if(idn.rbegin(), idn.rend(), [](int ch) {
-        return !std::isspace(ch);
-      }).base(), idn.end());
-
-  if(idn!="THURLBY-THANDAR,TSX1820P,0,1.20")
-    throw "Unknown power supply: "+idn;
-
-  // Prepare everything else
-  this->send("OP 0");
-  this->send("*RST");
-  //  this->send("TRIGGER:SOURCE IMM");
-  //this->send("VOLT:PROT MAX");
-}
-
-
-void TTITSX1820PPs::setCh(unsigned ch) {
-}
-
-void TTITSX1820PPs::setRange(unsigned range) {
-}
-
-void TTITSX1820PPs::setVoltage(double volt) {
-    this->send("V " + std::to_string(volt));
-}
-
-std::string TTITSX1820PPs::getVoltage() {
-    std::string result=this->receive("VO?");
-    return result.substr(0, result.length()-2);
-}
-
-void TTITSX1820PPs::setCurrent(double cur) {
-    this->send("I " + std::to_string(cur));
-}
-
-std::string TTITSX1820PPs::getCurrent() {
-    std::string result=this->receive("IO?");
-    return result.substr(0, result.length()-2);
-}
-
-void TTITSX1820PPs::turnOn() {
-    this->send("OP 1");
-}
-
-
-void TTITSX1820PPs::turnOff() {
-    this->send("OP 0");
-}
-
-

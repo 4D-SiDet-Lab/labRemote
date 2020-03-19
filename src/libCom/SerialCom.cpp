@@ -70,7 +70,6 @@ int SerialCom::flush() {
 }
 
 int SerialCom::write(char *buf, size_t length) {
-//    std::cout << buf << std::endl;
     return ::write(m_dev, buf, length);
 }
 
@@ -79,7 +78,6 @@ int SerialCom::read(char *buf, size_t length) {
 }
 
 int SerialCom::write(std::string buf) {
-//    std::cout << buf << std::endl;
     return ::write(m_dev, buf.c_str(), buf.size());
 }
 

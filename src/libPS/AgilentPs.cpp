@@ -1,127 +1,161 @@
 #include "AgilentPs.h"
 
 #include <algorithm>
+#include <thread>
 
 #include "Logger.h"
 
-loglevel_e loglevel;
-
 //Register power supply
-//#include "GenericPsRegistry.h"
-//bool AgilentPs_registered =
-//  EquipRegistry::registerPs("AgilentPs",
-//                      []() { return std::shared_ptr<GenericPs>(new AgilentPs); });
+#include "PowerSupplyRegistry.h"
+REGISTER_POWERSUPPLY(AgilentPs)
 
+AgilentPs::AgilentPs(const std::string& name) :
+IPowerSupply(name)
+{ }
 
-AgilentPs::AgilentPs() {
-}
+AgilentPs::~AgilentPs()
+{ }
 
-AgilentPs::~AgilentPs() {
-    delete m_com;
-}
-
-AgilentPs::AgilentPs(std::string dev, unsigned addr) {
-  connect_usb(dev, addr);
-}
-
-
-void AgilentPs::send(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-}
-
-std::string AgilentPs::receive(std::string cmd) 
+void AgilentPs::connect()  
 {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    m_com->write("++read eoi\n\r");
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-    std::string buf;
-    m_com->read(buf);
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-    return buf;
+  if (m_config["communication"]["protocol"] == "usb")
+    {
+      connect_usb(m_config["communication"]["port"]);
+
+      std::string result=this->receive("*IDN?");
+      if (result.empty())
+	{
+	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  throw std::runtime_error("Failed communication with the PS");
+	}
+    }
+  else
+    {
+      logger(logERROR) << "Unknown communication protocol for hardware " << m_name << ": " << m_config["communication"]["protocol"];
+      throw std::runtime_error("Unknown communication protocol for hardware " + m_name + ": " + m_config["communication"]["protocol"].get<std::string>());
+    }
 }
 
-void AgilentPs::connect_usb(std::string dev, unsigned addr) {
-  m_com = new SerialCom(dev, B115200);
-  m_addr = addr;
+void AgilentPs::connect_usb(const std::string& dev)
+{
+  m_com.reset(new SerialCom(dev));
   m_com->write("++auto 0\n\r");
 }
 
+void AgilentPs::reset()
+{
+  send("OUTPUT OFF");
+  send("*RST");
+  send("TRIGGER:SOURCE IMM");
+  send("VOLT:PROT MAX");
+  send("SYST:BEEP:STAT OFF");//disable beep
 
-void AgilentPs::initialize(){
-  
-    // Check if the PS is connected
-    std::string idn=this->receive("*idn?");
-    idn.erase(std::find_if(idn.rbegin(), idn.rend(), [](int ch) {
-                return !std::isspace(ch);
-                }).base(), idn.end());
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
+}
 
-    if(idn!="HEWLETT-PACKARD,E3633A,0,2.4-6.1-2.1" && idn.find("E3644A") == std::string::npos ){
-      throw "Unknown power supply: "+idn;
+void AgilentPs::checkCompatibilityList()
+{
+
+  // Check if the PS belong to the list of the support PS models
+  std::string idn=this->receive("*IDN?");
+
+  //Add here other version of support Keithley 24xx power supplies
+  if(idn.find("E3631") == std::string::npos && idn.find("E3644A") == std::string::npos && idn.find("E3642A") == std::string::npos )
+    {
+      logger(logERROR)<< "Unknown power supply: " << idn;
+      throw std::runtime_error("Unknown power supply: " + idn);
     }
-    
-    // Prepare everything else
-    this->send("OUTPUT OFF");
-    this->send("*RST");
-    this->send("TRIGGER:SOURCE IMM");
-    this->send("VOLT:PROT MAX");
-    this->send("SYST:BEEP:STAT OFF");//disable beep
-  }
-
-
-void AgilentPs::setCh(unsigned ch) {
-    this->send("INST:SEL OUT" + std::to_string(ch));
 }
 
-void AgilentPs::setRange(unsigned range) {
-    this->send("VOLTAGE:RANGE P" + std::to_string(range) + "V");
+void AgilentPs::turnOn(unsigned channel)
+{
+  send("OUTPUT ON");
 }
 
-void AgilentPs::setVoltage(double volt) {
-    this->send("VOLTAGE " + std::to_string(volt));
+void AgilentPs::turnOff(unsigned channel)
+{
+  send("OUTPUT OFF");
 }
 
-std::string AgilentPs::getVoltage() {
-    std::string result=this->receive("MEAS:VOLT?");
-    return result.substr(0, result.length());
+double AgilentPs::getVoltage(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST:NSEL " + std::to_string(channel));
+  return std::stod(receive("MEAS:VOLT?"));
 }
 
-void AgilentPs::setCurrent(double cur) {
-    this->send("CURRENT " + std::to_string(cur));
+double AgilentPs::getCurrent(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST:NSEL " + std::to_string(channel));
+  return std::stod(receive("MEAS:CURR?"));
 }
 
-std::string AgilentPs::getCurrent() {
-    return this->receive("MEAS:CURR?").substr(0, 15);
+void AgilentPs::setVoltage(double volt, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST:NSEL " + std::to_string(channel));
+  send("VOLTAGE " + std::to_string(volt));
 }
 
-void AgilentPs::setVoltageProtect(double volt) {
-    this->send("VOLT:PROT " + std::to_string(volt));
-    this->send("VOLT:PROT:STAT ON");
-} 
+void AgilentPs::setCurrent(double cur, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-void AgilentPs::setCurrentProtect(double cur) {
-    //this->send("CURRENT:LIMIT " + std::to_string(cur)); 
-    this->send("CURRENT:PROT " + std::to_string(cur));
-    //this->send("CURRENT:PROT:STAT ON");
+  send("INST:NSEL " + std::to_string(channel));
+  send("CURRENT " + std::to_string(cur));
 }
 
-void AgilentPs::turnOn() {
-    this->send("OUTPUT ON");
+void AgilentPs::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST:NSEL " + std::to_string(channel));
+  send("VOLTAGE " + std::to_string(maxvolt));
 }
 
+void AgilentPs::setCurrentProtect(double maxcur, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-void AgilentPs::turnOff() {
-    this->send("OUTPUT OFF");
+  send("INST:NSEL " + std::to_string(channel));
+  send("CURRENT " + std::to_string(maxcur));
 }
 
-void AgilentPs::beepOff() {
-    this->send("SYST:BEEP:STAT OFF");//disable beep
+void AgilentPs::send(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  m_com->write(cmd+"\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+}
 
+std::string AgilentPs::receive(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  m_com->write(cmd+"\n\r");
+  m_com->write("++read eoi\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+  std::string buf;
+  m_com->read(buf);
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
+  return buf;
+}
+
+void AgilentPs::beepOff()
+{
+  send("SYST:BEEP:STAT OFF");//disable beep
 }
 

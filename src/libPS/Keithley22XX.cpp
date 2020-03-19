@@ -1,184 +1,164 @@
 #include "Keithley22XX.h"
 
 #include <algorithm>
+#include <thread>
+
 #include "Logger.h"
 
-Keithley22XX::Keithley22XX(std::string dev, unsigned addr) {
-    m_com = new SerialCom(dev, B9600); // 115200);
-    m_addr = addr;
-//    m_com->write("++auto 0\n\r");
-    for(unsigned int i=0; i<3; i++) {
-        m_volt[i] = 0.0;
-        m_cur[i] = 0.0;
-    }
-}
+//Register power supply
+#include "PowerSupplyRegistry.h"
+REGISTER_POWERSUPPLY(Keithley22XX)
 
-Keithley22XX::~Keithley22XX() {
-    delete m_com;
-}
+Keithley22XX::Keithley22XX(const std::string& name) :
+IPowerSupply(name)
+{ }
 
-// TODO send/receive should be in prologix class
-void Keithley22XX::send(std::string cmd) {
-//    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-}
+Keithley22XX::~Keithley22XX()
+{ }
 
-std::string Keithley22XX::receive(std::string cmd) {
-//    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    m_com->write("++read eoi\n\r");
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-    std::string buf;
-    m_com->read(buf);
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-    return buf;
-}
-
-void Keithley22XX::init() {
-    // Check if the PS is connected
-    std::cout << "Started init" << std::endl;
-    std::string idn=this->receive("*IDN?");
-    idn.erase(std::find_if(idn.rbegin(), idn.rend(), [](int ch) {
-                return !std::isspace(ch);
-                }).base(), idn.end());
-
-    if(idn.find("Keithley instruments, 2231A-30-3")==std::string::npos)
-        throw std::domain_error("Unknown power supply: "+idn);
-    this->send("SYST:REM");
-    //this->send("APP:VOLT volt,0,0");
-    this->send("OUTP:ALL 0");
-
-    // Prepare everything else
-//    this->send("*RST");
-//    this->send(":TRIGGER:COUNT 1");
-//    this->send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
-//    this->send(":SYST:BEEP:STAT OFF");//disable beep
-    return;
-}
-
-void Keithley22XX::turnOn() {
-    this->send("OUTPUT ON");
-}
-
-void Keithley22XX::turnOn(unsigned int channel) {
-    this->send("INST CH" + std::to_string(channel+1));
-    this->send("Chan:outp 1"); //Turns currently selected channel on
-}
-
-void Keithley22XX::turnOff() {
-    this->send("OUTPUT OFF");
-}
-
-void Keithley22XX::turnOff(unsigned int channel) {
-    this->send("INST CH" + std::to_string(channel+1));
-    this->send("Chan:outp 0"); //Turns currently selected channel off
-}
-
-std::string Keithley22XX::getVoltage(unsigned int channel) {
-    this->send("INST CH" + std::to_string(channel+1));
-    this->send("MEAS:VOLT?");
-    std::string result=this->receive("");//FETC:VOLT?");
-    return result.substr(0, result.length()-1);
-}
-std::string Keithley22XX::getCurrent(unsigned int channel) {
-    this->send("INST CH" + std::to_string(channel+1));
-    this->send("MEAS:CURR?");
-    std::string result=this->receive("");//FETC:CURR?");
-    return result.substr(0, result.length()-1);
-}
-
-void Keithley22XX::setCurrent(double cur, unsigned int channel) {
-	m_cur[channel] = cur;
-	this->send("APP:CURR " + std::to_string(m_cur[0]) + ","+ std::to_string(m_cur[1]) + ","+ std::to_string(m_cur[2]));
-}
-
-void Keithley22XX::setVoltage(double volt, unsigned int channel) {
-	m_volt[channel] = volt;
-	this->send("APP:VOLT " + std::to_string(m_volt[0]) + ","+ std::to_string(m_volt[1]) + ","+ std::to_string(m_volt[2]) );
-}
-
-/*
-void Keithley22XX::setSource(enum KeithleyMode mode, double range, double value) {
-    switch (mode) {
-        case KeithleyMode::VOLTAGE:
-            this->send(":SOURCE:FUNC VOLT");
-            this->send(":SOURCE:VOLT:RANGE " + to_string_with_precision<double>(range, 8));
-            this->send(":SOURCE:VOLT " + to_string_with_precision<double>(value, 8));
-            break;
-        case KeithleyMode::CURRENT:
-	  std::cout << "First try" << std::endl;
-            this->send(":SOURCE:FUNC CURR");
-	  std::cout << "Second try" << std::endl;
-            this->send(":SOURCE:CURR:RANGE " + to_string_with_precision<double>(range, 8));
-            this->send(":SOURCE:CURR " + to_string_with_precision<double>(value, 8));
-            break;
-        default:
-            logger(logERROR) << __PRETTY_FUNCTION__ << " : Unknown mode!";
-            break;
-    }
-}
-
-void Keithley22XX::setSense(enum KeithleyMode mode, double range, double protection) {
-    switch (mode) {
-        case KeithleyMode::VOLTAGE:
-            this->send(":SENSE:FUNC \"VOLT\"");
-            this->send(":SENSE:VOLT:PROTECTION " + std::to_string(protection));
-            this->send(":SENSE:VOLT:RANGE " + std::to_string(range));
-            this->send(":FORMAT:ELEMENTS VOLT");
-            break;
-        case KeithleyMode::CURRENT:
-            this->send(":SENSE:FUNC \"CURR\"");
-            this->send(":SENSE:CURR:PROTECTION " + std::to_string(protection));
-            this->send(":SENSE:CURR:RANGE " + std::to_string(range));
-            this->send(":FORMAT:ELEMENTS CURR");
-            break;
-        default:
-            logger(logERROR) << __PRETTY_FUNCTION__ << " : Unknown mode!";
-            break;
-    }
-}
-
-std::string Keithley22XX::sense(enum KeithleyMode mode) 
+void Keithley22XX::connect()  
 {
-    if(!isOn()) return "0";
-
-    switch (mode)
+  if (m_config["communication"]["protocol"] == "usb")
     {
-        case KeithleyMode::VOLTAGE:
-            this->send(":SENSE:FUNC \"VOLT\"");
-            this->send(":FORMAT:ELEMENTS VOLT");
-            break;
-        case KeithleyMode::CURRENT:
-            this->send(":SENSE:FUNC \"CURR\"");
-            this->send(":FORMAT:ELEMENTS CURR");
-            break;
-        default:
-            logger(logERROR) << __PRETTY_FUNCTION__ << " : Unknown mode!";
-            break;
+      connect_usb(m_config["communication"]["port"]);
+
+      std::string result=this->receive("*IDN?");
+      if (result.empty())
+	{
+	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  throw std::runtime_error("Failed communication with the PS");
+	}
     }
-
-    return this->receive(":READ?").substr(0, 13);
-}
-
-void Keithley22XX::setCompl(enum KeithleyMode mode, double protection) {
-    switch (mode) {
-        case KeithleyMode::VOLTAGE:
-            this->send(":SENSE:VOLT:PROTECTION " + std::to_string(protection));
-            break;
-
-        case KeithleyMode::CURRENT:
-            this->send(":SENSE:CURRENT:PROTECTION " + std::to_string(protection));
-            break;
+  else
+    {
+      logger(logERROR) << "Unknown communication protocol for hardware " << m_name << ": " << m_config["communication"]["protocol"];
+      throw std::runtime_error("Unknown communication protocol for hardware " + m_name + ": " + m_config["communication"]["protocol"].get<std::string>());
     }
 }
-*/
 
-bool Keithley22XX::isOn() {
-    return std::stoi(this->receive("OUTPUT:STAT?"))==1;
+void Keithley22XX::connect_usb(const std::string& dev)
+{
+  m_com.reset(new SerialCom(dev));
+  m_com->write("++auto 0\n\r");
 }
 
+void Keithley22XX::reset()
+{
+  send("OUTP:ALL 0");
+  send("*RST");
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
+}
+
+void Keithley22XX::checkCompatibilityList()
+{
+
+  // Check if the PS belong to the list of the support PS models
+  std::string idn=this->receive("*IDN?");
+
+  //Add here other version of support Keithley 24xx power supplies
+  if(idn.find("Keithley instruments, 2231A-30-3")==std::string::npos)
+    {
+      logger(logERROR)<< "Unknown power supply: " << idn;
+      throw std::runtime_error("Unknown power supply: " + idn);
+    }
+}
+
+void Keithley22XX::turnOn(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send("CHAN:OUTP 1");
+}
+
+void Keithley22XX::turnOff(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send("CHAN:OUTP 0");
+}
+
+double Keithley22XX::getVoltage(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send(":FORMAT:ELEMENTS VOLT");
+  send("INST CH" + std::to_string(channel));
+  return std::stod(receive(":MEAS:VOLT?"));
+}
+
+double Keithley22XX::getCurrent(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send(":FORMAT:ELEMENTS CURR");
+  send("INST CH" + std::to_string(channel));
+  return std::stod(receive(":MEAS:CURR?"));
+}
+
+void Keithley22XX::setVoltage(double volt, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send(":SOURCE:FUNC VOLT");
+  send(":SOURCE:VOLT " + std::to_string(volt));
+}
+
+void Keithley22XX::setCurrent(double cur, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send(":SOURCE:FUNC CURR");
+  send(":SOURCE:CURR " + std::to_string(cur));
+}
+
+void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
+}
+
+void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+}
+
+void Keithley22XX::send(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  m_com->write(cmd+"\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+}
+
+std::string Keithley22XX::receive(const std::string& cmd)
+{
+  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  m_com->write(cmd+"\n\r");
+  m_com->write("++read eoi\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+  std::string buf;
+  m_com->read(buf);
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
+  return buf;
+}

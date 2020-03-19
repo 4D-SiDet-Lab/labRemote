@@ -5,43 +5,60 @@
 #include <string>
 #include <thread>
 #include <chrono>
+#include <termios.h>      
+
+#include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-	class Bk16XXPs {
+	class Bk16XXPs : public IPowerSupply
+	{
 	public:
-		Bk16XXPs(std::string dev);
+		Bk16XXPs(const std::string& name);
 		~Bk16XXPs();
 
-		void init();
+		virtual void connect();	
 
-		void setVoltage(double volt);
-		double getVoltageSetting();
-		double getVoltageReading();
+		virtual void reset();
 
-		void setMaxVoltage(double volt);
-		double getMaxVoltage();
+		virtual void checkCompatibilityList();
+
+		virtual void turnOn(unsigned channel);
+		virtual void turnOff(unsigned channel);
+
+		virtual double getCurrent(unsigned channel = 0);
+		virtual double getVoltage(unsigned channel = 0);
+
+		virtual void setCurrent(double cur, unsigned channel = 0);        
+		virtual void setVoltage(double volt, unsigned channel = 0);        
+
+		virtual void setVoltageProtect(double maxvolt , unsigned channel );
+		virtual void setCurrentProtect(double maxcur  , unsigned channel );
+
 		
-		void setCurrent(double curr);
-		double getCurrentSetting();
-		double getCurrentReading();
+		//Should probably add these to the IPowerSupply interface
 
-		void setMaxCurrent(double curr);
-		double getMaxCurrent();
-	
-		void turnOn();
-		void turnOff();
+		/** get voltage setting  */		
+		double   getVoltageSetting();
+		/** get voltage limit  */		
+		double   getVoltageProtect();
+
+		/** get current setting  */		
+		double   getCurrentSetting();
+		/** get current limit  */		
+		double   getCurrentProtect();
 		
 
-
-	private:
-		SerialCom *m_com;
+	public:
+		void connect_usb(const std::string& dev, const speed_t& baud);
+        
+	private:        
+		std::unique_ptr<SerialCom> m_com=nullptr;
 		
-		void send(std::string cmd);
-		std::string receive(std::string cmd);
-
-  		std::chrono::milliseconds m_wait{100};
-
-};
+		void send(const std::string& cmd);
+		std::string receive(const std::string& cmd);
+		
+		std::chrono::milliseconds m_wait{200};
+	};
 
 #endif

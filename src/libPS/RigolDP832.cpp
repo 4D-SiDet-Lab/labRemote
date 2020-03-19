@@ -52,7 +52,7 @@ void RigolDP832::checkCompatibilityList()
 {
   // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*idn?");
-  
+
   //Add here other version of support rigol powr supplies
   if(idn.find("RIGOL TECHNOLOGIES,DP832") == std::string::npos )
     {

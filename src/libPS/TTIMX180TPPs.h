@@ -8,38 +8,54 @@
 // Notes: Assuming Prologix GPIB to USB
 // ###################
 
-#include <iostream>
-#include <string>
-#include <thread>
 #include <chrono>
+#include <memory>
+#include <string>
+
 #include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-class TTIMX180TPPs {
-    public:
-        TTIMX180TPPs(std::string dev, unsigned addr);
-        ~TTIMX180TPPs();
+/**
+ * Implementation for the TTi MX180TPP power supply. Other
+ * TTi power supplies  might be supported too, but have
+ * not been checked.
+ */
+class TTIMX180TPPs : public IPowerSupply
+{
+public:
+  TTIMX180TPPs(const std::string& name);
+  ~TTIMX180TPPs();
 
-        void init();
-        void setCh(unsigned ch);
-        void setRange(unsigned range);
-        void setVoltage(double volt);
-        std::string getVoltage();
-        void setCurrent(double cur);
-        std::string getCurrent();
-        void turnOn();
-        void turnOff();
+  virtual void connect();
 
-    private:
-        SerialCom *m_com;
-        unsigned m_addr;
-        unsigned m_channel;
+  virtual void reset();
 
-        void send(std::string cmd);
-        std::string receive(std::string cmd);
-        
-        std::chrono::milliseconds m_wait{200};
+  virtual void checkCompatibilityList();
+
+  virtual void turnOn(unsigned channel);
+  virtual void turnOff(unsigned channel);
+
+  virtual double getCurrent(unsigned channel = 0);
+  virtual double getVoltage(unsigned channel = 0);
+
+  virtual void setCurrent(double cur, unsigned channel = 0);        
+  virtual void setVoltage(double volt, unsigned channel = 0);        
+
+  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+
+public:
+  void connect_usb(const std::string& dev);
+
+private:
+  std::unique_ptr<SerialCom> m_com=nullptr;
+
+  void send(const std::string& cmd);
+  std::string receive(const std::string& cmd);
+
+  std::chrono::milliseconds m_wait{200};
 };
 
 #endif
+
