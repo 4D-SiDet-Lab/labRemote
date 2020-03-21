@@ -18,21 +18,17 @@
       ps->setConfiguration(specificPSConfigJSON);
       ps->connect();
       ps->checkCompatibilityList();
-      ps->program(); 
       ps->turnOn();
       ps->setVoltage(1.2, 1); //to change the voltage      
       //....
       ps->turnOff();
 
     More commonly the power supply will be retrieved from the equipment registry, 
-    which will take care of its configuration already, e.g.:
+    which will take care of its configuration and connection already, e.g.:
       EquipConf hw(completeConfigJSON);
       td::shared_ptr<IPowerSupply> PS = hw.getPowerSupply("PS");
-      ps->connect(); 
-      ps->checkCompatibilityList();
-      ps->program();  
       ps->turnOn();       
-      ps->setVoltage(1.2, 1); //to change the voltage      
+      ps->setVoltage(1.2, 1); //to change the voltage
       //....
       ps->turnOff();
  */
@@ -65,9 +61,6 @@ public:
 
   /** Execute reset of the device  */
   virtual void reset() = 0 ;
-
-  /** Program the device according to the JSON configuration [optional] */
-  virtual void program();
 
   /** Check that the device model is supported  */
   virtual void checkCompatibilityList();

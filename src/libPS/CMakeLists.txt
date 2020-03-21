@@ -2,6 +2,8 @@ add_library(PS SHARED)
 target_sources(PS
   PRIVATE
   IPowerSupply.cpp
+  PowerSupplyChannel.cpp
+
   AgilentPs.cpp
   SorensenPs.cpp
   RigolDP832.cpp
@@ -10,6 +12,7 @@ target_sources(PS
   TTIMX180TPPs.cpp
   TTITSX1820PPs.cpp
   Bk16XXPs.cpp
+
   )
 target_link_libraries(PS PRIVATE Com Utils EquipConf ${JSON_LIBS})
 target_include_directories(PS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

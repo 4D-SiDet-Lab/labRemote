@@ -67,3 +67,4 @@ add_subdirectory(libEquipConf)
 #
 # Add binaries
 add_subdirectory(examples)
+add_subdirectory(tools)

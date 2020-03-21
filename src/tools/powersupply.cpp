@@ -21,6 +21,7 @@ loglevel_e loglevel = logINFO;
 std::string port("/dev/usbtmc0");
 std::string name("PS");
 int channel = 1;
+std::string channelName;
 std::string configFile;
 //---------------
 
@@ -37,7 +38,7 @@ void usage(char *argv[])
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -n, --name PS     Name of the power supply from equipment list (default: " << name << ")" << std::endl;  
-  std::cerr << " -c, --channel Ch  Set PS channel to work on to Ch (default: " << channel << ")" << std::endl;
+  std::cerr << " -c, --channel Ch  Set PS channel (name or number when used in conjunction with --name) to control (default: " << channel << ")" << std::endl;
   std::cerr << " -e, --equip       config.json Configuration file with the power supply definition (default: " << configFile << ")" << std::endl;
   std::cerr << " -p, --port        Set serial port if using default Rigol PS (default: " << port << ")" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout"  << std::endl;
@@ -75,9 +76,16 @@ int main(int argc, char*argv[])
       {
       case 'n':
 	name = optarg;
-	break;	
+	break;
       case 'c':
-	channel = atoi(optarg);
+	try
+	  {
+	    channel    = std::stoi(optarg);
+	  }
+	catch(const std::invalid_argument& e)
+	  {
+	    channelName= optarg;
+	  }
 	break;
       case 'p':
 	port = optarg;
@@ -131,29 +139,21 @@ int main(int argc, char*argv[])
             "autoconfigure": false
          },
 
-         "hardware": {
+         "devices": {
             "PS" : {
                "hw-type": "PS",
                "hw-model": "RigolDP832",
                "communication": {
                   "protocol" : "usb",
                   "port" : "/dev/usbtmc0"
-               },
-               "channels": {
-                  "low-voltage": 2
-               },
-               "program": {
-                  "low-voltage": {
-                     "voltage": 2
-                  }
                }
             }
          }
       }
     )"_json;
-      jconfig["hardware"]["PS"]["communication"]["port"] = port;
+      jconfig["devices"]["PS"]["communication"]["port"] = port;
       if(name!="PS")
-	jconfig["hardware"][name]=jconfig["hardware"]["PS"];
+	jconfig["devices"][name]=jconfig["devices"]["PS"];
       hw.setHardwareConfig(jconfig);
     }
   else
@@ -162,38 +162,40 @@ int main(int argc, char*argv[])
     }
 
   logger(logDEBUG) << "Configuring power-supply.";
-  std::shared_ptr<IPowerSupply> PS = hw.getPowerSupply(name);
-  const json& psConfig = PS->getConfiguration();
+  std::shared_ptr<PowerSupplyChannel> PS;
+  if(channelName.empty())
+    {
+      std::shared_ptr<IPowerSupply> PSreal = hw.getPowerSupply(name);
+      PS = std::make_shared<PowerSupplyChannel>(name+std::to_string(channel), PSreal, channel);
+    }
+  else
+    {
+      PS = hw.getPowerSupplyChannel(channelName);
+    }
 
   logger(logDEBUG) << "Settings:";
-  logger(logDEBUG) << " USB port: " << psConfig["communication"]["port"];
   logger(logDEBUG) << " PS channel: " << channel;
   
-  //Initialize PS communication
-  logger(logDEBUG) << "Connecting power-supply.";
-  PS->connect();
-  PS->checkCompatibilityList();
-
   //Now interpret command
   logger(logDEBUG) << "Sending commend to power-supply.";
   if (command == "get-current")
     {
       if (loglevel >= logDEBUG) std::cout << "Current: ";
-      std::cout << PS->getCurrent(channel);
+      std::cout << PS->getCurrent();
       if (loglevel >= logDEBUG) std::cout << " A";
       std::cout << std::endl;
     }
   else if (command == "get-voltage")
     {
       if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
-      std::cout << PS->getVoltage(channel);
+      std::cout << PS->getVoltage();
       if (loglevel >= logDEBUG) std::cout << " V";
       std::cout << std::endl;
     }
   else if (command == "power-off")
     {
       logger(logDEBUG) << "Powering OFF.";
-      PS->turnOff(channel);
+      PS->turnOff();
     }
   else if (command == "set-voltage")
     {
@@ -207,13 +209,12 @@ int main(int argc, char*argv[])
 	      return 1;
 	    }
 	  logger(logDEBUG) << "Set voltage to "<< params[0];
-	  PS->setVoltage(std::stod(params[0]), channel);
+	  PS->setVoltage(std::stod(params[0]));
 	}
     }
   else if (command == "power-on")
     {
       logger(logDEBUG) << "Initializing power-supply.";
-      PS->program();    
       if (params.size() > 0)
 	{ // set both voltage and current
 	  if (params.size() != 2)
@@ -223,11 +224,11 @@ int main(int argc, char*argv[])
 	      usage(argv);
 	      return 1;
 	    }
-	  PS->setVoltage       (std::stod(params[0]), channel);
-	  PS->setCurrentProtect(std::stod(params[1]), channel);
+	  PS->setVoltage       (std::stod(params[0]));
+	  PS->setCurrentProtect(std::stod(params[1]));
 	}
       logger(logDEBUG) << "Powering ON.";
-      PS->turnOn(channel);
+      PS->turnOn();
     }
   else
     {

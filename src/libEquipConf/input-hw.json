@@ -1,42 +1,57 @@
 {
-	"version": "1.0",
+    "version": "1.0",
 
-	"options" : {
-		"autoconfigure": false
+    "options" : {
+	"autoconfigure": false
+    },
+
+    "devices": {
+	"PS" : {
+	    "hw-type": "PS",
+	    "hw-model": "RigolDP832",
+	    "communication": {
+		"protocol" : "usb",
+		"port" : "/dev/usb0"
+	    }
 	},
-
-	"hardware": {
-		"PS" : {
-			"hw-type": "PS",
-			"hw-model": "RigolDP832",
-			"communication": {
-				"protocol" : "usb",
-				"port" : "/dev/usb0"
-			},
-			"channels": {
-				"low-voltage": 1,
-				"peltier": 2
-			}
-			"program": {
-			    "low-voltage": {
-				"maxvoltage": 5 				
-			    }
-			}		    
-		},
-		"PS2": {
-			"hw-type": "PS",
-			"hw-model": "AgilentPs",
-			"communication": {
-				"protocol" : "gpib",		
-				"port" : 2134
-			},
-			"channels": {
-				"low-voltage_modA": 1,
-				"low-voltage_modB": 2,
-				"low-voltage_modC": 3,
-				"peltier": 2
-			}			
-		}
-
+	"PS2": {
+	    "hw-type": "PS",
+	    "hw-model": "AgilentPs",
+	    "communication": {
+		"protocol" : "usb",
+		"port" : "/dev/ttyUSB1",
+		"gpib_addr": 3
+	    }
 	}
+    },
+    "channels": {
+	"low-voltage" : {
+	    "hw-type" : "PS",
+	    "device": "PS",
+	    "channel" : 1,
+	    "program": {
+		"maxvoltage": 5
+	    }
+	},
+	"peltier" : {
+	    "hw-type" : "PS",
+	    "device": "PS",
+	    "channel" : 2
+	},
+	"low-voltage_modA": {
+	    "hw-type" : "PS",	    
+	    "device": "PS2",
+	    "channel" : 1
+	},
+	"low-voltage_modB": {
+	    "hw-type" : "PS",
+	    "device": "PS2",
+	    "channel" : 2
+	},
+	"low-voltage_modC": {
+	    "hw-type" : "PS",	    
+	    "device": "PS2",
+	    "channel" : 3
+	}
+    }	    
 }
