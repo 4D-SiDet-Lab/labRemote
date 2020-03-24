@@ -40,12 +40,12 @@ public:
   /** Set input hardware list file
    * @param hardwareConfigFile input JSON file with list of hardware resrouces and options
    */
-  bool setHardwareConfig(const std::string& hardwareConfigFile);
+  void setHardwareConfig(const std::string& hardwareConfigFile);
 
   /** Set input hardware list file
    * @param hardwareConfig input JSON object with list of hardware resrouces and options
    */
-  bool setHardwareConfig(const json& hardwareConfig);
+  void setHardwareConfig(const json& hardwareConfig);
 
   /** Get device JSON configuration 
       @param label device name
@@ -97,17 +97,6 @@ private:
 
   /// Stored handles of PowerSupplyChannel pointers created
   std::unordered_map<std::string, std::shared_ptr<PowerSupplyChannel>> m_listPowerSupplyChannel;
-
-  /** Determine missing configuration of connected hardware, if possible.
-      Can as well perform some minimal validation of the input.
-      @return true if successful
-   */
-  bool autoConfigure();  
-
-  /** Auto-configuration for Power Supplies
-   * @param hw JSON hardware configuration for this device
-   */
-  bool autoConfigurePS(json device);
 
 };
 
