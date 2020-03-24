@@ -13,12 +13,15 @@ MCP3428::MCP3428(Resolution bit_res, ConversionMode conv_mode, Gain gain, std::s
 
 MCP3428::MCP3428(std::shared_ptr<I2CCom> com)
   : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,Gain::x1),
-						    (uint16_t)pow(2,Resolution::bit16 - 1))),
+						  (uint16_t)pow(2,Resolution::bit16 - 1))),
     m_resolution(Resolution::bit16), m_conv_mode(ConversionMode::Shot), m_gain(Gain::x1), m_com(com)
 { }
 
 MCP3428::~MCP3428()
 { }
+
+void MCP3428::setGain(Gain gain)
+{ m_gain=gain; }
 
 //Default read on device on ch0
 int32_t  MCP3428::readCount()

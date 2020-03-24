@@ -26,6 +26,13 @@ public:
   MCP3428(std::shared_ptr<I2CCom> com);
   virtual ~MCP3428();
 
+  /**
+   * Set the gain of the ADC for all future measurements.
+   *
+   * \param gain The new gain
+   */
+  void setGain(Gain gain);
+
   //Read value from ADC
   virtual int32_t readCount();
   virtual int32_t readCount(uint8_t ch);
