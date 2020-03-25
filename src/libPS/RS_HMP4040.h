@@ -1,6 +1,13 @@
 #ifndef RS_HMP4040_H
 #define RS_HMP4040_H
 
+/*
+  Supports ROHDE&SWARZ HMP series Power Supply
+    (HMP2020, HMP2030, HMP4030 and HMP4040)
+  Programmers Manual:
+    https://cdn.rohde-schwarz.com/pws/dl_downloads/dl_common_library/dl_manuals/gb_1/h/hmp_serie/HMP_SCPI_ProgrammersManual_en_01.pdf
+*/
+
 #include <iostream>
 #include <string>
 #include <thread>
@@ -28,6 +35,9 @@ public:
 
   virtual double getCurrent(unsigned channel);
   virtual double getVoltage(unsigned channel);
+
+  virtual double getSettingCurrent(unsigned channel);
+  virtual double getSettingVoltage(unsigned channel);
 
   virtual void setCurrent(double cur, unsigned channel);        
   virtual void setVoltage(double volt, unsigned channel);        

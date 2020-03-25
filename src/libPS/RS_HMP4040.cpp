@@ -75,10 +75,20 @@ void RS_HMP4040::turnOff(unsigned channel)
 
 double RS_HMP4040::getVoltage(unsigned channel)
 {
+  return std::stod(receive("INST:NSEL " + std::to_string(channel) + "\n" + "MEAS:VOLT?"));
+}
+
+double RS_HMP4040::getSettingVoltage(unsigned channel)
+{
   return std::stod(receive("INST:NSEL " + std::to_string(channel) + "\n" + "VOLT?"));
 }
 
 double RS_HMP4040::getCurrent(unsigned channel)
+{
+  return std::stod(receive("INST:NSEL " + std::to_string(channel) + "\n" + "MEAS:CURR?"));
+}
+
+double RS_HMP4040::getSettingCurrent(unsigned channel)
 {
   return std::stod(receive("INST:NSEL " + std::to_string(channel) + "\n" + "CURR?"));
 }
