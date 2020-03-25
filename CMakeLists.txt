@@ -1,6 +1,7 @@
 cmake_minimum_required (VERSION 3.12)
 
-project (labRemote)
+project (labRemote
+  DESCRIPTION "Library for controlling laboratory equipment.")
 
 # The version number.
 set (labRemote_VERSION_MAJOR 1)
@@ -21,3 +22,4 @@ option(USE_EXTERNAL_JSON "Use an external nlohmann JSON library" OFF)
 
 # Source code
 add_subdirectory(src)
+add_subdirectory(doc)

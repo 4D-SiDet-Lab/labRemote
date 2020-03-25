@@ -11,7 +11,7 @@
 	    "hw-model": "RigolDP832",
 	    "communication": {
 		"protocol" : "usb",
-		"port" : "/dev/usb0"
+		"port" : "/dev/usbtmc0"
 	    }
 	},
 	"PS2": {

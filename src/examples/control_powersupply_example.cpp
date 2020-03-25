@@ -83,6 +83,9 @@ int main(int argc, char*argv[])
 
   logger(logDEBUG) << "Configuring power-supply.";
   std::shared_ptr<PowerSupplyChannel> PS = hw.getPowerSupplyChannel(channelName);
+  
+  logger(logDEBUG) << "Program power-supply.";
+  PS->program();
 
   
   //Now interpret command

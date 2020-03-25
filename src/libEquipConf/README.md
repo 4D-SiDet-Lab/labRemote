@@ -11,19 +11,26 @@ The main top-fields of the JSON configuration are:
 - options: version-specific general options (e.g. autoconfiguration of some hardware parameters, if supported);
 - hardware: this is the main part, containing a list of hardware to be used in the program. Each hardware has a unique names and a set of attributes that are hardware-dependent.
 
-### Hardware section
-List of devices for which to set names and needed parameters.
+### Devices section
+List of devices that are available, for which the configuration set name, model and communication protocol
 An example of hardware configuration follows just for illustration.
-Each hardware must have a name and can have the following properties (required ones marked with *)
+Each device must have a unique name and can have the following properties (required ones marked with *)
   - *hw-type: type of hardware device; the supported ones are:
      - "PS": power-supply
   - *hw-model: model for the particular hardware (name of dedicated class)
-  uuid: universal ID of hardware, to ensure unique association
-  communication: details of communication, can be hardware-specific but generally can include:
+  - *communication: details of communication, can be hardware-specific but generally can include:
      - comm-protocol: communication protocol name
      - comm-port: communication port/address
-  custom fields that depend on specific hardware can then be present and used as needed.
-  examples include:
-  PS:
-     - channels: assigns names to easily map physical channels to logical ones.
+Custom fields that depend on specific hardware can then be present and used as needed (for example, gpib_addr when using Prologix GIPB to usb connector)
+
+### Channels section 
+List of logical channels. Assigns names to easily map physical channels to logical ones.
+Each channel must have a unique name, and can have the following properties (required ones marked witth *)
+  - *hw-type: type of hardware device; the supported ones are:
+     - "PS": power-supply
+  - *device: name of the physical device the channel refers to, as lised in the **devices** section
+  - *channel: channel number in the physics device **device**
+  - program:  optional list of voltage/current values and voltage/current limis used to program the channel. They are set only if the program() function is called.
+ 
+See src/example/ for examples on how to control a power supply
 

@@ -32,8 +32,26 @@ build:
   - ./configure CFLAGS="-std=c99" --disable-python
   - make
   - make install
-  - popd  
+  - popd
   - mkdir build
   - cd build
   - cmake3 ..
   - make
+
+deploy:
+  stage: deploy
+  only:
+    - master
+    - devel
+    - tags
+  variables:
+    "EOS_PATH": "/eos/user/l/labremote/www/${CI_COMMIT_REF_NAME}"
+  image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer
+  script:
+    - yum -y install doxygen
+    - sed -i '1 s/^#\(.*\)$/\1 {#mainpage}\n============/' README.md
+    - mkdir build
+    - cd build
+    - cmake3 ..
+    - make doxygen
+    - CI_OUTPUT_DIR=doc/html deploy-eos
