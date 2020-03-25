@@ -1,5 +1,5 @@
-#ifndef RS_HMP4040_H
-#define RS_HMP4040_H
+#ifndef RS_HMPXXXX_H
+#define RS_HMPXXXX_H
 
 /*
   Supports ROHDE&SWARZ HMP series Power Supply
@@ -18,11 +18,11 @@
 
 #include "SerialCom.h"
 
-class RS_HMP4040 : public IPowerSupply
+class RS_HMPXXXX : public IPowerSupply
 {
 public:
-  RS_HMP4040(const std::string& name);
-  ~RS_HMP4040();
+  RS_HMPXXXX(const std::string& name);
+  ~RS_HMPXXXX();
 
   virtual void connect();
 
