@@ -15,7 +15,7 @@ int main(int argc, char*argv[]) {
   for (unsigned i=0; i<10; i++) {
     logger(logINFO) << meter.sense();
     //std::cout<<meter.sense()<<std::endl;
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
   }
 
   return 0;

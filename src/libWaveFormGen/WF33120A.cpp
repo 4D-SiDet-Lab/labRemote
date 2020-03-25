@@ -25,7 +25,7 @@ std::string WF33120A::receive(std::string cmd) {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
     m_com->write(cmd);
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     m_com->write("++read eoi\n\r");
     std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
     std::string buf;
@@ -37,26 +37,26 @@ std::string WF33120A::receive(std::string cmd) {
 void WF33120A::init() {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Initialising: ";
     this->send("*RST");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("FUNC:SHAP SQU"); 
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT 1.2");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT:OFFS 0.6"); 
 }
 
 void WF33120A::setFreq(double value) { //Frequency  Hz
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("FREQ " + std::to_string(value));
 }
 
 void WF33120A::setVolt(double value) { //Amplitude  V
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT " + std::to_string(value));
 }
 
 void WF33120A::setVoltOffset(double value) { //Offset  V
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT:OFFS " + std::to_string(value));
 }
 

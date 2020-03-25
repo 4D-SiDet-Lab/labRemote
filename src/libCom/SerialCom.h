@@ -1,44 +1,137 @@
 #ifndef SERIALCOM_H
 #define SERIALCOM_H
 
-// ####################
-// Serial Communication Class
-// Author: Timon Heim
-// Date: Feb 2017
-// Notes: blocking posix implementation
-// ###################
-
-#include <iostream>
 #include <string>
-#include <fcntl.h>
-#include <unistd.h>
 #include <termios.h>      
-#include <errno.h>
 
-class SerialCom {
-	public:
-		SerialCom(std::string deviceName);
-		SerialCom(std::string deviceName, speed_t baud);
-		~SerialCom();
+/** 
+ * Implementation of block serial communication with POSIX
+ * read/write calls.
+ */
+class SerialCom
+{
+public:
+  /** Available character sizes */
+  enum CharSize {CharSize5=CS5,CharSize6=CS6,CharSize7=CS7,CharSize8=CS8};
+  
+public:
+  /**
+   * @param deviceName Device corresponding to the serial port
+   * @param baud Baud rate to use
+   * @param useParityBit Use parity bit
+   * @param twoStopBits Use two stop bits instead of one
+   * @param flowControl Enable hardware flow control
+   * @param charsize Size of a character
+   */
+  SerialCom(const std::string& deviceName, speed_t baud=B19200, bool parityBit=false, bool twoStopBits=false, bool flowControl=false, CharSize charsize=CharSize::CharSize8);
 
-		int write(char *buf, size_t length);
-		int read(char *buf, size_t length);
-		int write(const std::string buf);
-		int read(std::string &buf);
-		int flush();
-            
-        bool is_open();
-	private:	
-		void init();
-		void config();
-		
-		int m_dev;
-		std::string m_deviceName;
-		speed_t m_baudrate;
-		struct termios tty;
-		struct termios tty_old;
-        bool m_good;
-        const unsigned MAX_READ = 4096;
+  ~SerialCom();
+
+  /** Send data to device
+   *
+   * Throw `std::runtime_error` on error.
+   *
+   * @param buf Data to be sent
+   * @param length Number of characters in `buf` that should be sent
+   *
+   * @return Number of characters actually sent.
+   */  
+  int write(char *buf, size_t length);
+
+  /** Read data from device
+   *
+   * Throw `std::runtime_error` on error.
+   *
+   * @param buf Buffer where to store results 
+   * @param length Number of characters to read.
+   *
+   * @return Number of characters received
+   */
+  int read(char *buf, size_t length);
+
+  /** Send data to device  
+   *
+   * Throw `std::runtime_error` on error.
+   *
+   * @param buf Data to be sent
+   *
+   * @return Number of characters actually sent.
+   */
+  int write(const std::string& buf);
+
+  /** Read `buf.size()` characters from device
+   *
+   * Throw `std::runtime_error` on error.
+   *
+   * @param buf Buffer where to store results.
+   *
+   * @return Number of characters received
+   */  
+  int read(std::string &buf);
+
+  /** Flush any data in the device buffers
+   *
+   * @return sett documentation for tcflush
+   */
+  int flush();
+
+  /** Check if the object is correctly initialized
+   *
+   * @return true if initialization succeeded, false otherwise
+   */
+  bool is_open();
+
+private:
+  /** Open device and configure via `config()`
+   *
+   * Also set m_good on sucessful completion
+   */
+  void init();
+
+  /** Configure device for serial communication
+   */
+  void config();
+
+  /** Configuration @{ */  
+
+  /// Name of device
+  std::string m_deviceName;
+
+  /// Baud rate to use
+  speed_t m_baudrate = B19200;
+
+  /// Use parity bit
+  bool m_parityBit=false;
+
+  // Use two stop bits intead of one
+  bool m_twoStopBits=false;
+
+  // Enable hardware flow control
+  bool m_flowControl=false;
+
+  // Size of a character
+  CharSize m_charsize=CharSize::CharSize8;
+
+  /** @} */
+
+  /** Run-time variables @{ */    
+
+  /// File handle for communication
+  int m_dev =0;
+
+  /// Current settings
+  struct termios m_tty;
+
+  /// Settings frm before config
+  struct termios m_tty_old;
+
+  /// Good if the `m_dev` is opened and configured correctly
+  bool m_good =false;
+
+  /** @} */
+
+  /// Maximum number of characters to read using string buffers
+  const unsigned MAX_READ = 4096;
 };
 
 #endif

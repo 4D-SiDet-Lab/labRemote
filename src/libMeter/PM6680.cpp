@@ -25,7 +25,7 @@ std::string PM6680::receive(std::string cmd) {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
     m_com->write(cmd);
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     m_com->write("++read eoi\n\r");
     std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
     std::string buf;
@@ -38,17 +38,17 @@ void PM6680::init() {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Initialising: ";
     logger(logDEBUG2) << this->receive("*IDN?");
     this->send("*RST");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("INPUT:LEVEL:AUTO ON");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("INP:COUP DC");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("INP:IMP 1000000");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("INP:SLOP POS");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("INP:FILT ON");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
    this->send("AVER:STATE ON");
     
 }

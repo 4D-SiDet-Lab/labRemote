@@ -25,7 +25,7 @@ std::string PG8133A::receive(std::string cmd) {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
     m_com->write(cmd);
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     m_com->write("++read eoi\n\r");
     std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
     std::string buf;
@@ -37,27 +37,27 @@ std::string PG8133A::receive(std::string cmd) {
 void PG8133A::init() {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Initialising: ";
     this->send("*RST");
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("FUNC:SHAP SQU"); 
 }
 
 void PG8133A::setFreq(double value) {
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("FREQ " + std::to_string(value));
 }
 
 void PG8133A::setVoltHigh(double value) {
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT1:HIGH " + std::to_string(value));
 }
 
 void PG8133A::setVoltLow(double value) {
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("VOLT1:LOW " + std::to_string(value));
 }
 
 void PG8133A::setOutPut(double value) {
-    sleep(1);
+    std::this_thread::sleep_for(std::chrono::seconds(1));
     this->send("OUTP1 " + std::to_string(value));
 }
 
