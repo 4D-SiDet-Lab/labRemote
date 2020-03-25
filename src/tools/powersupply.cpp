@@ -1,6 +1,9 @@
-#include <unistd.h>
-#include <stdlib.h>
 #include <getopt.h>
+#include <pwd.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -30,11 +33,13 @@ void usage(char *argv[])
 {
   std::cerr << "Usage: " << argv[0] << " [options] command [parameters]" << std::endl;
   std::cerr << "List of possible COMMAND:" << std::endl;
-  std::cerr << "  get-current    Get reading of current [A]" << std::endl;
-  std::cerr << "  get-voltage    Get reading of voltage [V]" << std::endl;
-  std::cerr << "  set-voltage    Set voltage [V]" << std::endl;
-  std::cerr << "  power-on [V I] Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere." << std::endl;
-  std::cerr << "  power-off      Power OFF PS" << std::endl;
+  std::cerr << "  get-current       Get reading of current [A]" << std::endl;
+  std::cerr << "  get-voltage       Get reading of voltage [V]" << std::endl;
+  std::cerr << "  set-voltage V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
+  std::cerr << "  set-current I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
+  std::cerr << "  program [on]      Execute the program block and optinally tun on the power supply." << std::endl;
+  std::cerr << "  power-on [V I]    Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere." << std::endl;
+  std::cerr << "  power-off         Power OFF PS" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -n, --name PS     Name of the power supply from equipment list (default: " << name << ")" << std::endl;  
@@ -42,20 +47,31 @@ void usage(char *argv[])
   std::cerr << " -e, --equip       config.json Configuration file with the power supply definition (default: " << configFile << ")" << std::endl;
   std::cerr << " -p, --port        Set serial port if using default Rigol PS (default: " << port << ")" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout"  << std::endl;
+  std::cerr << " -h, --help        List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "" << std::endl;
 }
 
 int main(int argc, char*argv[])
 {
+  // get default hardware config file from ~/.labRemote
+  std::string homedir;
+  if (getenv("HOME")==NULL)
+    homedir = getpwuid(getuid())->pw_dir;
+  else
+    homedir = getenv("HOME");
 
+  if( access( (homedir+"/.labRemote/hardware.json").c_str(), F_OK ) != -1 )
+    configFile=homedir+"/.labRemote/hardware.json";
+
+  //
+  //Parse command-line  
   if (argc < 1)
     {
       usage(argv);
       return 1;
     }
 
-  //Parse command-line
   int c;
   while (1) {
     int option_index = 0;
@@ -65,6 +81,7 @@ int main(int argc, char*argv[])
       {"port",     required_argument, 0,  'p' },
       {"equip",    required_argument, 0,  'e' },
       {"debug",    no_argument      , 0,  'd' },
+      {"help",     no_argument      , 0,  'h' },
       {0,          0,                 0,  0 }
     };
     
@@ -96,6 +113,9 @@ int main(int argc, char*argv[])
       case 'd':
 	loglevel = logDEBUG;
 	break;
+      case 'h':
+	usage(argv);
+	return 1;
       default:
 	std::cerr << "Invalid option '" << c << "' supplied. Aborting." << std::endl;
 	std::cerr << std::endl;
@@ -128,33 +148,9 @@ int main(int argc, char*argv[])
   //check if config file is provided, if not create JSON config
   EquipConf hw;
   if (configFile.empty())
-  {
-    logger(logDEBUG)<<"No input config file, using default";
-    
-      json jconfig = R"(
-      {
-         "version": "1.0",
-
-         "options" : {
-            "autoconfigure": false
-         },
-
-         "devices": {
-            "PS" : {
-               "hw-type": "PS",
-               "hw-model": "RigolDP832",
-               "communication": {
-                  "protocol" : "usb",
-                  "port" : "/dev/usbtmc0"
-               }
-            }
-         }
-      }
-    )"_json;
-      jconfig["devices"]["PS"]["communication"]["port"] = port;
-      if(name!="PS")
-	jconfig["devices"][name]=jconfig["devices"]["PS"];
-      hw.setHardwareConfig(jconfig);
+    {
+      logger(logERROR) << "No input config file, either create default or use --equip.";
+      return 1;
     }
   else
     {
@@ -192,26 +188,57 @@ int main(int argc, char*argv[])
       if (loglevel >= logDEBUG) std::cout << " V";
       std::cout << std::endl;
     }
-  else if (command == "power-off")
-    {
-      logger(logDEBUG) << "Powering OFF.";
-      PS->turnOff();
-    }
   else if (command == "set-voltage")
     {
-      if (params.size() > 0)
+      if (params.size() != 1 && params.size() != 2)
 	{
-	  if (params.size() != 1)
+	  logger(logERROR) << "Invalid number of parameters to set-voltage command.";
+	  logger(logERROR) << "";
+	  usage(argv);
+	  return 1;
+	}
+      logger(logDEBUG) << "Set voltage to "<< params[0];
+      PS->setVoltage(std::stod(params[0]));
+      if(params.size()>=2)
+	{
+	  logger(logDEBUG) << "Set maximum current to "<< params[1];
+	  PS->setCurrentProtect(std::stod(params[1]));
+	}
+    }
+  else if (command == "set-current")
+    {
+      if (params.size() != 1 && params.size() != 2)
+	{
+	  logger(logERROR) << "Invalid number of parameters to set-current command.";
+	  logger(logERROR) << "";
+	  usage(argv);
+	  return 1;
+	}
+      logger(logDEBUG) << "Set current to "<< params[0];
+      PS->setCurrent(std::stod(params[0]));
+      if(params.size()>=2)
+	{
+	  logger(logDEBUG) << "Set maximum voltage to "<< params[1];
+	  PS->setVoltageProtect(std::stod(params[1]));
+	}
+    }
+  else if (command == "program")
+    {
+      logger(logDEBUG) << "Programming power-supply.";
+      PS->program();
+      if (params.size() > 0)
+	{ // set both voltage and current
+	  if (params.size() != 1 || params[0]!="on")
 	    {
-	      logger(logERROR) << "Invalid number of parameters to set-voltage command.";
+	      logger(logERROR) << "Invalid number of parameters to program command.";
 	      logger(logERROR) << "";
 	      usage(argv);
 	      return 1;
 	    }
-	  logger(logDEBUG) << "Set voltage to "<< params[0];
-	  PS->setVoltage(std::stod(params[0]));
+	  logger(logDEBUG) << "Powering ON.";
+	  PS->turnOn();
 	}
-    }
+    }  
   else if (command == "power-on")
     {
       logger(logDEBUG) << "Initializing power-supply.";
@@ -230,6 +257,11 @@ int main(int argc, char*argv[])
       logger(logDEBUG) << "Powering ON.";
       PS->turnOn();
     }
+  else if (command == "power-off")
+    {
+      logger(logDEBUG) << "Powering OFF.";
+      PS->turnOff();
+    }  
   else
     {
       usage(argv);
