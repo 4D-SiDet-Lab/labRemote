@@ -9,6 +9,7 @@ target_sources(PS
   RigolDP832.cpp
   Keithley24XX.cpp
   Keithley22XX.cpp
+  RS_HMP4040.cpp
   TTIMX180TPPs.cpp
   TTITSX1820PPs.cpp
   Bk16XXPs.cpp
