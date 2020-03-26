@@ -1,13 +1,6 @@
 #ifndef RS_HMPXXXX_H
 #define RS_HMPXXXX_H
 
-/*
-  Supports ROHDE&SWARZ HMP series Power Supply
-    (HMP2020, HMP2030, HMP4030 and HMP4040)
-  Programmers Manual:
-    https://cdn.rohde-schwarz.com/pws/dl_downloads/dl_common_library/dl_manuals/gb_1/h/hmp_serie/HMP_SCPI_ProgrammersManual_en_01.pdf
-*/
-
 #include <iostream>
 #include <string>
 #include <thread>
@@ -18,6 +11,15 @@
 
 #include "SerialCom.h"
 
+/*
+  Supports the ROHDE&SWARZ HMP4040 Power Supply.
+  Others in the HMP series (HMP2020, HMP2030, HMP4030 
+  and HMP4040) might be also supported, but have not 
+  been tested.
+
+  Programmers Manual:
+    https://cdn.rohde-schwarz.com/pws/dl_downloads/dl_common_library/dl_manuals/gb_1/h/hmp_serie/HMP_SCPI_ProgrammersManual_en_01.pdf
+*/
 class RS_HMPXXXX : public IPowerSupply
 {
 public:
