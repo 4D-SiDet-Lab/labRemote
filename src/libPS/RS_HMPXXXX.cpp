@@ -54,7 +54,7 @@ void RS_HMPXXXX::checkCompatibilityList()
   // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*idn?");
 
-  if(idn.find("ROHDE&SCHWARZ,HMP") == std::string::npos )
+  if(idn.find("ROHDE&SCHWARZ,HMP4040") == std::string::npos )
     {
       logger(logERROR)<< "Unknown power supply: " << idn;
       throw std::runtime_error("Unknown power supply: " + idn);
