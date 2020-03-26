@@ -14,6 +14,7 @@ if (DOXYGEN_FOUND AND BUILD_DOC)
     ../README.md
     ../src/example/README.md
     ../src/tools/README.md
+    ../src/libPS/README.md
     ../src
     COMMENT "Generate automatic documentation")
 endif()
