@@ -1,12 +1,6 @@
 #ifndef AGILENTPS_H
 #define AGILENTPS_H
 
-// ####################
-// Agilent/Keysight Power supply
-// Author: Timon Heim
-// Date: Feb 2017
-// Notes: Assuming Prologix GPIB to USB
-// ###################
 
 #include <chrono>
 #include <memory>
@@ -31,7 +25,7 @@ class AgilentPs : public IPowerSupply
 {
 public:
   AgilentPs(const std::string& name);
-  ~AgilentPs();
+  ~AgilentPs() =default;
 
   virtual void connect();
 
@@ -57,7 +51,7 @@ public:
 public:
   void connect_usb(const std::string& dev);
 
-private:        
+private:
   std::unique_ptr<SerialCom> m_com=nullptr;
 
   void send(const std::string& cmd);

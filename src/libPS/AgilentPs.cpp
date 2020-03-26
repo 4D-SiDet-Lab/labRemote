@@ -13,10 +13,7 @@ AgilentPs::AgilentPs(const std::string& name) :
 IPowerSupply(name)
 { }
 
-AgilentPs::~AgilentPs()
-{ }
-
-void AgilentPs::connect()  
+void AgilentPs::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
     {

@@ -5,6 +5,7 @@ target_sources(PS
   PowerSupplyChannel.cpp
 
   AgilentPs.cpp
+  DT54xxPs.cpp
   SorensenPs.cpp
   RigolDP832.cpp
   Keithley24XX.cpp

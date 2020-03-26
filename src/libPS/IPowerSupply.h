@@ -67,7 +67,7 @@ public:
 
   /** Turn on power supply. 
    * @param channel channel, if any
-   */  
+   */
   virtual void turnOn(unsigned channel = 0) = 0;
 
   /** Turn off power supply 
