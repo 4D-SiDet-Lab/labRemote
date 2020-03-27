@@ -9,11 +9,11 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(AgilentPs)
 
-AgilentPs::AgilentPs(const std::string& name) :
-IPowerSupply(name)
+AgilentPs::AgilentPs(const std::string& name, unsigned maxChannels, const std::vector<std::string>& models) :
+IPowerSupply(name), m_maxChannels(maxChannels), m_models(models)
 { }
 
-void AgilentPs::connect()
+void AgilentPs::connect()  
 {
   if (m_config["communication"]["protocol"] == "usb")
     {
@@ -54,16 +54,24 @@ void AgilentPs::reset()
 
 void AgilentPs::checkCompatibilityList()
 {
+  if(m_models.empty())
+    {
+      logger(logWARNING) << "No compatibiliy check in AgilentPs.";
+      return;
+    }
 
   // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*IDN?");
 
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("E3631") == std::string::npos && idn.find("E3644A") == std::string::npos && idn.find("E3642A") == std::string::npos )
+  //Add here other version of support Keithley 234x power supplies
+  for(const std::string& model : m_models)
     {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
+      if(idn.find(model) != std::string::npos)
+	return; // Found a working PS
     }
+
+  logger(logERROR)<< "Unknown power supply: " << idn;
+  throw std::runtime_error("Unknown power supply: " + idn);
 }
 
 void AgilentPs::turnOn(unsigned channel)
@@ -76,57 +84,52 @@ void AgilentPs::turnOff(unsigned channel)
   send("OUTPUT OFF");
 }
 
+void AgilentPs::setChannel(unsigned channel)
+{
+  if(m_maxChannels>0)
+    { // In-range channel check
+      if(channel>m_maxChannels)
+	throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+    }
+
+  if(m_maxChannels==1) return; // No need to change channel
+
+  send("INST:NSEL " + std::to_string(channel));    
+}
+
 double AgilentPs::getVoltage(unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   return std::stod(receive("MEAS:VOLT?"));
 }
 
 double AgilentPs::getCurrent(unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   return std::stod(receive("MEAS:CURR?"));
 }
 
 void AgilentPs::setVoltage(double volt, unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   send("VOLTAGE " + std::to_string(volt));
 }
 
 void AgilentPs::setCurrent(double cur, unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   send("CURRENT " + std::to_string(cur));
 }
 
 void AgilentPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   send("VOLTAGE " + std::to_string(maxvolt));
 }
 
 void AgilentPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("INST:NSEL " + std::to_string(channel));
+  setChannel(channel);
   send("CURRENT " + std::to_string(maxcur));
 }
 
@@ -153,6 +156,6 @@ std::string AgilentPs::receive(const std::string& cmd)
 
 void AgilentPs::beepOff()
 {
-  send("SYST:BEEP:STAT OFF");//disable beep
+  send("SYST:BEEP:STAT OFF"); // disable beep
 }
 

@@ -1,7 +1,6 @@
 #ifndef AGILENTPS_H
 #define AGILENTPS_H
 
-
 #include <chrono>
 #include <memory>
 #include <string>
@@ -11,53 +10,104 @@
 #include "SerialCom.h"
 
 /**
- * Implementation for the E3631 and E3644 Agilent/Keysight
- * power supplier. Others might be supported too, but have
- * not been checked.
+ * Base implemetation for Agilent/Keysight power supplies that share
+ * a very similar command set.
  *
- * Using numerical channel mapping from the power supply
- * operations:
- *  P6V  -> 1
- *  P25V -> 2
- *  M25V -> 3
+ * Options are possible to add additional for error checking on 
+ *  - model compatibility (list of strings partially matched against *idn?, empty means no check is performed)
+ *  - channel checking (maximum number of channels, 0 means no check is performed)
  */
 class AgilentPs : public IPowerSupply
 {
 public:
-  AgilentPs(const std::string& name);
+  /**
+   * @param name Name of the power supply
+   * @param maxChannels Maximum number of channels in the power supply (0 means no maximum)
+   * @param models List of supported models (empty means no check is performed)
+   */
+  AgilentPs(const std::string& name, unsigned maxChannels=0, const std::vector<std::string>& models={});
   ~AgilentPs() =default;
 
   virtual void connect();
 
   virtual void reset();
 
+  /**
+   * Check against supported models.
+   *
+   * A list of strings (models) is checked against the result of `*IDN?`. If any
+   * of them is contained within `*IDN?`, then no error is thrown.
+   */
   virtual void checkCompatibilityList();
 
+  /** Turn on all channels
+   *
+   * Many Agilent power supplies don't have channel-specific enable
+   * control.
+   *
+   * @param channel ignored
+   */
   virtual void turnOn(unsigned channel);
+
+  /** Turn off all channels
+   *
+   * Many Agilent power supplies don't have channel-specific enable
+   * control.
+   *
+   * @param channel ignored
+   */
   virtual void turnOff(unsigned channel);
 
   virtual double getCurrent(unsigned channel = 0);
   virtual double getVoltage(unsigned channel = 0);
 
-  virtual void setCurrent(double cur, unsigned channel = 0);        
+  virtual void setCurrent(double cur, unsigned channel = 0);
   virtual void setVoltage(double volt, unsigned channel = 0);        
 
   virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
   virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
 
-  // extra functionality
+  /** Agilent functionality @{ */  
+
+  /** Disable the audible beep
+   */  
   void beepOff();
+
+  /** @} */
 
 public:
   void connect_usb(const std::string& dev);
 
-private:
-  std::unique_ptr<SerialCom> m_com=nullptr;
-
+protected:
   void send(const std::string& cmd);
   std::string receive(const std::string& cmd);
+  
+private:
+  /** Communication @{ */
 
+  //! Communication device
+  std::unique_ptr<SerialCom> m_com=nullptr;
+
+  //! Wait time after each command
   std::chrono::milliseconds m_wait{200};
+
+  /** @} */
+
+  /** PS limitations @{ */
+
+  //! Maximum number of channels, 0 means unlimited
+  uint32_t m_maxChannels =0;
+
+  //! List of valid models, empy means no check is performed
+  std::vector<std::string> m_models ={};
+
+  /** Set channel for following commands
+   *
+   * In-range check is performed.
+   */
+  void setChannel(unsigned channel);
+
+  /** @} */
 };
 
 #endif
