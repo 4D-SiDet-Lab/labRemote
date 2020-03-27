@@ -54,7 +54,7 @@ void PowerSupplyChannel::turnOff()
 { m_ps->turnOff(m_channel); }
 
 void PowerSupplyChannel::setCurrent(double cur)
-{ m_ps->turnOff(m_channel); }  
+{ m_ps->setCurrent(cur, m_channel); }  
 
 void PowerSupplyChannel::setCurrentProtect(double cur)
 { m_ps->setCurrentProtect(cur, m_channel); }
