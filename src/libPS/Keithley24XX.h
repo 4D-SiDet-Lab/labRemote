@@ -9,8 +9,10 @@
 // ###################
 
 #include <chrono>
+#include <iomanip>
 #include <memory>
 #include <string>
+#include <sstream>
 
 #include "IPowerSupply.h"
 
@@ -55,6 +57,22 @@ private:
   std::string receive(const std::string& cmd);
 
   std::chrono::milliseconds m_wait{200};
+
+  /**
+   * Convert number to scientific notation
+   *
+   * \param a_value number to convert
+   * \param n number of digitcs after the decimal
+   *
+   * \return x.xxxxxxEyy
+   */
+  template <typename T>
+  std::string to_string_with_precision(const T a_value, const int n = 6)
+  {
+    std::ostringstream out;
+    out << std::setprecision(n) << a_value;
+    return out.str();
+  }
 };
 
 #endif
