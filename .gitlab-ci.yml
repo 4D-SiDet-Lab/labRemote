@@ -1,51 +1,80 @@
-image: centos:7
+stages:
+  - build
+  - package
+  - deploy
 
-before_script:
-- yum -y install epel-release
-- yum -y install make gcc gcc-c++ autoconf
-- yum -y install cmake3
-- yum -y install json-devel
-- yum -y install libusb-devel
+.base:
+  image: centos:7
+  before_script:
+    - yum -y install epel-release
+    - yum -y update
+    - yum -y install make
+                     gcc
+                     gcc-c++
+                     autoconf
+                     cmake3
+                     json-devel
+                     libusb-devel
 
 build-bare:
- script:
-  - echo "Hello World"
-  - mkdir build
-  - cd build
-  - cmake3 ..
-  - make
+  extends: .base
+  stage: build
+  script:
+    - mkdir build
+    - cd build
+    - cmake3 ..
+    - make
 
 build:
- script:
-  - echo "Hello World"
-#  - curl -o /etc/yum.repos.d/picoscope.repo https://labs.picotech.com/rpm/picoscope.repo
-#  - rpmkeys --import https://labs.picotech.com/rpm/repodata/repomd.xml.key  
-  - yum -y install libftdi-devel libftdi-c++-devel
-  - yum -y install opencv-devel
-#  - yum -y install picoscope
-  - yum -y install autoconf automake git swig
-  - pushd $(mktemp -d)
-  - git clone https://github.com/l29ah/libmpsse.git
-  - cd libmpsse/src
-  - git checkout -b v1.3.2  v1.3.2
-  - autoreconf
-  - ./configure CFLAGS="-std=c99" --disable-python
-  - make
-  - make install
-  - popd
-  - mkdir build
-  - cd build
-  - cmake3 ..
-  - make
+  extends: .base
+  stage: build
+  script:
+    - echo "Hello World"
+    #- curl -o /etc/yum.repos.d/picoscope.repo https://labs.picotech.com/rpm/picoscope.repo
+    #- rpmkeys --import https://labs.picotech.com/rpm/repodata/repomd.xml.key
+    - yum -y install libftdi-devel libftdi-c++-devel
+    - yum -y install opencv-devel
+    #- yum -y install picoscope
+    - yum -y install autoconf automake git swig
+    - pushd $(mktemp -d)
+    - git clone https://github.com/l29ah/libmpsse.git
+    - cd libmpsse/src
+    - git checkout -b v1.3.2  v1.3.2
+    - autoreconf
+    - ./configure CFLAGS="-std=c99" --disable-python
+    - make
+    - make install
+    - popd
+    - mkdir build
+    - cd build
+    - cmake3 ..
+    - make
+
+package_image:
+  stage: package
+  image:
+    name: gitlab-registry.cern.ch/ci-tools/docker-image-builder
+    entrypoint: [""]
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR
+                       --dockerfile $CI_PROJECT_DIR/Dockerfile
+                       --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
 
 deploy:
+  extends: .base
   stage: deploy
   only:
-    - master
-    - devel
-    - tags
+    refs:
+      - master
+      - devel
+      - tags
+    variables:
+      - $CI_PROJECT_NAMESPACE == "berkeleylab"
   variables:
-    "EOS_PATH": "/eos/user/l/labremote/www/${CI_COMMIT_REF_NAME}"
+    EOS_PATH: "/eos/user/l/labremote/www/${CI_COMMIT_REF_SLUG}"
   image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer
   script:
     - yum -y install doxygen
