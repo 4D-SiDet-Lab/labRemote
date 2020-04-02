@@ -76,11 +76,13 @@ void AgilentPs::checkCompatibilityList()
 
 void AgilentPs::turnOn(unsigned channel)
 {
+  setChannel(channel);
   send("OUTPUT ON");
 }
 
 void AgilentPs::turnOff(unsigned channel)
 {
+  setChannel(channel);
   send("OUTPUT OFF");
 }
 

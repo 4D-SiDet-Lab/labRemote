@@ -51,15 +51,21 @@ void Bk16XXPs::checkCompatibilityList()
  
 
 void Bk16XXPs::turnOn(unsigned channel ) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("SOUT0"); 
 }
 
 void Bk16XXPs::turnOff(unsigned channel) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("SOUT1");
 }
 
 
 double Bk16XXPs::getCurrent(unsigned channel ) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   std::string volt_curr = receive("GETD");
 	volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
 	int volt_curr_int = std::stoi(volt_curr);
@@ -68,6 +74,8 @@ double Bk16XXPs::getCurrent(unsigned channel ) {
 }
 
 double Bk16XXPs::getVoltage(unsigned channel) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   std::string volt_curr = receive("GETD");
   volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
   int volt_curr_int = stoi(volt_curr);
@@ -76,6 +84,8 @@ double Bk16XXPs::getVoltage(unsigned channel) {
 }
 
 void Bk16XXPs::setCurrent(double curr, unsigned channel){
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
 	curr *= 10;
 	int curr_int = (int)curr;
 	if (curr_int < 100) {
@@ -90,6 +100,8 @@ void Bk16XXPs::setCurrent(double curr, unsigned channel){
 
 
 void Bk16XXPs::setVoltage(double volt,unsigned channel) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
 	volt *= 10;
 	int volt_int = (int)volt;
 	if (volt_int < 100) {
@@ -101,6 +113,8 @@ void Bk16XXPs::setVoltage(double volt,unsigned channel) {
 }
 
 void Bk16XXPs::setVoltageProtect(double volt, unsigned channel) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
 	volt *= 10;
 	int volt_int = (int)volt;
 	if (volt_int < 100) {
@@ -113,6 +127,8 @@ void Bk16XXPs::setVoltageProtect(double volt, unsigned channel) {
 
 
 void Bk16XXPs::setCurrentProtect(double curr, unsigned channel) {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
 	curr *= 10;
 	int curr_int = (int)curr;
 	if (curr_int < 100) {

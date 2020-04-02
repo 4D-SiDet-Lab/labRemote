@@ -69,41 +69,57 @@ void TTITSX1820PPs::checkCompatibilityList()
 
 void TTITSX1820PPs::turnOn(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("OP 1");
 }
 
 void TTITSX1820PPs::turnOff(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("OP 0");
 }
 
 double TTITSX1820PPs::getVoltage(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   return std::stod(receive("VO?").substr(0,5));
 }
 
 double TTITSX1820PPs::getCurrent(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   return std::stod(receive("IO?").substr(0,5));
 }
 
 void TTITSX1820PPs::setVoltage(double volt, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("V "+std::to_string(volt));
 }
 
 void TTITSX1820PPs::setCurrent(double cur, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("I "+std::to_string(cur));
 }
 
 void TTITSX1820PPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   setVoltage(maxvolt, channel);
 }
 
 void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   setCurrent(maxcur, channel);
 }
 

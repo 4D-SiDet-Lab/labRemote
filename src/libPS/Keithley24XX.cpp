@@ -71,45 +71,61 @@ void Keithley24XX::checkCompatibilityList()
 
 void Keithley24XX::turnOn(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("OUTPUT ON");
 }
 
 void Keithley24XX::turnOff(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send("OUTPUT OFF");
 }
 
 double Keithley24XX::getVoltage(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":FORMAT:ELEMENTS VOLT");
   return std::stod(receive(":MEAS:VOLT?"));
 }
 
 double Keithley24XX::getCurrent(unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":FORMAT:ELEMENTS CURR");
   return std::stod(receive(":MEAS:CURR?"));
 }
 
 void Keithley24XX::setVoltage(double volt, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":SOURCE:FUNC VOLT");
   send(":SOURCE:VOLT " + to_string_with_precision(volt));
 }
 
 void Keithley24XX::setCurrent(double cur, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":SOURCE:FUNC CURR");
   send(":SOURCE:CURR " + to_string_with_precision(cur));
 }
 
 void Keithley24XX::setVoltageProtect(double maxvolt, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
 }
 
 void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel)
 {
+  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+
   send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
 }
 
