@@ -64,7 +64,7 @@ void DT54xxPs::checkCompatibilityList()
 
 void DT54xxPs::turnOn(unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET","ON");
 
@@ -78,7 +78,7 @@ void DT54xxPs::turnOn(unsigned channel)
 
 void DT54xxPs::turnOff(unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET","OFF");
 
@@ -92,49 +92,49 @@ void DT54xxPs::turnOff(unsigned channel)
 
 double DT54xxPs::getVoltage(unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return std::stod(command("MON","VMON"));
 }
 
 double DT54xxPs::getCurrent(unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return std::stod(command("MON","IMON"))/1e6;
 }
 
 void DT54xxPs::setVoltage(double volt, unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET", "VSET", std::to_string(volt));
 }
 
 void DT54xxPs::setCurrent(double cur, unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET", "ISET", std::to_string(cur*1e6));
 }
 
 void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   setVoltage(maxvolt, channel);
 }
 
 void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   setCurrent(maxcur, channel);
 }
 
 uint16_t DT54xxPs::status(unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return std::stoi(command("MON","STAT"))&0xFFFF;
 }
