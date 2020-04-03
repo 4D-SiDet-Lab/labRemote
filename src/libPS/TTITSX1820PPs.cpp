@@ -118,7 +118,7 @@ void TTITSX1820PPs::setVoltageProtect(double maxvolt, unsigned channel)
 
 void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  if (channel != 1) logger(logERROR)<<"Set the channel to 1 for single channel power-supply";
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   setCurrent(maxcur, channel);
 }
