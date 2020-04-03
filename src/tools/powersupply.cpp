@@ -11,7 +11,6 @@
 #include <memory>
 
 #include "Logger.h"
-#include "RigolDP832.h"
 #include "EquipConf.h"
 #include "IPowerSupply.h"
 
@@ -37,8 +36,8 @@ void usage(char *argv[])
   std::cerr << "  get-voltage       Get reading of voltage [V]" << std::endl;
   std::cerr << "  set-voltage V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
   std::cerr << "  set-current I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
-  std::cerr << "  program [on]      Execute the program block and optinally tun on the power supply." << std::endl;
-  std::cerr << "  power-on [V I]    Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere." << std::endl;
+  std::cerr << "  program [on]      Execute the program block and optinally turn on the power supply" << std::endl;
+  std::cerr << "  power-on [V I]    Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
   std::cerr << "  power-off         Power OFF PS" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
@@ -46,7 +45,7 @@ void usage(char *argv[])
   std::cerr << " -c, --channel Ch  Set PS channel (name or number when used in conjunction with --name) to control (default: " << channel << ")" << std::endl;
   std::cerr << " -e, --equip       config.json Configuration file with the power supply definition (default: " << configFile << ")" << std::endl;
   std::cerr << " -p, --port        Set serial port if using default Rigol PS (default: " << port << ")" << std::endl;
-  std::cerr << " -d, --debug       Enable more verbose printout"  << std::endl;
+  std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help        List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "" << std::endl;
@@ -111,7 +110,7 @@ int main(int argc, char*argv[])
 	configFile = optarg;
 	break;
       case 'd':
-	loglevel = logDEBUG;
+	loglevel=incrDebug(loglevel);
 	break;
       case 'h':
 	usage(argv);
