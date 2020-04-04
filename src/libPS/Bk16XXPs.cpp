@@ -1,24 +1,20 @@
 #include "Bk16XXPs.h"
 
-#include "Logger.h"
-#include <stdexcept>
-
-
 #include <algorithm>
-#include <math.h>
+#include <thread>
+
+#include "Logger.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(Bk16XXPs)
 
 
-Bk16XXPs::Bk16XXPs(const std::string& name): 
-  IPowerSupply(name){} 
+Bk16XXPs::Bk16XXPs(const std::string& name) :
+IPowerSupply(name)
+{ }
 
-Bk16XXPs::~Bk16XXPs() {
-}
-
-void Bk16XXPs::connect()  
+void Bk16XXPs::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
     connect_usb(m_config["communication"]["port"],B9600);
@@ -39,35 +35,113 @@ void Bk16XXPs::connect_usb(const std::string& dev,const speed_t& baud )
   m_com.reset(new SerialCom(dev, baud));
 }
 
+void Bk16XXPs::checkCompatibilityList()
+{
+  logger(logWARNING)<<"No checkCompatibilityList function can be implemented for Bk16kk PS. This implementation is valid only for 1687B and 1688B ";
+}
+
 void Bk16XXPs::reset()
 {
   logger(logINFO)<<"No reset function can be implemented for Bk16kk PS ";
 }
 
-void Bk16XXPs::checkCompatibilityList()
+void Bk16XXPs::turnOn(unsigned channel )
 {
-  logger(logWARNING)<<"No checkCompatibilityList function can be implemented for Bk16kk PS. This implementation is valid only for 1687B and 1688B ";
-}
- 
-
-void Bk16XXPs::turnOn(unsigned channel ) {
-  send("SOUT0"); 
+  send("SOUT0");
 }
 
-void Bk16XXPs::turnOff(unsigned channel) {
+void Bk16XXPs::turnOff(unsigned channel)
+{
   send("SOUT1");
 }
 
-
-double Bk16XXPs::getCurrent(unsigned channel ) {
-  std::string volt_curr = receive("GETD");
-	volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
-	int volt_curr_int = std::stoi(volt_curr);
-	double curr = floor((double)(volt_curr_int % 100000) / 10);
-	return curr / 100;
+void Bk16XXPs::setCurrentLevel(double curr, unsigned channel)
+{
+  curr *= 10;
+  int curr_int = (int)curr;
+  if (curr_int < 100)
+    send("CURR0" + std::to_string(curr_int));
+  else
+    send("CURR" + std::to_string(curr_int));
 }
 
-double Bk16XXPs::getVoltage(unsigned channel) {
+double Bk16XXPs::getCurrentLevel(unsigned channel)
+{
+  std::string volt_curr = receive("GETS");
+  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  int volt_curr_int = stoi(volt_curr);
+  int curr = volt_curr_int % 1000;
+  return (double)curr / 10.0;
+}
+
+void Bk16XXPs::setCurrentProtect(double curr, unsigned channel)
+{
+  curr *= 10;
+  int curr_int = (int)curr;
+  if (curr_int < 100)
+    send("SOCP0" + std::to_string(curr_int));
+  else
+    send("SOCP" + std::to_string(curr_int));
+}
+
+double Bk16XXPs::getCurrentProtect(unsigned channel)
+{
+  std::string max_curr = receive("GOCP");
+  std::string current = max_curr.substr(0, max_curr.find("\r"));
+  int curr_int = stoi(current);
+  double curr = floor((double)curr_int / 10);
+  return curr;
+}
+
+double Bk16XXPs::measureCurrent(unsigned channel)
+{
+  std::string volt_curr = receive("GETD");
+  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  int volt_curr_int = std::stoi(volt_curr);
+  double curr = floor((double)(volt_curr_int % 100000) / 10);
+  return curr / 100;
+}
+
+void Bk16XXPs::setVoltageLevel(double volt,unsigned channel)
+{
+  volt *= 10;
+  int volt_int = (int)volt;
+  if (volt_int < 100)
+    send("VOLT0" + std::to_string(volt_int));
+  else
+    send("VOLT" + std::to_string(volt_int));
+}
+
+double Bk16XXPs::getVoltageLevel(unsigned channel)
+{
+  std::string volt_curr = receive("GETS");
+  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  int volt_curr_int = stoi(volt_curr);
+  double volt = floor((double)volt_curr_int / 1000);
+  return volt / 10;
+}
+
+void Bk16XXPs::setVoltageProtect(double volt, unsigned channel)
+{
+  volt *= 10;
+  int volt_int = (int)volt;
+  if (volt_int < 100)
+    send("SOVP0" + std::to_string(volt_int));
+  else
+    send("SOVP" + std::to_string(volt_int));
+}
+
+double Bk16XXPs::getVoltageProtect(unsigned channel)
+{
+  std::string max_volt = receive("GOVP");
+  std::string voltage = max_volt.substr(0, max_volt.find("\r"));
+  int volt_int = stoi(voltage);
+  double volt = floor((double)volt_int / 10);
+  return volt;
+}
+
+double Bk16XXPs::measureVoltage(unsigned channel)
+{
   std::string volt_curr = receive("GETD");
   volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
   int volt_curr_int = stoi(volt_curr);
@@ -75,109 +149,17 @@ double Bk16XXPs::getVoltage(unsigned channel) {
   return volt / 100;
 }
 
-void Bk16XXPs::setCurrent(double curr, unsigned channel){
-	curr *= 10;
-	int curr_int = (int)curr;
-	if (curr_int < 100) {
-		send("CURR0" + std::to_string(curr_int));
-	}	
-	else {
-		send("CURR" + std::to_string(curr_int));
-	}
-}
-
-
-
-
-void Bk16XXPs::setVoltage(double volt,unsigned channel) {
-	volt *= 10;
-	int volt_int = (int)volt;
-	if (volt_int < 100) {
-	  send("VOLT0" + std::to_string(volt_int));
-	}
-	else {
-	  send("VOLT" + std::to_string(volt_int));
-	}
-}
-
-void Bk16XXPs::setVoltageProtect(double volt, unsigned channel) {
-	volt *= 10;
-	int volt_int = (int)volt;
-	if (volt_int < 100) {
-		send("SOVP0" + std::to_string(volt_int));
-	}
-	else {
-		send("SOVP" + std::to_string(volt_int));
-	}
-}
-
-
-void Bk16XXPs::setCurrentProtect(double curr, unsigned channel) {
-	curr *= 10;
-	int curr_int = (int)curr;
-	if (curr_int < 100) {
-		send("SOCP0" + std::to_string(curr_int));
-	}	
-	else {
-		send("SOCP" + std::to_string(curr_int));
-	}
-}
-
-
-double Bk16XXPs::getVoltageSetting() {
-	std::string volt_curr = receive("GETS");
-	volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
-	//return volt_curr;}
-	int volt_curr_int = stoi(volt_curr);
-	double volt = floor((double)volt_curr_int / 1000);
-	return volt / 10;
-}
-
-
-
-double Bk16XXPs::getVoltageProtect() {
-	std::string max_volt = receive("GOVP");
-	std::string voltage = max_volt.substr(0, max_volt.find("\r"));
-	int volt_int = stoi(voltage);
-	double volt = floor((double)volt_int / 10);
-	return volt;
-}
-
-
-double Bk16XXPs::getCurrentSetting() {
-	std::string volt_curr = receive("GETS");
-	volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
-	int volt_curr_int = stoi(volt_curr);
-	int curr = volt_curr_int % 1000;
-	return (double)curr / 10.0;
-}
-
-
-double Bk16XXPs::getCurrentProtect() {
-	std::string max_curr = receive("GOCP");
-	std::string current = max_curr.substr(0, max_curr.find("\r"));
-	int curr_int = stoi(current);
-	double curr = floor((double)curr_int / 10);
-	return curr;
-}
-
-
-
-
-void Bk16XXPs::send(const std::string& cmd) {
-
+void Bk16XXPs::send(const std::string& cmd)
+{
   m_com->write(cmd+"\r");
   std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
   std::string buf;
   m_com->read(buf);
   logger(logDEBUG)<<"Cmd sent: "+ cmd + " PS return: " + buf.substr(0, buf.find("\r"))+ " " + buf.substr(buf.find("\r")+1);
-
-  
-
 }
 
-std::string Bk16XXPs::receive(const std::string& cmd) {
-
+std::string Bk16XXPs::receive(const std::string& cmd)
+{
   m_com->write(cmd+"\r");
   std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
   std::string buf;

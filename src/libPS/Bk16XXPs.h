@@ -1,64 +1,80 @@
 #ifndef BK16XXPS_H
 #define BK16XXPS_H
 
-#include <iostream>
-#include <string>
-#include <thread>
 #include <chrono>
-#include <termios.h>      
+#include <memory>
+#include <string>
 
 #include "IPowerSupply.h"
 
 #include "SerialCom.h"
 
-	class Bk16XXPs : public IPowerSupply
-	{
-	public:
-		Bk16XXPs(const std::string& name);
-		~Bk16XXPs();
+/** \brief BK 16xx
+ *
+ * Implementation for the BK 16xx power supply.
+ *
+ * [Progamming Manual](https://bkpmedia.s3.amazonaws.com/downloads/programming_manuals/en-us/168xB_programming_manual.pdf)
+ */
+class Bk16XXPs : public IPowerSupply
+{
+public:
+  Bk16XXPs(const std::string& name);
+  ~Bk16XXPs() =default;
 
-		virtual void connect();	
+  /** \name Communication
+   * @{
+   */
 
-		virtual void reset();
+  virtual void connect();
 
-		virtual void checkCompatibilityList();
+  virtual void checkCompatibilityList();
 
-		virtual void turnOn(unsigned channel);
-		virtual void turnOff(unsigned channel);
+  /** @} */
 
-		virtual double getCurrent(unsigned channel = 0);
-		virtual double getVoltage(unsigned channel = 0);
+  /** \name Power Supply Control
+   * @{
+   */
 
-		virtual void setCurrent(double cur, unsigned channel = 0);        
-		virtual void setVoltage(double volt, unsigned channel = 0);        
+  virtual void reset();
+  virtual void turnOn(unsigned channel);
+  virtual void turnOff(unsigned channel);
 
-		virtual void setVoltageProtect(double maxvolt , unsigned channel );
-		virtual void setCurrentProtect(double maxcur  , unsigned channel );
+  /** @} */
+  
+  /** \name Current Control and Measurement
+   * @{
+   */
 
-		
-		//Should probably add these to the IPowerSupply interface
+  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
+  virtual double getCurrentLevel(unsigned channel = 0);
+  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
+  virtual double getCurrentProtect(unsigned channel = 0);  
+  virtual double measureCurrent(unsigned channel = 0);
 
-		/** get voltage setting  */		
-		double   getVoltageSetting();
-		/** get voltage limit  */		
-		double   getVoltageProtect();
+  /** @} */
 
-		/** get current setting  */		
-		double   getCurrentSetting();
-		/** get current limit  */		
-		double   getCurrentProtect();
-		
+  /** \name Voltage Control and Measurement
+   * @{
+   */
 
-	public:
-		void connect_usb(const std::string& dev, const speed_t& baud);
-        
-	private:        
-		std::unique_ptr<SerialCom> m_com=nullptr;
-		
-		void send(const std::string& cmd);
-		std::string receive(const std::string& cmd);
-		
-		std::chrono::milliseconds m_wait{200};
-	};
+  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
+  virtual double getVoltageLevel(unsigned channel = 0);
+  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual double getVoltageProtect(unsigned channel = 0);
+  virtual double measureVoltage(unsigned channel = 0);
+
+  /** @} */
+
+public:
+  void connect_usb(const std::string& dev, const speed_t& baud);
+
+private:
+  std::unique_ptr<SerialCom> m_com=nullptr;
+
+  void send(const std::string& cmd);
+  std::string receive(const std::string& cmd);
+
+  std::chrono::milliseconds m_wait{200};
+};
 
 #endif

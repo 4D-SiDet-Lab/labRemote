@@ -20,7 +20,6 @@ using json = nlohmann::json;
 
 //------ SETTINGS
 loglevel_e loglevel = logINFO;
-std::string port("/dev/usbtmc0");
 std::string name("PS");
 int channel = 1;
 std::string channelName;
@@ -32,11 +31,13 @@ void usage(char *argv[])
 {
   std::cerr << "Usage: " << argv[0] << " [options] command [parameters]" << std::endl;
   std::cerr << "List of possible COMMAND:" << std::endl;
-  std::cerr << "  get-current       Get reading of current [A]" << std::endl;
-  std::cerr << "  get-voltage       Get reading of voltage [V]" << std::endl;
-  std::cerr << "  set-voltage V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
   std::cerr << "  set-current I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
-  std::cerr << "  program [on]      Execute the program block and optinally turn on the power supply" << std::endl;
+  std::cerr << "  get-current       Get set current level [A]" << std::endl;
+  std::cerr << "  meas-current      Get reading of current [A]" << std::endl;
+  std::cerr << "  set-voltage V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
+  std::cerr << "  get-voltage       Get set voltage level [V]" << std::endl;
+  std::cerr << "  meas-voltage      Get reading of voltage [V]" << std::endl;
+  std::cerr << "  program [on]      Execute the program block and optionally turn on the power supply" << std::endl;
   std::cerr << "  power-on [V I]    Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
   std::cerr << "  power-off         Power OFF PS" << std::endl;
   std::cerr << "" << std::endl;
@@ -44,7 +45,6 @@ void usage(char *argv[])
   std::cerr << " -n, --name PS     Name of the power supply from equipment list (default: " << name << ")" << std::endl;  
   std::cerr << " -c, --channel Ch  Set PS channel (name or number when used in conjunction with --name) to control (default: " << channel << ")" << std::endl;
   std::cerr << " -e, --equip       config.json Configuration file with the power supply definition (default: " << configFile << ")" << std::endl;
-  std::cerr << " -p, --port        Set serial port if using default Rigol PS (default: " << port << ")" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help        List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
@@ -77,7 +77,6 @@ int main(int argc, char*argv[])
     static struct option long_options[] = {
       {"name",     required_argument, 0,  'n' },
       {"channel",  required_argument, 0,  'c' },
-      {"port",     required_argument, 0,  'p' },
       {"equip",    required_argument, 0,  'e' },
       {"debug",    no_argument      , 0,  'd' },
       {"help",     no_argument      , 0,  'h' },
@@ -102,9 +101,6 @@ int main(int argc, char*argv[])
 	  {
 	    channelName= optarg;
 	  }
-	break;
-      case 'p':
-	port = optarg;
 	break;
       case 'e':
 	configFile = optarg;
@@ -173,18 +169,36 @@ int main(int argc, char*argv[])
   
   //Now interpret command
   logger(logDEBUG) << "Sending commend to power-supply.";
-  if (command == "get-current")
+
+  if (command == "set-current")
+    {
+      if (params.size() != 1 && params.size() != 2)
+	{
+	  logger(logERROR) << "Invalid number of parameters to set-current command.";
+	  logger(logERROR) << "";
+	  usage(argv);
+	  return 1;
+	}
+      logger(logDEBUG) << "Set current to "<< params[0];
+      PS->setCurrentLevel(std::stod(params[0]));
+      if(params.size()>=2)
+	{
+	  logger(logDEBUG) << "Set maximum voltage to "<< params[1];
+	  PS->setVoltageProtect(std::stod(params[1]));
+	}
+    }  
+  else if (command == "get-current")
     {
       if (loglevel >= logDEBUG) std::cout << "Current: ";
-      std::cout << PS->getCurrent();
+      std::cout << PS->getCurrentLevel();
       if (loglevel >= logDEBUG) std::cout << " A";
       std::cout << std::endl;
     }
-  else if (command == "get-voltage")
+  else if (command == "meas-current")
     {
-      if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
-      std::cout << PS->getVoltage();
-      if (loglevel >= logDEBUG) std::cout << " V";
+      if (loglevel >= logDEBUG) std::cout << "Current: ";
+      std::cout << PS->measureCurrent();
+      if (loglevel >= logDEBUG) std::cout << " A";
       std::cout << std::endl;
     }
   else if (command == "set-voltage")
@@ -197,29 +211,26 @@ int main(int argc, char*argv[])
 	  return 1;
 	}
       logger(logDEBUG) << "Set voltage to "<< params[0];
-      PS->setVoltage(std::stod(params[0]));
+      PS->setVoltageLevel(std::stod(params[0]));
       if(params.size()>=2)
 	{
 	  logger(logDEBUG) << "Set maximum current to "<< params[1];
 	  PS->setCurrentProtect(std::stod(params[1]));
 	}
     }
-  else if (command == "set-current")
+  else if (command == "get-voltage")
     {
-      if (params.size() != 1 && params.size() != 2)
-	{
-	  logger(logERROR) << "Invalid number of parameters to set-current command.";
-	  logger(logERROR) << "";
-	  usage(argv);
-	  return 1;
-	}
-      logger(logDEBUG) << "Set current to "<< params[0];
-      PS->setCurrent(std::stod(params[0]));
-      if(params.size()>=2)
-	{
-	  logger(logDEBUG) << "Set maximum voltage to "<< params[1];
-	  PS->setVoltageProtect(std::stod(params[1]));
-	}
+      if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
+      std::cout << PS->getVoltageLevel();
+      if (loglevel >= logDEBUG) std::cout << " V";
+      std::cout << std::endl;
+    }
+  else if (command == "meas-voltage")
+    {
+      if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
+      std::cout << PS->measureVoltage();
+      if (loglevel >= logDEBUG) std::cout << " V";
+      std::cout << std::endl;
     }
   else if (command == "program")
     {
@@ -250,7 +261,7 @@ int main(int argc, char*argv[])
 	      usage(argv);
 	      return 1;
 	    }
-	  PS->setVoltage       (std::stod(params[0]));
+	  PS->setVoltageLevel  (std::stod(params[0]));
 	  PS->setCurrentProtect(std::stod(params[1]));
 	}
       logger(logDEBUG) << "Powering ON.";

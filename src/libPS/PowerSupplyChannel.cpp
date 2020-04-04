@@ -32,11 +32,11 @@ void PowerSupplyChannel::program()
 	}
       else if (cmd.key()=="voltage")
 	{
-	  setVoltage(cmd.value());
+	  setVoltageLevel(cmd.value());
 	}
       else if (cmd.key()=="current")
 	{
-	  setCurrent(cmd.value());
+	  setCurrentLevel(cmd.value());
 	}
       else
 	{
@@ -53,20 +53,26 @@ void PowerSupplyChannel::turnOn()
 void PowerSupplyChannel::turnOff()
 { m_ps->turnOff(m_channel); }
 
-void PowerSupplyChannel::setCurrent(double cur)
-{ m_ps->setCurrent(cur, m_channel); }  
+void PowerSupplyChannel::setCurrentLevel(double cur)
+{ m_ps->setCurrentLevel(cur, m_channel); }  
+
+double PowerSupplyChannel::getCurrentLevel()
+{ return m_ps->getCurrentLevel(m_channel); }  
 
 void PowerSupplyChannel::setCurrentProtect(double cur)
 { m_ps->setCurrentProtect(cur, m_channel); }
 
-double PowerSupplyChannel::getCurrent()
-{ return m_ps->getCurrent(m_channel); }
+double PowerSupplyChannel::measureCurrent()
+{ return m_ps->measureCurrent(m_channel); }
  
-void PowerSupplyChannel::setVoltage(double volt)
-{ m_ps->setVoltage(volt, m_channel); }
+void PowerSupplyChannel::setVoltageLevel(double volt)
+{ m_ps->setVoltageLevel(volt, m_channel); }
+
+double PowerSupplyChannel::getVoltageLevel()
+{ return m_ps->getVoltageLevel(m_channel); }
 
 void PowerSupplyChannel::setVoltageProtect(double volt)
 { m_ps->setVoltageProtect(volt, m_channel); }
 
-double PowerSupplyChannel::getVoltage()
-{ return m_ps->getVoltage(m_channel); }
+double PowerSupplyChannel::measureVoltage()
+{ return m_ps->measureVoltage(m_channel); }

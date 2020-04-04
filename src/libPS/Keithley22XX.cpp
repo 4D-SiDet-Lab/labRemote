@@ -13,19 +13,16 @@ Keithley22XX::Keithley22XX(const std::string& name) :
 IPowerSupply(name)
 { }
 
-Keithley22XX::~Keithley22XX()
-{ }
-
-void Keithley22XX::connect()  
+void Keithley22XX::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result = this->receive("*IDN?");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -42,6 +39,19 @@ void Keithley22XX::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
+void Keithley22XX::checkCompatibilityList()
+{
+  // Check if the PS belong to the list of the support PS models
+  std::string idn=this->receive("*IDN?");
+
+  //Add here other version of support Keithley 22xx power supplies
+  if(idn.find("Keithley instruments, 2231A-30-3") == std::string::npos)
+    {
+      logger(logERROR)<< "Unknown power supply: " << idn;
+      throw std::runtime_error("Unknown power supply: " + idn);
+    }
+}
+
 void Keithley22XX::reset()
 {
   send("OUTP:ALL 0");
@@ -50,20 +60,6 @@ void Keithley22XX::reset()
   std::string result=receive("*IDN?");
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
-}
-
-void Keithley22XX::checkCompatibilityList()
-{
-
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("Keithley instruments, 2231A-30-3")==std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
 }
 
 void Keithley22XX::turnOn(unsigned channel)
@@ -84,17 +80,44 @@ void Keithley22XX::turnOff(unsigned channel)
   send("CHAN:OUTP 0");
 }
 
-double Keithley22XX::getVoltage(unsigned channel)
+void Keithley22XX::setCurrentLevel(double cur, unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  send(":FORMAT:ELEMENTS VOLT");
   send("INST CH" + std::to_string(channel));
-  return std::stod(receive(":MEAS:VOLT?"));
+  send(":SOURCE:FUNC CURR");
+  send(":SOURCE:CURR " + std::to_string(cur));
 }
 
-double Keithley22XX::getCurrent(unsigned channel)
+double Keithley22XX::getCurrentLevel(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  return std::stod(receive(":SOURCE:CURR?"));
+}
+
+void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+}
+
+double Keithley22XX::getCurrentProtect(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("INST CH" + std::to_string(channel));
+  return std::stod(receive(":SENSE:CURR:PROTECTION?"));
+}
+
+double Keithley22XX::measureCurrent(unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
@@ -104,7 +127,7 @@ double Keithley22XX::getCurrent(unsigned channel)
   return std::stod(receive(":MEAS:CURR?"));
 }
 
-void Keithley22XX::setVoltage(double volt, unsigned channel)
+void Keithley22XX::setVoltageLevel(double volt, unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
@@ -114,14 +137,13 @@ void Keithley22XX::setVoltage(double volt, unsigned channel)
   send(":SOURCE:VOLT " + std::to_string(volt));
 }
 
-void Keithley22XX::setCurrent(double cur, unsigned channel)
+double Keithley22XX::getVoltageLevel(unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
   send("INST CH" + std::to_string(channel));
-  send(":SOURCE:FUNC CURR");
-  send(":SOURCE:CURR " + std::to_string(cur));
+  return std::stod(receive(":SOURCE:VOLT?"));
 }
 
 void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel)
@@ -133,13 +155,23 @@ void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel)
   send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
 }
 
-void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel)
+double Keithley22XX::getVoltageProtect(unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
   send("INST CH" + std::to_string(channel));
-  send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+  return std::stod(receive(":SENSE:VOLT:PROTECTION?"));
+}
+
+double Keithley22XX::measureVoltage(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send(":FORMAT:ELEMENTS VOLT");
+  send("INST CH" + std::to_string(channel));
+  return std::stod(receive(":MEAS:VOLT?"));
 }
 
 void Keithley22XX::send(const std::string& cmd)

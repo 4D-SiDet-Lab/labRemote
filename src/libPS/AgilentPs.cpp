@@ -13,16 +13,16 @@ AgilentPs::AgilentPs(const std::string& name, unsigned maxChannels, const std::v
 IPowerSupply(name), m_maxChannels(maxChannels), m_models(models)
 { }
 
-void AgilentPs::connect()  
+void AgilentPs::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result = this->receive("*IDN?");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -37,19 +37,6 @@ void AgilentPs::connect_usb(const std::string& dev)
 {
   m_com.reset(new SerialCom(dev));
   m_com->write("++auto 0\n\r");
-}
-
-void AgilentPs::reset()
-{
-  send("OUTPUT OFF");
-  send("*RST");
-  send("TRIGGER:SOURCE IMM");
-  send("VOLT:PROT MAX");
-  send("SYST:BEEP:STAT OFF");//disable beep
-
-  std::string result=receive("*IDN?");
-  if(result.empty())
-    throw std::runtime_error("No communication after reset.");
 }
 
 void AgilentPs::checkCompatibilityList()
@@ -74,6 +61,19 @@ void AgilentPs::checkCompatibilityList()
   throw std::runtime_error("Unknown power supply: " + idn);
 }
 
+void AgilentPs::reset()
+{
+  send("OUTPUT OFF");
+  send("*RST");
+  send("TRIGGER:SOURCE IMM");
+  send("VOLT:PROT MAX");
+  send("SYST:BEEP:STAT OFF");//disable beep
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
+}
+
 void AgilentPs::turnOn(unsigned channel)
 {
   send("OUTPUT ON");
@@ -94,31 +94,48 @@ void AgilentPs::setChannel(unsigned channel)
 
   if(m_maxChannels==1) return; // No need to change channel
 
-  send("INST:NSEL " + std::to_string(channel));    
+  send("INST:NSEL " + std::to_string(channel));
 }
 
-double AgilentPs::getVoltage(unsigned channel)
+void AgilentPs::setCurrentLevel(double cur, unsigned channel)
 {
   setChannel(channel);
-  return std::stod(receive("MEAS:VOLT?"));
+  send("CURRENT " + std::to_string(cur));
 }
 
-double AgilentPs::getCurrent(unsigned channel)
+double AgilentPs::getCurrentLevel(unsigned channel)
+{
+  setChannel(channel);
+  return std::stod(receive("CURRENT?"));
+}
+
+void AgilentPs::setCurrentProtect(double maxcur, unsigned channel)
+{
+  setChannel(channel);
+  send("CURRENT " + std::to_string(maxcur));
+}
+
+double AgilentPs::getCurrentProtect(unsigned channel)
+{
+  return getCurrentLevel();
+}
+
+double AgilentPs::measureCurrent(unsigned channel)
 {
   setChannel(channel);
   return std::stod(receive("MEAS:CURR?"));
 }
 
-void AgilentPs::setVoltage(double volt, unsigned channel)
+void AgilentPs::setVoltageLevel(double volt, unsigned channel)
 {
   setChannel(channel);
   send("VOLTAGE " + std::to_string(volt));
 }
 
-void AgilentPs::setCurrent(double cur, unsigned channel)
+double AgilentPs::getVoltageLevel(unsigned channel)
 {
   setChannel(channel);
-  send("CURRENT " + std::to_string(cur));
+  return std::stod(receive("VOLTAGE?"));
 }
 
 void AgilentPs::setVoltageProtect(double maxvolt, unsigned channel)
@@ -127,10 +144,20 @@ void AgilentPs::setVoltageProtect(double maxvolt, unsigned channel)
   send("VOLTAGE " + std::to_string(maxvolt));
 }
 
-void AgilentPs::setCurrentProtect(double maxcur, unsigned channel)
+double AgilentPs::getVoltageProtect(unsigned channel)
+{
+  return getVoltageLevel();
+}
+
+double AgilentPs::measureVoltage(unsigned channel)
 {
   setChannel(channel);
-  send("CURRENT " + std::to_string(maxcur));
+  return std::stod(receive("MEAS:VOLT?"));
+}
+
+void AgilentPs::beepOff()
+{
+  send("SYST:BEEP:STAT OFF"); // disable beep
 }
 
 void AgilentPs::send(const std::string& cmd)
@@ -153,9 +180,3 @@ std::string AgilentPs::receive(const std::string& cmd)
   logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
   return buf;
 }
-
-void AgilentPs::beepOff()
-{
-  send("SYST:BEEP:STAT OFF"); // disable beep
-}
-
