@@ -58,6 +58,14 @@ class logIt {
 
 extern loglevel_e loglevel;
 
+/** \brief increment debug level up to maxium allowed
+ *
+ * \param loglevel current log level
+ *
+ * \return debug level one higher than loglevel
+ */
+loglevel_e incrDebug(loglevel_e loglevel);
+
 #define logger(level) \
     if (level > loglevel) ; \
     else logIt(level)
