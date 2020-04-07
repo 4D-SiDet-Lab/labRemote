@@ -59,7 +59,7 @@ public:
    */
   int write(const std::string& buf);
 
-  /** Read `buf.size()` characters from device
+  /** Read at most `MAX_READ` characters from device
    *
    * Throw `std::runtime_error` on error.
    *
@@ -131,7 +131,10 @@ private:
   /** @} */
 
   /// Maximum number of characters to read using string buffers
-  const unsigned MAX_READ = 4096;
+  static const unsigned MAX_READ = 4096;
+
+  /// Temporary buffer for read(std::string&)
+  char m_tmpbuf[MAX_READ];
 };
 
 #endif

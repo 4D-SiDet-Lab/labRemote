@@ -128,11 +128,10 @@ int SerialCom::write(const std::string& buf)
 
 int SerialCom::read(std::string &buf) 
 {
-  char *tmp = new char[MAX_READ];
-  int n_read = ::read(m_dev, tmp, MAX_READ);
+  int n_read = ::read(m_dev, m_tmpbuf, MAX_READ);
   if(n_read>=0)
     {
-      buf.assign(tmp, n_read);
+      buf=std::string(m_tmpbuf, n_read);
     }
   else
     {
