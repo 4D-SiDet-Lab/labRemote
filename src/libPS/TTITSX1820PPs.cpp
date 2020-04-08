@@ -92,13 +92,11 @@ double TTITSX1820PPs::getCurrentLevel(unsigned channel)
 
 void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
   setCurrentLevel(maxcur, channel);
 }
 
 double TTITSX1820PPs::getCurrentProtect(unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
   return getCurrentLevel(channel);
 
 }
@@ -127,15 +125,11 @@ double TTITSX1820PPs::getVoltageLevel(unsigned channel)
 
 void TTITSX1820PPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   setVoltageLevel(maxvolt, channel);
 }
 
 double TTITSX1820PPs::getVoltageProtect(unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   return getVoltageLevel(channel);
 }
 

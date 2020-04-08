@@ -139,7 +139,6 @@ double DT54xxPs::getVoltageLevel(unsigned channel)
 
 void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   setVoltageLevel(maxvolt, channel);
 
@@ -147,7 +146,6 @@ void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
 
 double DT54xxPs::getVoltageProtect(unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return getVoltageLevel(channel);
 }
