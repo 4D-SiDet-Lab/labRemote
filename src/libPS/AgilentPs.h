@@ -28,9 +28,11 @@ public:
   AgilentPs(const std::string& name, unsigned maxChannels=0, const std::vector<std::string>& models={});
   ~AgilentPs() =default;
 
-  virtual void connect();
+  /** \name Communication
+   * @{
+   */
 
-  virtual void reset();
+  virtual void connect();
 
   /**
    * Check against supported models.
@@ -39,6 +41,14 @@ public:
    * of them is contained within `*IDN?`, then no error is thrown.
    */
   virtual void checkCompatibilityList();
+
+  /** @} */
+
+  /** \name Power Supply Control
+   * @{
+   */
+
+  virtual void reset();
 
   /** Turn on all channels
    *
@@ -58,19 +68,38 @@ public:
    */
   virtual void turnOff(unsigned channel);
 
-  virtual double getCurrent(unsigned channel = 0);
-  virtual double getVoltage(unsigned channel = 0);
+  /** @} */
+  
+  /** \name Current Control and Measurement
+   * @{
+   */
 
-  virtual void setCurrent(double cur, unsigned channel = 0);
-  virtual void setVoltage(double volt, unsigned channel = 0);        
+  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
+  virtual double getCurrentLevel(unsigned channel = 0);
+  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
+  virtual double getCurrentProtect(unsigned channel = 0);  
+  virtual double measureCurrent(unsigned channel = 0);
 
-  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
-  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+  /** @} */
 
-  /** Agilent functionality @{ */  
+  /** \name Voltage Control and Measurement
+   * @{
+   */
+
+  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
+  virtual double getVoltageLevel(unsigned channel = 0);
+  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual double getVoltageProtect(unsigned channel = 0);
+  virtual double measureVoltage(unsigned channel = 0);
+
+  /** @} */
+
+  /** \name Model-specific functionality
+   * @{
+   */
 
   /** Disable the audible beep
-   */  
+   */
   void beepOff();
 
   /** @} */

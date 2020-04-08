@@ -10,9 +10,10 @@
 
 #include "SerialCom.h"
 
-/**
+/** \brief CAEN DT54xx
  * CAEN DT54xx USB High Voltage Power Supplies
- * https://www.caen.it/products/dt5472/
+ *
+ * [Programming Manual](https://www.caen.it/products/dt5472/)
  *
  * Assumes direct USB connection.
  */
@@ -43,13 +44,23 @@ public:
   DT54xxPs(const std::string& name);
   ~DT54xxPs() =default;
 
-  virtual void connect();
+  /** \name Communication
+   * @{
+   */
 
-  virtual void reset();
+  virtual void connect();
 
   virtual void checkCompatibilityList();
 
-  /** Turn on power supply.
+  /** @} */
+
+  /** \name Power Supply Control
+   * @{
+   */
+
+  virtual void reset();
+
+  /** \brief Turn on power supply
    * 
    * Block until power supply finishes ramping.
    *
@@ -57,23 +68,43 @@ public:
    */
   virtual void turnOn(unsigned channel);
 
-  /** Turn off power supply 
+  /** \brief Turn off power supply
    *
    * Block until power supply finishes rampdown.
    * @param channel channel, if any
    */
   virtual void turnOff(unsigned channel);
 
-  virtual double getCurrent(unsigned channel = 0);
-  virtual double getVoltage(unsigned channel = 0);
+  /** @} */
+  
+  /** \name Current Control and Measurement
+   * @{
+   */
 
-  virtual void setCurrent(double cur, unsigned channel = 0);        
-  virtual void setVoltage(double volt, unsigned channel = 0);        
+  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
+  virtual double getCurrentLevel(unsigned channel = 0);
+  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
+  virtual double getCurrentProtect(unsigned channel = 0);  
+  virtual double measureCurrent(unsigned channel = 0);
 
-  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
-  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+  /** @} */
 
-  // extra functionality
+  /** \name Voltage Control and Measurement
+   * @{
+   */
+
+  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
+  virtual double getVoltageLevel(unsigned channel = 0);
+  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual double getVoltageProtect(unsigned channel = 0);
+  virtual double measureVoltage(unsigned channel = 0);
+
+  /** @} */
+
+  /** \name Model-specific functionality
+   * @{
+   */
+
   /**
    * Return the status of the Power Supply.
    * Use with Status enum to interpret bits.
@@ -83,6 +114,8 @@ public:
    * @return status bits
    */
   uint16_t status(unsigned channel = 0);
+
+  /** @} */
 
 public:
   void connect_usb(const std::string& dev);

@@ -13,9 +13,6 @@ SorensenPs::SorensenPs(const std::string& name) :
 IPowerSupply(name)
 { }
 
-SorensenPs::~SorensenPs()
-{ }
-
 void SorensenPs::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
@@ -25,7 +22,7 @@ void SorensenPs::connect()
       std::string result=this->receive("*IDN?");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -42,16 +39,6 @@ void SorensenPs::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void SorensenPs::reset()
-{
-  send("OPALL 0");
-  send("*RST");
-
-  std::string result=receive("*IDN?");
-  if(result.empty())
-    throw std::runtime_error("No communication after reset.");
-}
-
 void SorensenPs::checkCompatibilityList()
 {
 
@@ -66,11 +53,21 @@ void SorensenPs::checkCompatibilityList()
     }
 }
 
+void SorensenPs::reset()
+{
+  send("OPALL 0");
+  send("*RST");
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
+}
+
 void SorensenPs::turnOn(unsigned channel)
 {
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-  
+
   send("OP"+std::to_string(channel)+" 1");
 }
 
@@ -78,35 +75,11 @@ void SorensenPs::turnOff(unsigned channel)
 {
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-  
+
   send("OP"+std::to_string(channel)+" 0");
 }
 
-double SorensenPs::getVoltage(unsigned channel)
-{
-  if(channel!=1 && channel!=2)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  return std::stod(receive("V" + std::to_string(channel) + "O?").substr(0,5));
-}
-
-double SorensenPs::getCurrent(unsigned channel)
-{
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  return std::stod(receive("I" + std::to_string(channel) + "O?").substr(0,5));
-}
-
-void SorensenPs::setVoltage(double volt, unsigned channel)
-{
-  if(channel!=1 && channel!=2)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("V" + std::to_string(channel)+" "+std::to_string(volt));
-}
-
-void SorensenPs::setCurrent(double cur, unsigned channel)
+void SorensenPs::setCurrentLevel(double cur, unsigned channel)
 {
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
@@ -114,14 +87,64 @@ void SorensenPs::setCurrent(double cur, unsigned channel)
   send("I" + std::to_string(channel)+" "+std::to_string(cur));
 }
 
-void SorensenPs::setVoltageProtect(double maxvolt, unsigned channel)
+double SorensenPs::getCurrentLevel(unsigned channel)
 {
-  setVoltage(maxvolt, channel);
+  if(channel!=1 && channel!=2)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("I" + std::to_string(channel) + "?").substr(3));
 }
 
 void SorensenPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  setCurrent(maxcur, channel);
+  setCurrentLevel(maxcur, channel);
+}
+
+double SorensenPs::getCurrentProtect(unsigned channel)
+{
+  return getCurrentLevel(channel);
+}
+
+double SorensenPs::measureCurrent(unsigned channel)
+{
+  if(channel!=1 && channel!=2)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("I" + std::to_string(channel) + "O?").substr(0,5));
+}
+
+void SorensenPs::setVoltageLevel(double volt, unsigned channel)
+{
+  if(channel!=1 && channel!=2)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("V" + std::to_string(channel)+" "+std::to_string(volt));
+}
+
+double SorensenPs::getVoltageLevel(unsigned channel)
+{
+  if(channel!=1 && channel!=2)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("V" + std::to_string(channel) + "?").substr(3));
+}
+
+void SorensenPs::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  setVoltageLevel(maxvolt, channel);
+}
+
+double SorensenPs::getVoltageProtect(unsigned channel)
+{
+  return getVoltageLevel(channel);
+}
+
+double SorensenPs::measureVoltage(unsigned channel)
+{
+  if(channel!=1 && channel!=2)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("V" + std::to_string(channel) + "O?").substr(0,5));
 }
 
 void SorensenPs::send(const std::string& cmd)

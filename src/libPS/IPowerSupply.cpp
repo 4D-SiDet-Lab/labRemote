@@ -35,7 +35,19 @@ void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
   logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";
 }
 
+double IPowerSupply::getCurrentProtect(unsigned channel)
+{
+  logger(logWARNING) << "getCurrentProtect() not implemented for this PS.";
+  return 0;
+}
+
 void IPowerSupply::setVoltageProtect(double volt, unsigned channel)
 {
   logger(logWARNING) << "setVoltageProtect() not implemented for this PS.";
+}
+
+double IPowerSupply::getVoltageProtect(unsigned channel)
+{
+  logger(logWARNING) << "getVoltageProtect() not implemented for this PS.";
+  return 0;
 }

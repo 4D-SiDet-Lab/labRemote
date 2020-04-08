@@ -22,7 +22,7 @@ void DT54xxPs::connect()
       std::string result=command("MON","BDNAME");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -70,7 +70,7 @@ void DT54xxPs::turnOn(unsigned channel)
 
   while(status()&Status::RampingUp)
     {
-      double volt=getVoltage();
+      double volt=measureVoltage();
       logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping up: " << volt << "V";
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
@@ -84,52 +84,78 @@ void DT54xxPs::turnOff(unsigned channel)
 
   while(status()&Status::RampingDown)
     {
-      double volt=getVoltage();
+      double volt=measureVoltage();
       logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping down: " << volt << "V";
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 }
 
-double DT54xxPs::getVoltage(unsigned channel)
-{
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  return std::stod(command("MON","VMON"));
-}
-
-double DT54xxPs::getCurrent(unsigned channel)
-{
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  return std::stod(command("MON","IMON"))/1e6;
-}
-
-void DT54xxPs::setVoltage(double volt, unsigned channel)
-{
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  command("SET", "VSET", std::to_string(volt));
-}
-
-void DT54xxPs::setCurrent(double cur, unsigned channel)
+void DT54xxPs::setCurrentLevel(double cur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET", "ISET", std::to_string(cur*1e6));
 }
 
-void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
+double DT54xxPs::getCurrentLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  setVoltage(maxvolt, channel);
+  return std::stod(command("MON","ISET"))/1e6;
 }
 
 void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  setCurrentLevel(maxcur, channel);
+}
 
-  setCurrent(maxcur, channel);
+double DT54xxPs::getCurrentProtect(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return getCurrentLevel(channel);
+}
+
+double DT54xxPs::measureCurrent(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return std::stod(command("MON","IMON"))/1e6;
+}
+
+void DT54xxPs::setVoltageLevel(double volt, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  command("SET", "VSET", std::to_string(volt));
+}
+
+double DT54xxPs::getVoltageLevel(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return std::stod(command("MON","VSET"));
+}
+
+void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  setVoltageLevel(maxvolt, channel);
+
+}
+
+double DT54xxPs::getVoltageProtect(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return getVoltageLevel(channel);
+}
+
+double DT54xxPs::measureVoltage(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  return std::stod(command("MON","VMON"));
 }
 
 uint16_t DT54xxPs::status(unsigned channel)

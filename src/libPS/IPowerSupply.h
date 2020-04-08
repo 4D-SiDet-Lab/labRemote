@@ -4,7 +4,7 @@
 #include <string>
 #include <nlohmann/json.hpp>
 
-/** Generic power supply interface. 
+/** Generic power supply interface.
 
     Functions that should be optional but expected to be generic enough
     to end up in this class should not be virtual pure and instead should
@@ -51,65 +51,114 @@ public:
   */
   const nlohmann::json& getConfiguration() const;
 
-  /** Connect to device 
+  /** \name Communication
+   * @{
+   */
+
+  /** \brief Set configuration and Connect to device
    * @param configuration stored as JSON. 
    */
   virtual void connect(const nlohmann::json& config);
 
-  /** Connect to device using existing configuration. */
+  /** \brief Connect to device using existing configuration. */
   virtual void connect() = 0;
 
-  /** Execute reset of the device  */
-  virtual void reset() = 0 ;
-
-  /** Check that the device model is supported  */
+  /** \brief Check that the device model is supported.
+   *
+   * Throw an exception if an unknown power supply model is detected.
+   */
   virtual void checkCompatibilityList();
 
-  /** Turn on power supply. 
+  /** @} */
+
+  /** \name Power Supply Control
+   * @{
+   */
+
+  /** \brief Execute reset of the device  */
+  virtual void reset() = 0 ;  
+  
+  /** \brief Turn on power supply. 
    * @param channel channel, if any
    */
   virtual void turnOn(unsigned channel = 0) = 0;
 
-  /** Turn off power supply 
+  /** \brief Turn off power supply
    * @param channel channel, if any
    */
   virtual void turnOff(unsigned channel = 0) = 0;
 
-  /** Set current of PS
-      @param cur current [A]
-      @param channel channel (if any)
+  /** @} */
+  
+  /** \name Current Control and Measurement
+   * @{
    */
-  virtual void setCurrent(double cur, unsigned channel = 0) = 0;
 
-  /** Set current protection [optional]
+  /** \brief Set current of PS
+   * @param cur current [A]
+   * @param channel channel (if any)
+   */
+  virtual void setCurrentLevel(double cur, unsigned channel = 0) = 0;
+
+  /** \brief Get set current of PS
+   * @param channel channel (if any)
+   * @return current, convert to [A]
+   */
+  virtual double getCurrentLevel(unsigned channel = 0) = 0;  
+
+  /** \brief Set current protection [optional]
    * @param cur maximum current [A]
    * @param channel channel (if any)
    */
   virtual void setCurrentProtect(double cur, unsigned channel = 0);
 
-  /** Get current of PS
+  /** \brief Get current protection [optional]
    * @param channel channel (if any)
    * @return current, convert to [A]
    */
-  virtual double getCurrent(unsigned channel = 0) = 0;
- 
-  /** Set voltage of PS       
+  virtual double getCurrentProtect(unsigned channel = 0);
+
+  /** \brief Get measured current
+   * @param channel channel (if any)
+   */
+  virtual double measureCurrent(unsigned channel = 0) = 0;
+
+  /** @} */
+
+  /** \name Voltage Control and Measurement
+   * @{
+   */
+  
+  /** \brief Set voltage of PS
    * @param volt voltage [V]
    * @param channel channel (if any)
    */
-  virtual void setVoltage(double volt, unsigned channel = 0) = 0;
+  virtual void setVoltageLevel(double volt, unsigned channel = 0) = 0;
 
-  /** Set current protection [optional]
-   * @param volt maximum current [A]
-   * @param channel channel (if any)
-   */
-  virtual void setVoltageProtect(double volt, unsigned channel = 0);  
-
-  /** Get voltage of PS.
+  /** \brief Get set voltage of PS.
    * @param channel channel (if any)
    * @return voltage, convert to [V]
    */
-  virtual double getVoltage(unsigned channel = 0) = 0;
+  virtual double getVoltageLevel(unsigned channel = 0) = 0;  
+
+  /** \brief Set voltage protection
+   * @param volt maximum current [A]
+   * @param channel channel (if any)
+   */
+  virtual void setVoltageProtect(double volt, unsigned channel = 0);
+
+  /** \brief Get voltage protection [optional]
+   * @param channel channel (if any)
+   * @return voltage, convert to [V]
+   */
+  virtual double getVoltageProtect(unsigned channel = 0);
+
+  /** \brief Get measured voltage 
+   * @param channel channel (if any)
+   */
+  virtual double measureVoltage(unsigned channel = 0) = 0;
+
+  /** @} */
 
  protected:
 

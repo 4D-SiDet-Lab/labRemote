@@ -44,14 +44,18 @@ public:
    * Commands (keys) map to
    *  maxvoltage -> setVoltageProtect
    *  maxcurrent -> setCurrentProtect
-   *  voltage -> setVoltage
-   *  current -> setCurrent
+   *  voltage -> setVoltageLevel
+   *  current -> setCurrentLevel
    */
   void setProgram(const nlohmann::json& settings);
 
   /** Program the device according to the JSON configuration [optional] */
   void program();
 
+  /** \name Power Supply Control
+   * @{
+   */
+  
   /** Turn on power supply (channel)
    *
    * Warning: Not all power supplies support per-channel on/off control.
@@ -64,36 +68,60 @@ public:
    */
   void turnOff();
 
-  /** Set current of PS
-      @param cur current [A]
-   */
-  void setCurrent(double cur);
+  /** @} */
 
-  /** Set current protection [optional]
+  /** \name Current Control and Measurement
+   * @{
+   */
+
+  /** Set current of PS
+   * @param cur current [A]
+   */
+  void setCurrentLevel(double cur);
+
+  /** Get current of PS
+   * @return current level [A]
+   */
+  double getCurrentLevel();
+  
+  /** Set current protection
    * @param cur maximum current [A]
    */
   void setCurrentProtect(double cur);
 
-  /** Get current of PS
+  /** Measure current of PS
    * @return current, convert to [A]
    */
-  double getCurrent();
- 
+  double measureCurrent();
+
+  /** @} */
+
+  /** \name Voltage Control and Measurement
+   * @{
+   */
+
   /** Set voltage of PS       
    * @param volt voltage [V]
    */
-  void setVoltage(double volt);
+  void setVoltageLevel(double volt);
 
+  /** Get voltage level of PS
+   * @return voltage level [V]
+   */
+  double getVoltageLevel();
+  
   /** Set current protection [optional]
    * @param volt maximum current [A]
    */
   void setVoltageProtect(double volt);  
 
-  /** Get voltage of PS.
+  /** Measure voltage of PS.
    * @return voltage, convert to [V]
    */
-  double getVoltage();
-  
+  double measureVoltage();
+
+  /** @} */
+
 private:
   /** Store name of the channel */
   std::string m_name;

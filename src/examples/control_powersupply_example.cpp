@@ -95,8 +95,8 @@ int main(int argc, char*argv[])
   PS->program();
   logger(logINFO) << "Turn ON";
   PS->turnOn();
-  logger(logINFO) << "Voltage: " << PS->getVoltage();
-  logger(logINFO) << "Current: " << PS->getCurrent();
+  logger(logINFO) << "Voltage: " << PS->measureVoltage();
+  logger(logINFO) << "Current: " << PS->measureCurrent();
 
   //To acces a function that is only defined for a specific powersupply (Agilent in this case), need to cast back 
   std::shared_ptr<AgilentPs> Agilent = std::dynamic_pointer_cast<AgilentPs>(PS->getPowerSupply());

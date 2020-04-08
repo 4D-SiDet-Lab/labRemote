@@ -13,9 +13,6 @@ TTIMX180TPPs::TTIMX180TPPs(const std::string& name) :
 IPowerSupply(name)
 { }
 
-TTIMX180TPPs::~TTIMX180TPPs()
-{ }
-
 void TTIMX180TPPs::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
@@ -42,16 +39,6 @@ void TTIMX180TPPs::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void TTIMX180TPPs::reset()
-{
-  send("OPALL 0");
-  send("*RST");
-
-  std::string result=receive("*IDN?");
-  if(result.empty())
-    throw std::runtime_error("No communication after reset.");
-}
-
 void TTIMX180TPPs::checkCompatibilityList()
 {
 
@@ -64,6 +51,16 @@ void TTIMX180TPPs::checkCompatibilityList()
       logger(logERROR)<< "Unknown power supply: " << idn;
       throw std::runtime_error("Unknown power supply: " + idn);
     }
+}
+
+void TTIMX180TPPs::reset()
+{
+  send("OPALL 0");
+  send("*RST");
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
 }
 
 void TTIMX180TPPs::turnOn(unsigned channel)
@@ -82,31 +79,7 @@ void TTIMX180TPPs::turnOff(unsigned channel)
   send("OP"+std::to_string(channel)+" 0");
 }
 
-double TTIMX180TPPs::getVoltage(unsigned channel)
-{
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  return std::stod(receive("V" + std::to_string(channel) + "O?").substr(0,5));
-}
-
-double TTIMX180TPPs::getCurrent(unsigned channel)
-{
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  return std::stod(receive("I" + std::to_string(channel) + "O?").substr(0,5));
-}
-
-void TTIMX180TPPs::setVoltage(double volt, unsigned channel)
-{
-  if(channel!=1 && channel!=2 && channel!=3)
-    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
-
-  send("V" + std::to_string(channel)+" "+std::to_string(volt));
-}
-
-void TTIMX180TPPs::setCurrent(double cur, unsigned channel)
+void TTIMX180TPPs::setCurrentLevel(double cur, unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
@@ -114,14 +87,64 @@ void TTIMX180TPPs::setCurrent(double cur, unsigned channel)
   send("I" + std::to_string(channel)+" "+std::to_string(cur));
 }
 
-void TTIMX180TPPs::setVoltageProtect(double maxvolt, unsigned channel)
+double TTIMX180TPPs::getCurrentLevel(unsigned channel)
 {
-  setVoltage(maxvolt, channel);
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("I" + std::to_string(channel) + "?").substr(0,5));
 }
 
 void TTIMX180TPPs::setCurrentProtect(double maxcur, unsigned channel)
 {
-  setCurrent(maxcur, channel);
+  setCurrentLevel(maxcur, channel);
+}
+
+double TTIMX180TPPs::getCurrentProtect(unsigned channel)
+{
+  return getCurrentLevel(channel);
+}
+
+double TTIMX180TPPs::measureCurrent(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("I" + std::to_string(channel) + "O?").substr(0,5));
+}
+
+void TTIMX180TPPs::setVoltageLevel(double volt, unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  send("V" + std::to_string(channel)+" "+std::to_string(volt));
+}
+
+double TTIMX180TPPs::getVoltageLevel(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("V" + std::to_string(channel) + "?").substr(0,5));
+}
+
+void TTIMX180TPPs::setVoltageProtect(double maxvolt, unsigned channel)
+{
+  setVoltageLevel(maxvolt, channel);
+}
+
+double TTIMX180TPPs::getVoltageProtect(unsigned channel)
+{
+  return getVoltageLevel(channel);
+}
+
+double TTIMX180TPPs::measureVoltage(unsigned channel)
+{
+  if(channel!=1 && channel!=2 && channel!=3)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  return std::stod(receive("V" + std::to_string(channel) + "O?").substr(0,5));
 }
 
 void TTIMX180TPPs::send(const std::string& cmd)

@@ -13,19 +13,16 @@ Keithley24XX::Keithley24XX(const std::string& name) :
 IPowerSupply(name)
 { }
 
-Keithley24XX::~Keithley24XX()
-{ }
-
-void Keithley24XX::connect()  
+void Keithley24XX::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result = this->receive("*IDN?");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -42,6 +39,19 @@ void Keithley24XX::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
+void Keithley24XX::checkCompatibilityList()
+{
+  // Check if the PS belong to the list of the support PS models
+  std::string idn=this->receive("*IDN?");
+
+  //Add here other version of support Keithley 24xx power supplies
+  if(idn.find("KEITHLEY INSTRUMENTS INC.,MODEL 2410") == std::string::npos)
+    {
+      logger(logERROR)<< "Unknown power supply: " << idn;
+      throw std::runtime_error("Unknown power supply: " + idn);
+    }
+}
+
 void Keithley24XX::reset()
 {
   send("OUTPUT OFF");
@@ -55,20 +65,6 @@ void Keithley24XX::reset()
     throw std::runtime_error("No communication after reset.");
 }
 
-void Keithley24XX::checkCompatibilityList()
-{
-
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("KEITHLEY INSTRUMENTS INC.,MODEL 2410")==std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
-}
-
 void Keithley24XX::turnOn(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
@@ -79,19 +75,41 @@ void Keithley24XX::turnOn(unsigned channel)
 void Keithley24XX::turnOff(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   send("OUTPUT OFF");
 }
 
-double Keithley24XX::getVoltage(unsigned channel)
+void Keithley24XX::setCurrentLevel(double cur, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  
+  send(":SOURCE:FUNC CURR");
+  send(":SOURCE:CURR " + to_string_with_precision(cur));  
+}
+
+double Keithley24XX::getCurrentLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  send(":FORMAT:ELEMENTS VOLT");
-  return std::stod(receive(":MEAS:VOLT?"));
+  return std::stod(receive(":SOURCE:CURR?"));
 }
 
-double Keithley24XX::getCurrent(unsigned channel)
+void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+
+}
+
+double Keithley24XX::getCurrentProtect(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return std::stod(receive(":SENSE:CURR:PROTECTION?"));
+
+}
+
+double Keithley24XX::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
@@ -99,7 +117,7 @@ double Keithley24XX::getCurrent(unsigned channel)
   return std::stod(receive(":MEAS:CURR?"));
 }
 
-void Keithley24XX::setVoltage(double volt, unsigned channel)
+void Keithley24XX::setVoltageLevel(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
@@ -107,12 +125,12 @@ void Keithley24XX::setVoltage(double volt, unsigned channel)
   send(":SOURCE:VOLT " + to_string_with_precision(volt));
 }
 
-void Keithley24XX::setCurrent(double cur, unsigned channel)
+double Keithley24XX::getVoltageLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  send(":SOURCE:FUNC CURR");
-  send(":SOURCE:CURR " + to_string_with_precision(cur));
+  return std::stod(receive(":SOURCE:VOLT?"));
+
 }
 
 void Keithley24XX::setVoltageProtect(double maxvolt, unsigned channel)
@@ -122,11 +140,22 @@ void Keithley24XX::setVoltageProtect(double maxvolt, unsigned channel)
   send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
 }
 
-void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel)
+double Keithley24XX::getVoltageProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+
+  return std::stod(receive(":SENSE:VOLT:PROTECTION?"));
+}
+
+double Keithley24XX::measureVoltage(unsigned channel)
+{
+
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  send(":FORMAT:ELEMENTS VOLT");
+  return std::stod(receive(":MEAS:VOLT?"));
+
 }
 
 void Keithley24XX::send(const std::string& cmd)

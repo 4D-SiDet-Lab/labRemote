@@ -9,12 +9,8 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(TTITSX1820PPs)
 
-
 TTITSX1820PPs::TTITSX1820PPs(const std::string& name) :
 IPowerSupply(name)
-{ }
-
-TTITSX1820PPs::~TTITSX1820PPs()
 { }
 
 void TTITSX1820PPs::connect()
@@ -26,7 +22,7 @@ void TTITSX1820PPs::connect()
       std::string result=this->receive("*IDN?");
       if (result.empty())
 	{
-	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
+	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
 	}
     }
@@ -43,16 +39,6 @@ void TTITSX1820PPs::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void TTITSX1820PPs::reset()
-{
-  send("OPALL 0");
-  send("*RST");
-
-  std::string result=receive("*IDN?");
-  if(result.empty())
-    throw std::runtime_error("No communication after reset.");
-}
-
 void TTITSX1820PPs::checkCompatibilityList()
 {
 
@@ -65,6 +51,16 @@ void TTITSX1820PPs::checkCompatibilityList()
       logger(logERROR)<< "Unknown power supply: " << idn;
       throw std::runtime_error("Unknown power supply: " + idn);
     }
+}
+
+void TTITSX1820PPs::reset()
+{
+  send("OPALL 0");
+  send("*RST");
+
+  std::string result=receive("*IDN?");
+  if(result.empty())
+    throw std::runtime_error("No communication after reset.");
 }
 
 void TTITSX1820PPs::turnOn(unsigned channel)
@@ -81,48 +77,72 @@ void TTITSX1820PPs::turnOff(unsigned channel)
   send("OP 0");
 }
 
-double TTITSX1820PPs::getVoltage(unsigned channel)
+void TTITSX1820PPs::setCurrentLevel(double cur, unsigned channel)
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  return std::stod(receive("VO?").substr(0,5));
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");  
+  send("I "+std::to_string(cur));
 }
 
-double TTITSX1820PPs::getCurrent(unsigned channel)
+double TTITSX1820PPs::getCurrentLevel(unsigned channel)
+{
+
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  return std::stod(receive("I?").substr(0,5));
+}
+
+void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  setCurrentLevel(maxcur, channel);
+}
+
+double TTITSX1820PPs::getCurrentProtect(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  return getCurrentLevel(channel);
+
+}
+
+double TTITSX1820PPs::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return std::stod(receive("IO?").substr(0,5));
 }
 
-void TTITSX1820PPs::setVoltage(double volt, unsigned channel)
+void TTITSX1820PPs::setVoltageLevel(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   send("V "+std::to_string(volt));
 }
 
-void TTITSX1820PPs::setCurrent(double cur, unsigned channel)
+double TTITSX1820PPs::getVoltageLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  send("I "+std::to_string(cur));
+  return std::stod(receive("V?").substr(0,5));
+
 }
 
 void TTITSX1820PPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  setVoltage(maxvolt, channel);
+  setVoltageLevel(maxvolt, channel);
 }
 
-void TTITSX1820PPs::setCurrentProtect(double maxcur, unsigned channel)
+double TTITSX1820PPs::getVoltageProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  setCurrent(maxcur, channel);
+  return getVoltageLevel(channel);
 }
 
+double TTITSX1820PPs::measureVoltage(unsigned channel)
+{
+  return std::stod(receive("VO?").substr(0,5));
+}
 void TTITSX1820PPs::send(const std::string& cmd)
 {
   m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");

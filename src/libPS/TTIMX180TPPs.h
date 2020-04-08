@@ -1,13 +1,6 @@
 #ifndef TTIMX180TPPS_H
 #define TTIMX180TPPS_H
 
-// ####################
-// TTi Power supply
-// Author: Neha Santpur
-// Date: Sep 2018
-// Notes: Assuming Prologix GPIB to USB
-// ###################
-
 #include <chrono>
 #include <memory>
 #include <string>
@@ -16,34 +9,64 @@
 
 #include "SerialCom.h"
 
-/**
- * Implementation for the TTi MX180TPP power supply. Other
- * TTi power supplies  might be supported too, but have
- * not been checked.
+/** \brief TTi MX180TPP
+ *
+ * Implementation for the TTi MX180TPP power supply.
+ *
+ * [Progamming Manual](http://resources.aimtti.com/manuals/MX180T+MX180TP_Instruction_Manual-Iss5.pdf)
+ *
+ * Other TTi power supplies might be supported too, but
+ * have not been checked.
  */
 class TTIMX180TPPs : public IPowerSupply
 {
 public:
   TTIMX180TPPs(const std::string& name);
-  ~TTIMX180TPPs();
+  ~TTIMX180TPPs() =default;
+
+  /** \name Communication
+   * @{
+   */
 
   virtual void connect();
 
-  virtual void reset();
-
   virtual void checkCompatibilityList();
 
+  /** @} */
+
+  /** \name Power Supply Control
+   * @{
+   */
+
+  virtual void reset();
   virtual void turnOn(unsigned channel);
   virtual void turnOff(unsigned channel);
 
-  virtual double getCurrent(unsigned channel = 0);
-  virtual double getVoltage(unsigned channel = 0);
+  /** @} */
+  
+  /** \name Current Control and Measurement
+   * @{
+   */
 
-  virtual void setCurrent(double cur, unsigned channel = 0);        
-  virtual void setVoltage(double volt, unsigned channel = 0);        
+  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
+  virtual double getCurrentLevel(unsigned channel = 0);
+  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
+  virtual double getCurrentProtect(unsigned channel = 0);  
+  virtual double measureCurrent(unsigned channel = 0);
 
-  virtual void setVoltageProtect(double maxvolt , unsigned channel = 0 );
-  virtual void setCurrentProtect(double maxcur  , unsigned channel = 0 );
+  /** @} */
+
+  /** \name Voltage Control and Measurement
+   * @{
+   */
+
+  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
+  virtual double getVoltageLevel(unsigned channel = 0);
+  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
+  virtual double getVoltageProtect(unsigned channel = 0);
+  virtual double measureVoltage(unsigned channel = 0);
+
+  /** @} */
 
 public:
   void connect_usb(const std::string& dev);
