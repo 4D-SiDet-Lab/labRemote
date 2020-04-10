@@ -30,6 +30,12 @@ void IPowerSupply::checkCompatibilityList()
   logger(logWARNING) << "checkCompatibiltyList() not implemented for this PS.";
 }
 
+std::vector<std::string> IPowerSupply::getListOfModels(){
+  logger(logWARNING) << "getListOfModels() not implemented for this PS.";
+  std::vector<std::string> empty;
+  return empty;
+}
+
 void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
 {
   logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";

@@ -40,6 +40,10 @@ public:
    */
   virtual void checkCompatibilityList();
 
+
+  /** Return list of supported models. **/
+  virtual std::vector<std::string> getListOfModels();
+
   /** Turn on all channels
    *
    * Many Agilent power supplies don't have channel-specific enable
@@ -98,7 +102,7 @@ private:
   //! Maximum number of channels, 0 means unlimited
   uint32_t m_maxChannels =0;
 
-  //! List of valid models, empy means no check is performed
+  //! List of valid models, empty means no check is performed
   std::vector<std::string> m_models ={};
 
   /** Set channel for following commands

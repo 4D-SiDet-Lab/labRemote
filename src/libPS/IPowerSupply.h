@@ -65,6 +65,9 @@ public:
   /** Check that the device model is supported  */
   virtual void checkCompatibilityList();
 
+  /** Return list of supported models. **/
+  virtual std::vector<std::string> getListOfModels();
+
   /** Turn on power supply. 
    * @param channel channel, if any
    */

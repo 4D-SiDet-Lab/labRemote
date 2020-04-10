@@ -74,6 +74,11 @@ void AgilentPs::checkCompatibilityList()
   throw std::runtime_error("Unknown power supply: " + idn);
 }
 
+std::vector<std::string> AgilentPs::getListOfModels()
+{
+  return m_models;
+}
+
 void AgilentPs::turnOn(unsigned channel)
 {
   send("OUTPUT ON");
