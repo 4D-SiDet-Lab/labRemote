@@ -78,7 +78,10 @@ public:
   /** \brief Execute reset of the device  */
   virtual void reset() = 0 ;  
   
-  /** \brief Turn on power supply. 
+  /** Return list of supported models. **/
+  virtual std::vector<std::string> getListOfModels();
+
+    /** \brief Turn on power supply.
    * @param channel channel, if any
    */
   virtual void turnOn(unsigned channel = 0) = 0;

@@ -74,6 +74,11 @@ void AgilentPs::reset()
     throw std::runtime_error("No communication after reset.");
 }
 
+std::vector<std::string> AgilentPs::getListOfModels()
+{
+  return m_models;
+}
+
 void AgilentPs::turnOn(unsigned channel)
 {
   setChannel(channel);
