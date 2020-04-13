@@ -22,7 +22,7 @@ void Keithley24XX::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -50,12 +50,12 @@ void Keithley24XX::reset()
   send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
   send(":SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string Keithley24XX::instance()
+std::string Keithley24XX::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

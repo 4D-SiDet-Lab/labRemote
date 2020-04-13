@@ -35,7 +35,7 @@ public:
    * Return the name of the PS connected
    *
    */
-  virtual std::string instance();
+  virtual std::string identify();
 
   /** Turn on all channels
    *

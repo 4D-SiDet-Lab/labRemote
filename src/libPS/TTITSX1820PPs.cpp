@@ -23,7 +23,7 @@ void TTITSX1820PPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -48,12 +48,12 @@ void TTITSX1820PPs::reset()
   send("OPALL 0");
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string TTITSX1820PPs::instance()
+std::string TTITSX1820PPs::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

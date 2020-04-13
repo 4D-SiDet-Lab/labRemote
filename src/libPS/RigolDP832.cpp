@@ -20,7 +20,7 @@ void RigolDP832::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -43,12 +43,12 @@ void RigolDP832::reset()
 {
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string RigolDP832::instance()
+std::string RigolDP832::identify()
 {
   std::string idn=this->receive("*idn?");
   return idn;

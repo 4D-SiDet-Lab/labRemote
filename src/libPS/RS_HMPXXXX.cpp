@@ -19,7 +19,7 @@ void RS_HMPXXXX::connect()
   if (m_config["communication"]["protocol"] == "usb")
   {
     connect_usb(m_config["communication"]["port"]);
-    std::string result = instance();
+    std::string result = identify();
 
     if (result.empty())
     {
@@ -43,13 +43,13 @@ void RS_HMPXXXX::reset()
 {
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
 
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string RS_HMPXXXX::instance()
+std::string RS_HMPXXXX::identify()
 {
   std::string idn=this->receive("*idn?");
   return idn;

@@ -22,7 +22,7 @@ void Keithley22XX::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -47,12 +47,12 @@ void Keithley22XX::reset()
   send("OUTP:ALL 0");
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string Keithley22XX::instance()
+std::string Keithley22XX::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

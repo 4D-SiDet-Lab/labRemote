@@ -47,7 +47,7 @@ public:
 
   virtual void reset();
 
-  virtual std::string instance();
+  virtual std::string identify();
 
   /** Turn on power supply.
    * 

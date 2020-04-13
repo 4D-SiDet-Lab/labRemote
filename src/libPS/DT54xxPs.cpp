@@ -19,7 +19,7 @@ void DT54xxPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -43,12 +43,12 @@ void DT54xxPs::reset()
   command("SET","OFF");
   command("SET","BDCLR");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string DT54xxPs::instance()
+std::string DT54xxPs::identify()
 {
   std::string idn=command("MON","BDNAME");
   return idn;
