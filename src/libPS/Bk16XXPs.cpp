@@ -44,12 +44,6 @@ void Bk16XXPs::reset()
   logger(logINFO)<<"No reset function can be implemented for Bk16kk PS ";
 }
 
-void Bk16XXPs::checkCompatibilityList()
-{
-  logger(logWARNING)<<"No checkCompatibilityList function can be implemented for Bk16kk PS. This implementation is valid only for 1687B and 1688B ";
-}
- 
-
 void Bk16XXPs::turnOn(unsigned channel ) {
   send("SOUT0"); 
 }

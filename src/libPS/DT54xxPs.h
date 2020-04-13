@@ -47,7 +47,7 @@ public:
 
   virtual void reset();
 
-  virtual void checkCompatibilityList();
+  virtual std::string instance();
 
   /** Turn on power supply.
    * 

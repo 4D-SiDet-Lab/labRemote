@@ -5,7 +5,7 @@
 REGISTER_POWERSUPPLY(AgilentE3631APs)
 
 AgilentE3631APs::AgilentE3631APs(const std::string& name) :
-AgilentPs(name, 3, {"E3631A"})
+AgilentPs(name, 3)
 { }
 
 void AgilentE3631APs::turnOn(unsigned channel)

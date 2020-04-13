@@ -22,7 +22,7 @@ void TTIMX180TPPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -47,23 +47,15 @@ void TTIMX180TPPs::reset()
   send("OPALL 0");
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-void TTIMX180TPPs::checkCompatibilityList()
+std::string TTIMX180TPPs::instance()
 {
-
-  // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("THURLBY THANDAR, MX180TP") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
+  return idn;
 }
 
 void TTIMX180TPPs::turnOn(unsigned channel)

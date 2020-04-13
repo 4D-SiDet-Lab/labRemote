@@ -23,9 +23,8 @@ public:
   /**
    * @param name Name of the power supply
    * @param maxChannels Maximum number of channels in the power supply (0 means no maximum)
-   * @param models List of supported models (empty means no check is performed)
    */
-  AgilentPs(const std::string& name, unsigned maxChannels=0, const std::vector<std::string>& models={});
+  AgilentPs(const std::string& name, unsigned maxChannels=0);
   ~AgilentPs() =default;
 
   virtual void connect();
@@ -33,16 +32,10 @@ public:
   virtual void reset();
 
   /**
-   * Check against supported models.
+   * Return the name of the PS connected
    *
-   * A list of strings (models) is checked against the result of `*IDN?`. If any
-   * of them is contained within `*IDN?`, then no error is thrown.
    */
-  virtual void checkCompatibilityList();
-
-
-  /** Return list of supported models. **/
-  virtual std::vector<std::string> getListOfModels();
+  virtual std::string instance();
 
   /** Turn on all channels
    *
@@ -101,9 +94,6 @@ private:
 
   //! Maximum number of channels, 0 means unlimited
   uint32_t m_maxChannels =0;
-
-  //! List of valid models, empty means no check is performed
-  std::vector<std::string> m_models ={};
 
   /** Set channel for following commands
    *

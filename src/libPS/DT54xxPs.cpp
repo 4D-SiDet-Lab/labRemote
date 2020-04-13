@@ -19,7 +19,7 @@ void DT54xxPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=command("MON","BDNAME");
+      std::string result=instance();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -43,23 +43,15 @@ void DT54xxPs::reset()
   command("SET","OFF");
   command("SET","BDCLR");
 
-  std::string result=command("MON","BDNAME");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-void DT54xxPs::checkCompatibilityList()
+std::string DT54xxPs::instance()
 {
-
-  // Check if the PS belong to the list of the support PS models
   std::string idn=command("MON","BDNAME");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("DT5472") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
+  return idn;
 }
 
 void DT54xxPs::turnOn(unsigned channel)

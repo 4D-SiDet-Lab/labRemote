@@ -28,7 +28,7 @@ public:
 
   virtual void reset();
 
-  virtual void checkCompatibilityList();
+  virtual std::string instance();
 
   virtual void turnOn(unsigned channel);
   virtual void turnOff(unsigned channel);

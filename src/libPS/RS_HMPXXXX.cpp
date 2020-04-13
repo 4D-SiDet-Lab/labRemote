@@ -19,7 +19,7 @@ void RS_HMPXXXX::connect()
   if (m_config["communication"]["protocol"] == "usb")
   {
     connect_usb(m_config["communication"]["port"]);
-    std::string result = this->receive("*IDN?");
+    std::string result = instance();
 
     if (result.empty())
     {
@@ -43,22 +43,16 @@ void RS_HMPXXXX::reset()
 {
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
 
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-void RS_HMPXXXX::checkCompatibilityList()
+std::string RS_HMPXXXX::instance()
 {
-  // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*idn?");
-
-  if(idn.find("ROHDE&SCHWARZ,HMP4040") == std::string::npos )
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
+  return idn;
 }
 
 void RS_HMPXXXX::turnOn(unsigned channel)

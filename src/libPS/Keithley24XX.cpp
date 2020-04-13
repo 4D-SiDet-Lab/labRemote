@@ -22,7 +22,7 @@ void Keithley24XX::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  std::cerr << "Failed communication with the PS "<<result<<std::endl;
@@ -50,23 +50,15 @@ void Keithley24XX::reset()
   send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
   send(":SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-void Keithley24XX::checkCompatibilityList()
+std::string Keithley24XX::instance()
 {
-
-  // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("KEITHLEY INSTRUMENTS INC.,MODEL 2410")==std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
+  return idn;
 }
 
 void Keithley24XX::turnOn(unsigned channel)

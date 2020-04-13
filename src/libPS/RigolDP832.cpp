@@ -20,7 +20,7 @@ void RigolDP832::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -43,24 +43,16 @@ void RigolDP832::reset()
 {
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-void RigolDP832::checkCompatibilityList()
+std::string RigolDP832::instance()
 {
-  // Check if the PS belong to the list of the support PS models
   std::string idn=this->receive("*idn?");
-
-  //Add here other version of support rigol powr supplies
-  if(idn.find("RIGOL TECHNOLOGIES,DP832") == std::string::npos )
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
+  return idn;
 }
- 
 
 void RigolDP832::turnOn(unsigned channel)
 {
