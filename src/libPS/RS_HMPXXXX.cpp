@@ -16,11 +16,11 @@ IPowerSupply(name)
 void RS_HMPXXXX::connect()
 {
   if (m_config["communication"]["protocol"] == "usb")
-    {
-      connect_usb(m_config["communication"]["port"]);
+  {
+    connect_usb(m_config["communication"]["port"]);
+    std::string result = instance();
 
-      std::string result = this->receive("*IDN?");
-      if (result.empty())
+    if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
 	  throw std::runtime_error("Failed communication with the PS");
@@ -48,15 +48,21 @@ void RS_HMPXXXX::checkCompatibilityList()
       logger(logERROR)<< "Unknown power supply: " << idn;
       throw std::runtime_error("Unknown power supply: " + idn);
     }
-}
 
 void RS_HMPXXXX::reset()
 {
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
+
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
+}
+
+std::string RS_HMPXXXX::instance()
+{
+  std::string idn=this->receive("*idn?");
+  return idn;
 }
 
 void RS_HMPXXXX::turnOn(unsigned channel)

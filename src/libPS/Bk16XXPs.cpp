@@ -47,7 +47,6 @@ void Bk16XXPs::reset()
 
 void Bk16XXPs::turnOn(unsigned channel )
 {
-
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
   send("SOUT0");
 }

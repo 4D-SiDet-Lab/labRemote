@@ -44,7 +44,6 @@ public:
   /** \name Current Control and Measurement
    * @{
    */
-
   virtual void   setCurrentLevel(double cur, unsigned channel = 0);
   virtual double getCurrentLevel(unsigned channel = 0);
   virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
@@ -52,7 +51,6 @@ public:
   virtual double measureCurrent(unsigned channel = 0);
 
   /** @} */
-
   /** \name Voltage Control and Measurement
    * @{
    */

@@ -9,8 +9,8 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(AgilentPs)
 
-AgilentPs::AgilentPs(const std::string& name, unsigned maxChannels, const std::vector<std::string>& models) :
-IPowerSupply(name), m_maxChannels(maxChannels), m_models(models)
+AgilentPs::AgilentPs(const std::string& name, unsigned maxChannels) :
+IPowerSupply(name), m_maxChannels(maxChannels)
 { }
 
 void AgilentPs::connect()
@@ -19,7 +19,7 @@ void AgilentPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result = this->receive("*IDN?");
+      std::string result= instance(); 
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -39,28 +39,6 @@ void AgilentPs::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void AgilentPs::checkCompatibilityList()
-{
-  if(m_models.empty())
-    {
-      logger(logWARNING) << "No compatibiliy check in AgilentPs.";
-      return;
-    }
-
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 234x power supplies
-  for(const std::string& model : m_models)
-    {
-      if(idn.find(model) != std::string::npos)
-	return; // Found a working PS
-    }
-
-  logger(logERROR)<< "Unknown power supply: " << idn;
-  throw std::runtime_error("Unknown power supply: " + idn);
-}
-
 void AgilentPs::reset()
 {
   send("OUTPUT OFF");
@@ -69,14 +47,15 @@ void AgilentPs::reset()
   send("VOLT:PROT MAX");
   send("SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=receive("*IDN?");
+  std::string result=instance(); 
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::vector<std::string> AgilentPs::getListOfModels()
+std::string AgilentPs::instance()
 {
-  return m_models;
+  std::string idn=this->receive("*IDN?");
+  return idn;
 }
 
 void AgilentPs::turnOn(unsigned channel)

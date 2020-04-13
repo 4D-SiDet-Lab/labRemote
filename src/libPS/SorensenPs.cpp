@@ -19,7 +19,7 @@ void SorensenPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -39,28 +39,20 @@ void SorensenPs::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void SorensenPs::checkCompatibilityList()
-{
-
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("SORENSEN, XPF 60-20DP") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
-}
-
 void SorensenPs::reset()
 {
   send("OPALL 0");
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
+}
+
+std::string SorensenPs::instance()
+{
+  std::string idn=this->receive("*IDN?");
+  return idn;
 }
 
 void SorensenPs::turnOn(unsigned channel)

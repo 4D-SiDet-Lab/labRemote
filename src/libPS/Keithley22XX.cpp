@@ -18,8 +18,7 @@ void Keithley22XX::connect()
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
-
-      std::string result = this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -51,15 +50,20 @@ void Keithley22XX::checkCompatibilityList()
       throw std::runtime_error("Unknown power supply: " + idn);
     }
 }
-
 void Keithley22XX::reset()
 {
   send("OUTP:ALL 0");
   send("*RST");
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
+}
+
+std::string Keithley22XX::instance()
+{
+  std::string idn=this->receive("*IDN?");
+  return idn;
 }
 
 void Keithley22XX::turnOn(unsigned channel)

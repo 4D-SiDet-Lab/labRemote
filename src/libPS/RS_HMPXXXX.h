@@ -29,7 +29,7 @@ public:
 
   virtual void connect();
 
-  virtual void checkCompatibilityList();
+  virtual std::string instance();
 
   /** @} */
 

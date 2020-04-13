@@ -18,8 +18,7 @@ void Keithley24XX::connect()
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
-
-      std::string result = this->receive("*IDN?");
+      std::string result=instance();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -60,7 +59,7 @@ void Keithley24XX::reset()
   send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
   send(":SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=receive("*IDN?");
+  std::string result=instance();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
@@ -76,6 +75,10 @@ void Keithley24XX::turnOff(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
   send("OUTPUT OFF");
+std::string Keithley24XX::instance()
+{
+  std::string idn=this->receive("*IDN?");
+  return idn;
 }
 
 void Keithley24XX::setCurrentLevel(double cur, unsigned channel)

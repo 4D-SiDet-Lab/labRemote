@@ -3,6 +3,7 @@
 
 #include <string>
 #include <nlohmann/json.hpp>
+#include <map>
 
 /** Generic power supply interface.
 
@@ -81,7 +82,10 @@ public:
   /** Return list of supported models. **/
   virtual std::vector<std::string> getListOfModels();
 
-    /** \brief Turn on power supply.
+  /** Returns the model of the power supply connected. **/
+  virtual std::string instance();
+
+  /** Turn on power supply. 
    * @param channel channel, if any
    */
   virtual void turnOn(unsigned channel = 0) = 0;
@@ -170,6 +174,23 @@ public:
 
   /** Store device configuration name */
   std::string m_name;
+
+  std::map<std::string,std::vector<std::string>> modelMap = {
+    { "AgilentE3631APs", {"E3631A"} },
+    { "AgilentE3634APs", {"E3633A", "E3634A"} },
+    { "AgilentE364xAPs", {"E3642A", "E3644A"} },
+    { "AgilentPS", {} },
+    { "Bk16XXPs", {} },
+    { "DT54xxPs", {"DT5472"} },
+    { "Keithley22XX", {"Keithley instruments, 2231A-30-3"} },
+    { "Keithley24XX", {"KEITHLEY INSTRUMENTS INC.,MODEL 2410"} },
+    { "RS_HMPXXXX", {"ROHDE&SCHWARZ,HMP4040"} },
+    { "RigolDP832", {"RIGOL TECHNOLOGIES,DP832"} },
+    { "SorensenPs", {"SORENSEN, XPF 60-20DP"} },
+    { "TTIMX180TPPs", {"THURLBY THANDAR, MX180TP"} },
+    { "TTITSX1820PPs", {"THURLBY-THANDAR,TSX1820P,0,1.20"} }
+  };
+
 
 };
 
