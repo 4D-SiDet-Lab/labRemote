@@ -19,7 +19,7 @@ void AgilentPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result= instance(); 
+      std::string result= identify(); 
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -47,12 +47,12 @@ void AgilentPs::reset()
   send("VOLT:PROT MAX");
   send("SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=instance(); 
+  std::string result=identify(); 
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string AgilentPs::instance()
+std::string AgilentPs::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

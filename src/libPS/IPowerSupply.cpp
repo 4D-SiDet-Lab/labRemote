@@ -33,7 +33,7 @@ void IPowerSupply::checkCompatibilityList()
   }
 
   // get model connected to the PS
-  std::string idn = instance();
+  std::string idn = identify();
 
   // get list of models
   std::vector<std::string> models = IPowerSupply::getListOfModels();
@@ -63,10 +63,10 @@ std::vector<std::string> IPowerSupply::getListOfModels()
   return models;
 }
 
-std::string IPowerSupply::instance(){
+std::string IPowerSupply::identify(){
   std::string idn = "";
 
-  logger(logWARNING) << "instance() not implemented for this PS.";
+  logger(logWARNING) << "identify() not implemented for this PS.";
 
   return idn;
 }

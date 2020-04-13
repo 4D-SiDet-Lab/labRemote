@@ -18,7 +18,7 @@ void RS_HMPXXXX::connect()
   if (m_config["communication"]["protocol"] == "usb")
   {
     connect_usb(m_config["communication"]["port"]);
-    std::string result = instance();
+    std::string result = identify();
 
     if (result.empty())
 	{
@@ -38,28 +38,17 @@ void RS_HMPXXXX::connect_usb(const std::string& dev)
   m_com.reset(new SerialCom(dev));
 }
 
-void RS_HMPXXXX::checkCompatibilityList()
-{
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  if(idn.find("ROHDE&SCHWARZ,HMP4040") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
-
 void RS_HMPXXXX::reset()
 {
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
 
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string RS_HMPXXXX::instance()
+std::string RS_HMPXXXX::identify()
 {
   std::string idn=this->receive("*idn?");
   return idn;

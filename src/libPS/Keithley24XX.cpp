@@ -18,7 +18,8 @@ void Keithley24XX::connect()
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
-      std::string result=instance();
+      std::string result=identify();
+
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -38,19 +39,6 @@ void Keithley24XX::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void Keithley24XX::checkCompatibilityList()
-{
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 24xx power supplies
-  if(idn.find("KEITHLEY INSTRUMENTS INC.,MODEL 2410") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
-}
-
 void Keithley24XX::reset()
 {
   send("OUTPUT OFF");
@@ -59,7 +47,7 @@ void Keithley24XX::reset()
   send(":FORMAT:ELEMENTS TIME,VOLT,CURR");
   send(":SYST:BEEP:STAT OFF");//disable beep
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
@@ -75,7 +63,9 @@ void Keithley24XX::turnOff(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
   send("OUTPUT OFF");
-std::string Keithley24XX::instance()
+}
+
+std::string Keithley24XX::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

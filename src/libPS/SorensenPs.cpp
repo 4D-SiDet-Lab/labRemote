@@ -19,7 +19,7 @@ void SorensenPs::connect()
     {
       connect_usb(m_config["communication"]["port"]);
 
-      std::string result=instance();
+      std::string result=identify();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -44,12 +44,12 @@ void SorensenPs::reset()
   send("OPALL 0");
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string SorensenPs::instance()
+std::string SorensenPs::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

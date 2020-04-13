@@ -33,12 +33,6 @@ public:
 
   virtual void connect();
 
-  /**
-   * Return the name of the PS connected
-   *
-   */
-  virtual void checkCompatibilityList();
-
   /** @} */
 
   /** \name Power Supply Control
@@ -47,10 +41,7 @@ public:
 
   virtual void reset();
 
-  /** Return list of supported models. **/
-  virtual std::vector<std::string> getListOfModels();
-
-  virtual std::string instance();
+  virtual std::string identify();
 
   /** Turn on all channels
    *

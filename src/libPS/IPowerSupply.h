@@ -83,7 +83,7 @@ public:
   virtual std::vector<std::string> getListOfModels();
 
   /** Returns the model of the power supply connected. **/
-  virtual std::string instance();
+  virtual std::string identify();
 
   /** Turn on power supply. 
    * @param channel channel, if any
@@ -182,13 +182,13 @@ public:
     { "AgilentPS", {} },
     { "Bk16XXPs", {} },
     { "DT54xxPs", {"DT5472"} },
-    { "Keithley22XX", {"Keithley instruments, 2231A-30-3"} },
-    { "Keithley24XX", {"KEITHLEY INSTRUMENTS INC.,MODEL 2410"} },
-    { "RS_HMPXXXX", {"ROHDE&SCHWARZ,HMP4040"} },
-    { "RigolDP832", {"RIGOL TECHNOLOGIES,DP832"} },
-    { "SorensenPs", {"SORENSEN, XPF 60-20DP"} },
-    { "TTIMX180TPPs", {"THURLBY THANDAR, MX180TP"} },
-    { "TTITSX1820PPs", {"THURLBY-THANDAR,TSX1820P,0,1.20"} }
+    { "Keithley22XX", {"2231A"} },
+    { "Keithley24XX", {"2410"} },
+    { "RS_HMPXXXX", {"HMP4040"} },
+    { "RigolDP832", {"DP832"} },
+    { "SorensenPs", {"60-20DP"} },
+    { "TTIMX180TPPs", {"MX180TP"} },
+    { "TTITSX1820PPs", {"TSX1820P"} }
   };
 
 

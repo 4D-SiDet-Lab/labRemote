@@ -18,7 +18,8 @@ void Keithley22XX::connect()
   if (m_config["communication"]["protocol"] == "usb")
     {
       connect_usb(m_config["communication"]["port"]);
-      std::string result=instance();
+
+      std::string result=identify();
       if (result.empty())
 	{
 	  logger(logERROR) << "Failed communication with the PS";
@@ -38,29 +39,17 @@ void Keithley22XX::connect_usb(const std::string& dev)
   m_com->write("++auto 0\n\r");
 }
 
-void Keithley22XX::checkCompatibilityList()
-{
-  // Check if the PS belong to the list of the support PS models
-  std::string idn=this->receive("*IDN?");
-
-  //Add here other version of support Keithley 22xx power supplies
-  if(idn.find("Keithley instruments, 2231A-30-3") == std::string::npos)
-    {
-      logger(logERROR)<< "Unknown power supply: " << idn;
-      throw std::runtime_error("Unknown power supply: " + idn);
-    }
-}
 void Keithley22XX::reset()
 {
   send("OUTP:ALL 0");
   send("*RST");
 
-  std::string result=instance();
+  std::string result=identify();
   if(result.empty())
     throw std::runtime_error("No communication after reset.");
 }
 
-std::string Keithley22XX::instance()
+std::string Keithley22XX::identify()
 {
   std::string idn=this->receive("*IDN?");
   return idn;

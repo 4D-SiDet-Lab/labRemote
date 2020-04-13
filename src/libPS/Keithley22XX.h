@@ -32,7 +32,7 @@ public:
 
   virtual void connect();
 
-  virtual std::string instance();
+  virtual std::string identify();
 
   /** @} */
 
