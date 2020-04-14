@@ -64,7 +64,11 @@ public:
   /** Execute reset of the device  */
   virtual void reset() = 0 ;
 
-  /** Check that the device model is supported  */
+  /*
+   * Check that the device model is supported by comparing 
+   * the model identifier of the connected power supply
+   * with a list of supported models for that power supply
+   */
   virtual void checkCompatibilityList();
 
   /** Return list of supported models. **/
