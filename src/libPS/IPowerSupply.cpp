@@ -4,12 +4,6 @@
 #include <stdexcept>
 #include "Logger.h"
 
-IPowerSupply::IPowerSupply(const std::string& name)
-{
-  m_name = name;
-  m_models = {};
-}
-
 IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> models)
 {
   m_name = name;
@@ -39,7 +33,12 @@ void IPowerSupply::checkCompatibilityList()
 
   // get list of models
   std::vector<std::string> models = IPowerSupply::getListOfModels();
-  
+
+  if (models.empty()){
+    logger(logINFO) << "No model identifier implemented for this power supply";
+    return;
+  }
+
   for(const std::string& model : models)
     {
       if(idn.find(model) != std::string::npos)

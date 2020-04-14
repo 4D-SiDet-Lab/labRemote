@@ -13,7 +13,7 @@ REGISTER_POWERSUPPLY(Bk16XXPs)
 
 
 Bk16XXPs::Bk16XXPs(const std::string& name): 
-IPowerSupply(name, {"UNKNOWN"}){} 
+IPowerSupply(name, {}){} 
 
 Bk16XXPs::~Bk16XXPs() {
 }
@@ -42,11 +42,6 @@ void Bk16XXPs::connect_usb(const std::string& dev,const speed_t& baud )
 void Bk16XXPs::reset()
 {
   logger(logINFO)<<"No reset function can be implemented for Bk16kk PS ";
-}
-
-std::string Bk16XXPs::identify()
-{
-  return "UNKNOWN";
 }
 
 void Bk16XXPs::turnOn(unsigned channel ) {
