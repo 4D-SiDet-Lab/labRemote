@@ -7,6 +7,7 @@
 IPowerSupply::IPowerSupply(const std::string& name)
 {
   m_name = name;
+  m_models = {};
 }
 
 IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> models)
