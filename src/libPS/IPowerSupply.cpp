@@ -28,11 +28,6 @@ void IPowerSupply::connect(const nlohmann::json& config)
 
 void IPowerSupply::checkCompatibilityList()
 {
-  if (m_name == "Bk16XXPs"){
-    logger(logWARNING)<<"No checkCompatibilityList function can be implemented for Bk16kk PS. This implementation is valid only for 1687B and 1688B ";
-    return;
-  }
-
   // get model connected to the PS
   std::string idn = identify();
 
