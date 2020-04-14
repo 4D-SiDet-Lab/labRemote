@@ -9,8 +9,8 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(AgilentPs)
 
-AgilentPs::AgilentPs(const std::string& name, unsigned maxChannels) :
-IPowerSupply(name), m_maxChannels(maxChannels)
+AgilentPs::AgilentPs(const std::string& name, std::vector<std::string> models,  unsigned maxChannels) :
+IPowerSupply(name, models), m_maxChannels(maxChannels)
 { }
 
 void AgilentPs::connect()

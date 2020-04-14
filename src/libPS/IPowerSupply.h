@@ -40,7 +40,7 @@ public:
   /** Constructor. 
    * Note: do NOT do any active command in the constructor. Only initialize local variables.
    */
-  IPowerSupply(const std::string& name);
+  IPowerSupply(const std::string& name, std::vector<std::string> models = {});
 
   /** Store JSON hardware configuration 
    * @param config JSON configuration for the given power supply only
@@ -175,22 +175,7 @@ public:
   /** Store device configuration name */
   std::string m_name;
 
-  std::map<std::string,std::vector<std::string>> modelMap = {
-    { "AgilentE3631APs", {"E3631A"} },
-    { "AgilentE3634APs", {"E3633A", "E3634A"} },
-    { "AgilentE364xAPs", {"E3642A", "E3644A"} },
-    { "AgilentPS", {} },
-    { "Bk16XXPs", {} },
-    { "DT54xxPs", {"DT5472"} },
-    { "Keithley22XX", {"2231A"} },
-    { "Keithley24XX", {"2410"} },
-    { "RS_HMPXXXX", {"HMP4040"} },
-    { "RigolDP832", {"DP832"} },
-    { "SorensenPs", {"60-20DP"} },
-    { "TTIMX180TPPs", {"MX180TP"} },
-    { "TTITSX1820PPs", {"TSX1820P"} }
-  };
-
+  std::vector<std::string> m_models;
 
 };
 

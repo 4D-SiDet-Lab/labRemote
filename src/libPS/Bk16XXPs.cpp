@@ -9,10 +9,8 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(Bk16XXPs)
 
-
-Bk16XXPs::Bk16XXPs(const std::string& name) :
-IPowerSupply(name)
-{ }
+Bk16XXPs::Bk16XXPs(const std::string& name): 
+IPowerSupply(name, {}){} 
 
 void Bk16XXPs::connect()
 {

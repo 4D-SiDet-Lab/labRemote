@@ -4,9 +4,10 @@
 #include <stdexcept>
 #include "Logger.h"
 
-IPowerSupply::IPowerSupply(const std::string& name)
+IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> models)
 {
   m_name = name;
+  m_models = models;
 }
 
 void IPowerSupply::setConfiguration(const nlohmann::json& config)
@@ -51,16 +52,7 @@ void IPowerSupply::checkCompatibilityList()
 
 std::vector<std::string> IPowerSupply::getListOfModels()
 {
-  std::vector<std::string> models = {};
-  
-  std::string psName = m_name;
-  if (m_config["hw-model"].size() > 0 ) psName = m_config["hw-model"];
- 
-  for (auto& ps: modelMap) {
-    if ((ps.first).find(psName) != std::string::npos) models = ps.second;
-  }
-
-  return models;
+  return m_models;
 }
 
 std::string IPowerSupply::identify(){

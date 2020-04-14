@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(TTITSX1820PPs)
 
 TTITSX1820PPs::TTITSX1820PPs(const std::string& name) :
-IPowerSupply(name)
+IPowerSupply(name, {"TSX1820P"})
 { }
 
 void TTITSX1820PPs::connect()
