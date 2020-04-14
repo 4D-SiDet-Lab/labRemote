@@ -43,10 +43,13 @@ void Bk16XXPs::reset()
   logger(logINFO)<<"No reset function can be implemented for Bk16kk PS ";
 }
 
-void Bk16XXPs::turnOn(unsigned channel )
+std::string Bk16XXPs::identify()
 {
-  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-  send("SOUT0");
+  return "UNKNOWN";
+}
+
+void Bk16XXPs::turnOn(unsigned channel ) {
+  send("SOUT0"); 
 }
 
 void Bk16XXPs::turnOff(unsigned channel)
