@@ -46,7 +46,7 @@ public:
    * @param name Name of the power supply
    * @param models List of supported models (empty means no check is performed)
    */
-  IPowerSupply(const std::string& name, std::vector<std::string> models = {});
+  IPowerSupply(const std::string& name, std::vector<std::string> models);
 
   /** Store JSON hardware configuration 
    * @param config JSON configuration for the given power supply only
