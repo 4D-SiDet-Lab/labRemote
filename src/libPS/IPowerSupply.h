@@ -35,7 +35,12 @@
 class IPowerSupply
 {
 public:
-  
+  /** Constructor.
+   * Note: do NOT do any active command in the constructor. Only initialize local variables.
+   * @param name Name of the power supply 
+   */
+  IPowerSupply(const std::string& name);
+
   /** Constructor. 
    * Note: do NOT do any active command in the constructor. Only initialize local variables.
    * @param name Name of the power supply
