@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(DT54xxPs)
 
 DT54xxPs::DT54xxPs(const std::string& name) :
-IPowerSupply(name)
+IPowerSupply(name, {"DT5472"})
 { }
 
 void DT54xxPs::connect()

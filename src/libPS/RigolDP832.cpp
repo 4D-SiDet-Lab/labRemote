@@ -8,7 +8,7 @@ REGISTER_POWERSUPPLY(RigolDP832)
 
 
 RigolDP832::RigolDP832(const std::string& name) :
-  IPowerSupply(name)
+IPowerSupply(name, {"DP832"})
 { }
 
 RigolDP832::~RigolDP832()

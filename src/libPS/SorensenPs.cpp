@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(SorensenPs)
 
 SorensenPs::SorensenPs(const std::string& name) :
-IPowerSupply(name)
+IPowerSupply(name, {"60-20DP"})
 { }
 
 SorensenPs::~SorensenPs()

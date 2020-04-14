@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(TTIMX180TPPs)
 
 TTIMX180TPPs::TTIMX180TPPs(const std::string& name) :
-IPowerSupply(name)
+IPowerSupply(name, {"MX180TP"})
 { }
 
 TTIMX180TPPs::~TTIMX180TPPs()

@@ -24,7 +24,7 @@ public:
    * @param name Name of the power supply
    * @param maxChannels Maximum number of channels in the power supply (0 means no maximum)
    */
-  AgilentPs(const std::string& name, unsigned maxChannels=0);
+  AgilentPs(const std::string& name, std::vector<std::string> models={}, unsigned maxChannels=0);
   ~AgilentPs() =default;
 
   virtual void connect();

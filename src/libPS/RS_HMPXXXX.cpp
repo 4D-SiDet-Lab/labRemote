@@ -8,7 +8,7 @@ REGISTER_POWERSUPPLY(RS_HMPXXXX)
 
 
 RS_HMPXXXX::RS_HMPXXXX(const std::string& name) :
-  IPowerSupply(name)
+IPowerSupply(name, {"HMP4040"})
 { }
 
 RS_HMPXXXX::~RS_HMPXXXX()

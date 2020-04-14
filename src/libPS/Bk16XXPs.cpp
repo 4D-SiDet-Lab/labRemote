@@ -13,7 +13,7 @@ REGISTER_POWERSUPPLY(Bk16XXPs)
 
 
 Bk16XXPs::Bk16XXPs(const std::string& name): 
-  IPowerSupply(name){} 
+IPowerSupply(name, {}){} 
 
 Bk16XXPs::~Bk16XXPs() {
 }

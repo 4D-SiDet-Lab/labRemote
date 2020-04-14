@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(Keithley22XX)
 
 Keithley22XX::Keithley22XX(const std::string& name) :
-IPowerSupply(name)
+IPowerSupply(name, {"2231A"})
 { }
 
 Keithley22XX::~Keithley22XX()
