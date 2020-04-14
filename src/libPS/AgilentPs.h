@@ -22,6 +22,7 @@ class AgilentPs : public IPowerSupply
 public:
   /**
    * @param name Name of the power supply
+   * @param models List of supported models (empty means no check is performed) 
    * @param maxChannels Maximum number of channels in the power supply (0 means no maximum)
    */
   AgilentPs(const std::string& name, std::vector<std::string> models={}, unsigned maxChannels=0);
@@ -32,7 +33,7 @@ public:
   virtual void reset();
 
   /**
-   * Return the name of the PS connected
+   * Returns the model identifier of the PS connected
    *
    */
   virtual std::string identify();
