@@ -35,18 +35,12 @@
 class IPowerSupply
 {
 public:
-  /** Constructor.
-   * Note: do NOT do any active command in the constructor. Only initialize local variables.
-   * @param name Name of the power supply 
-   */
-  IPowerSupply(const std::string& name);
-
   /** Constructor. 
    * Note: do NOT do any active command in the constructor. Only initialize local variables.
    * @param name Name of the power supply
    * @param models List of supported models (empty means no check is performed)
    */
-  IPowerSupply(const std::string& name, std::vector<std::string> models);
+  IPowerSupply(const std::string& name, std::vector<std::string> models={});
 
   /** Store JSON hardware configuration 
    * @param config JSON configuration for the given power supply only
@@ -74,9 +68,11 @@ public:
   virtual void reset() = 0 ;
 
   /*
-   * Check that the device model is supported by comparing 
-   * the model identifier of the connected power supply
-   * with a list of supported models for that power supply
+   * Check that the device model is supported by checking that 
+   * the model identifier of the connected power supply is found
+   * within a list of supported models for that power supply
+   * Throws exception if compatibility is not found
+   * If the list of model identifiers is empty, no check is performed
    */
   virtual void checkCompatibilityList();
 
