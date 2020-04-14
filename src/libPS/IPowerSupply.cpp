@@ -4,6 +4,11 @@
 #include <stdexcept>
 #include "Logger.h"
 
+IPowerSupply::IPowerSupply(const std::string& name)
+{
+  m_name = name;
+}
+
 IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> models)
 {
   m_name = name;
