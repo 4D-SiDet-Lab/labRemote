@@ -44,6 +44,11 @@ void Bk16XXPs::reset()
   logger(logINFO)<<"No reset function can be implemented for Bk16kk PS ";
 }
 
+std::string Bk16XXPs::identify()
+{
+  return "UNKNOWN";
+}
+
 void Bk16XXPs::turnOn(unsigned channel ) {
   send("SOUT0"); 
 }

@@ -21,6 +21,8 @@
 
 		virtual void reset();
 
+		virtual std::string identify();
+
 		virtual void turnOn(unsigned channel);
 		virtual void turnOff(unsigned channel);
 
