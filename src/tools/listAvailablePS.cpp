@@ -1,5 +1,3 @@
-#include <getopt.h>
-#include <pwd.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -8,23 +6,13 @@
 #include <iomanip>
 #include <string>
 #include <vector>
-#include <algorithm>
-#include <memory>
 
-#include "Logger.h"
-#include "RigolDP832.h"
 #include "EquipConf.h"
 #include "IPowerSupply.h"
 #include "PowerSupplyRegistry.h"
-#include "AgilentPs.h"
 
-#include <nlohmann/json.hpp>
-using json = nlohmann::json;
-
-int main(int argc, char*argv[])
+int main()
 {
-  int channel = 1;
-
   // get list of registered classes
   std::vector<std::string> PSlist = EquipRegistry::listPowerSupply();
 
