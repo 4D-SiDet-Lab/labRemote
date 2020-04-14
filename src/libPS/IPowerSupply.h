@@ -65,9 +65,13 @@ public:
   /** \brief Connect to device using existing configuration. */
   virtual void connect() = 0;
 
-  /** \brief Check that the device model is supported.
-   *
-   * Throw an exception if an unknown power supply model is detected.
+  /** Execute reset of the device  */
+  virtual void reset() = 0 ;
+
+  /*
+   * Check that the device model is supported by comparing 
+   * the model identifier of the connected power supply
+   * with a list of supported models for that power supply
    */
   virtual void checkCompatibilityList();
 
