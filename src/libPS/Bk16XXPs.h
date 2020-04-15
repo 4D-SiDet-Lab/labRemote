@@ -21,6 +21,13 @@
 
 		virtual void reset();
 
+		/* This power supply does not have 
+		 * a functionality that gives
+		 * the model of the PS connected
+		 * returns an empty string
+		 */
+		virtual std::string identify();
+
 		virtual void turnOn(unsigned channel);
 		virtual void turnOff(unsigned channel);
 
