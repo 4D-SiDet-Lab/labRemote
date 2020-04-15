@@ -58,7 +58,7 @@ std::vector<std::string> IPowerSupply::getListOfModels()
 std::string IPowerSupply::identify(){
   std::string idn = "";
 
-  logger(logWARNING) << "identify() not implemented for this PS.";
+  logger(logERROR) << "identify() not implemented for this PS.";
 
   return idn;
 }
