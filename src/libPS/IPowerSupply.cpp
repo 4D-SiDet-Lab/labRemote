@@ -55,14 +55,6 @@ std::vector<std::string> IPowerSupply::getListOfModels()
   return m_models;
 }
 
-std::string IPowerSupply::identify(){
-  std::string idn = "";
-
-  logger(logERROR) << "identify() not implemented for this PS.";
-
-  return idn;
-}
-
 void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
 {
   logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";

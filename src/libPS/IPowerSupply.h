@@ -79,7 +79,7 @@ public:
    * Throws an error if the PS class does not have this function implemented
    * PS classes should return an empty string if this functionality does not exist
    **/
-  virtual std::string identify();
+  virtual std::string identify() = 0;
 
   /** Turn on power supply. 
    * @param channel channel, if any
