@@ -35,7 +35,7 @@ void IPowerSupply::checkCompatibilityList()
   std::vector<std::string> models = IPowerSupply::getListOfModels();
 
   if (models.empty()){
-    logger(logINFO) << "No model identifier implemented for this power supply";
+    logger(logINFO) << "No model identifier implemented for this power supply. No check is performed.";
     return;
   }
 
