@@ -65,8 +65,8 @@ public:
 
   /*
    * Check that the device model is supported by checking that 
-   * the model identifier of the connected power supply is found
-   * within a list of supported models for that power supply
+   * model identifier of the connected power supply contains 
+   * one of the supported models for that power supply
    * Throws exception if compatibility is not found
    * If the list of model identifiers is empty, no check is performed
    */
@@ -76,7 +76,6 @@ public:
   virtual std::vector<std::string> getListOfModels();
 
   /** Returns the model of the power supply connected. 
-   * Throws an error if the PS class does not have this function implemented
    * PS classes should return an empty string if this functionality does not exist
    **/
   virtual std::string identify() = 0;
