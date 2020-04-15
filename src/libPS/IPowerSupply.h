@@ -38,7 +38,7 @@ public:
   /** Constructor. 
    * Note: do NOT do any active command in the constructor. Only initialize local variables.
    * @param name Name of the power supply
-   * @param models List of supported models (empty means no check is performed)
+   * @param models List of tested models (empty means no check is performed)
    */
   IPowerSupply(const std::string& name, std::vector<std::string> models={});
 
