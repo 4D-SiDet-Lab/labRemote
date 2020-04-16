@@ -83,4 +83,5 @@ deploy:
     - cd build
     - cmake3 ..
     - make doxygen
-    - CI_OUTPUT_DIR=doc/html deploy-eos
+    - cd doc/html
+    - CI_OUTPUT_DIR=./ deploy-eos
