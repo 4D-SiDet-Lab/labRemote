@@ -64,9 +64,6 @@ public:
   /** \brief Connect to device using existing configuration. */
   virtual void connect() = 0;
 
-  /** Execute reset of the device  */
-  virtual void reset() = 0 ;
-
   /*
    * Check that the device model is supported by checking that 
    * model identifier of the connected power supply contains 
