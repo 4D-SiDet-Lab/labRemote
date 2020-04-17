@@ -77,6 +77,7 @@ void Keithley24XX::setCurrentLevel(double cur, unsigned channel)
   
   send(":SOURCE:FUNC CURR");
   send(":SOURCE:CURR " + to_string_with_precision(cur));  
+
 }
 
 double Keithley24XX::getCurrentLevel(unsigned channel)
