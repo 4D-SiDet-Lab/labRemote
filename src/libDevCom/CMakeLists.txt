@@ -11,6 +11,7 @@ target_sources(DevCom
   PCA9548ACom.cpp
 
   SPICom.cpp
+  SPIDevCom.cpp
 
   ComIOException.cpp
   NotSupportedException.cpp
@@ -32,14 +33,15 @@ target_sources(DevCom
   AD799X.cpp
   MAX11619.cpp
   MCP3425.cpp
-  #LTC2333.cpp
+  LTC2451.cpp
   MCP3428.cpp
 
   IOExpander.cpp
   MCP23008.cpp
   MCP23017.cpp
 
-  #AD5160.cpp
+  MuxDevice.cpp
+  PGA11x.cpp
 
   AMAC.cpp
 
