@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "AgilentPs.h"
+#include "SCPIPs.h"
 
 /**
  * Implementation for the Agilent E3631A Triple Output
@@ -15,7 +15,7 @@
  *  - 2: P25V
  *  - 3: M25V
  */
-class AgilentE3631APs : public AgilentPs
+class AgilentE3631APs : public SCPIPs
 {
 public:
   AgilentE3631APs(const std::string& name);

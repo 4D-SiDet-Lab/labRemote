@@ -5,15 +5,15 @@
 REGISTER_POWERSUPPLY(AgilentE3631APs)
 
 AgilentE3631APs::AgilentE3631APs(const std::string& name) :
-AgilentPs(name, {"E3631A"}, 3)
+SCPIPs(name, {"E3631A"}, 3)
 { }
 
 void AgilentE3631APs::turnOn(unsigned channel)
 { 
-  AgilentPs::turnOn(channel);
+  SCPIPs::turnOn(channel);
 }
 
 void AgilentE3631APs::turnOff(unsigned channel)
 {
-  AgilentPs::turnOff(channel);
+  SCPIPs::turnOff(channel);
 }

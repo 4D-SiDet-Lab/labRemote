@@ -5,7 +5,7 @@
 #include <memory>
 #include <string>
 
-#include "IPowerSupply.h"
+#include "SCPIPs.h"
 
 #include "SerialCom.h"
 
@@ -17,55 +17,12 @@
  * Others in the HMP series (HMP2020, HMP2030, HMP4030 and HMP4040) might
  * be also supported, but have not been tested.
  */
-class RS_HMPXXXX : public IPowerSupply
+class RS_HMPXXXX : public SCPIPs
 {
 public:
   RS_HMPXXXX(const std::string& name);
   ~RS_HMPXXXX() =default;
 
-  /** \name Communication
-   * @{
-   */
-
-  virtual bool ping();
-
-  virtual std::string identify();
-
-  /** @} */
-
-  /** \name Power Supply Control
-   * @{
-   */
-
-  virtual void reset();
-  virtual void turnOn(unsigned channel);
-  virtual void turnOff(unsigned channel);
-
-  /** @} */
-  
-  /** \name Current Control and Measurement
-   * @{
-   */
-
-  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
-  virtual double getCurrentLevel(unsigned channel = 0);
-  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
-  virtual double getCurrentProtect(unsigned channel = 0);  
-  virtual double measureCurrent(unsigned channel = 0);
-
-  /** @} */
-
-  /** \name Voltage Control and Measurement
-   * @{
-   */
-
-  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
-  virtual double getVoltageLevel(unsigned channel = 0);
-  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
-  virtual double getVoltageProtect(unsigned channel = 0);
-  virtual double measureVoltage(unsigned channel = 0);
-
-  /** @} */
 };
 
 #endif

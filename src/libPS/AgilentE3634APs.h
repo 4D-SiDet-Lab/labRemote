@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "AgilentPs.h"
+#include "SCPIPs.h"
 
 /**
  * Implementation for the Agilent E3633A/E3634A Single Output
@@ -14,7 +14,7 @@
  * The command set seems to be the same as E364xA, thus the implemetation
  * is inherited from there.
  */
-class AgilentE3634APs : public AgilentPs
+class AgilentE3634APs : public SCPIPs
 {
 public:
   AgilentE3634APs(const std::string& name);

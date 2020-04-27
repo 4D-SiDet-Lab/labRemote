@@ -1,5 +1,5 @@
-#ifndef AGILENTPS_H
-#define AGILENTPS_H
+#ifndef SCPIPS_H
+#define SCPIPS_H
 
 #include <chrono>
 #include <memory>
@@ -17,7 +17,7 @@
  *  - model compatibility (list of strings partially matched against *idn?, empty means no check is performed)
  *  - channel checking (maximum number of channels, 0 means no check is performed)
  */
-class AgilentPs : public IPowerSupply
+class SCPIPs : public IPowerSupply
 {
 public:
   /**
@@ -25,8 +25,8 @@ public:
    * @param models List of supported models (empty means no check is performed) 
    * @param maxChannels Maximum number of channels in the power supply (0 means no maximum)
    */
-  AgilentPs(const std::string& name, std::vector<std::string> models={}, unsigned maxChannels=0);
-  ~AgilentPs() =default;
+  SCPIPs(const std::string& name, std::vector<std::string> models={}, unsigned maxChannels=0);
+  ~SCPIPs() =default;
 
   /** \name Communication
    * @{
