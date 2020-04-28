@@ -1,10 +1,7 @@
-# Equipment configuration
-This library provides support for dynamic usage of hardware of the same type without the need of recompiling the program when a different model of the same hardware is used.
-
-## Configuration
+# Configuration 
 
 The hardware configuration is stored in JSON file.
-An example of input JSON file is provided in the libEquipConf folder.
+An example of input JSON file is provided in the configs folder.
 Only the following libraries support configuration via json file:
 * libPS
 
@@ -14,8 +11,9 @@ The main top-fields of the JSON configuration are:
 - devices: list of the hardware devices that are available, and their communication protocol
 - channels: list of logical channels available
 
+There is a problem in src/tools, listSupportPS, which lists all the power supply classes that are registered as well as all the tested power supply models.
 
-### Devices section
+## Devices section
 List of devices that are available, for which the configuration set name, model and communication protocol
 An example of hardware configuration follows just for illustration.
 Each device must have a unique name and can have the following properties (required ones marked with *)
@@ -27,7 +25,7 @@ Each device must have a unique name and can have the following properties (requi
      - port: communication port/address 
 Custom fields that depend on specific hardware can then be present and used as needed (for example, gpib_addr when using Prologix GIPB to usb connector). Check the .cpp file associated with your power-supply
 
-### Channels section 
+## Channels section 
 List of logical channels. Assigns names to easily map physical channels to logical ones.
 Each channel must have a unique name, and can have the following properties (required ones marked witth *)
   - *hw-type: type of hardware device; the supported ones are:
