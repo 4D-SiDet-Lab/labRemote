@@ -21,53 +21,35 @@
 enum loglevel_e
 {logERROR=0, logWARNING=1, logINFO=2, logDEBUG=3, logDEBUG1=4, logDEBUG2=5, logDEBUG3=6, logDEBUG4=7};
 
-class logIt {
-    public:
-        logIt(loglevel_e _loglevel = logERROR) {
-            _buffer << logString[_loglevel];
-        }
+/** \brief Pretty formatted line of output
+ */
+class logIt
+{
+public:
+  logIt(loglevel_e _loglevel = logERROR);
+  ~logIt();
 
-        template <typename T>
-            logIt & operator<<(T const & value)
-            {
-                _buffer << value;
-                return *this;
-            }
+  template <typename T>
+  logIt & operator<<(T const & value)
+  {
+    _buffer << value;
+    return *this;
+  }
 
-        ~logIt()
-        {
-            _buffer << std::endl;
-            // This is atomic according to the POSIX standard
-            // http://www.gnu.org/s/libc/manual/html_node/Streams-and-Threads.html
-            std::cerr << _buffer.str();
-        }
+public:
+  static loglevel_e loglevel;
 
-    private:
-        std::ostringstream _buffer;
-        const std::string logString[8] = {
-            "\033[1;31m[ERROR]   : \033[0m",
-            "\033[1;33m[WARNING] : \033[0m",
-            "\033[1;32m[INFO]    : \033[0m",
-            "\033[1;34m[DEBUG]   : \033[0m",
-            "\033[1;34m[DEBUG1]  : \033[0m" ,
-            "\033[1;34m[DEBUG2]  : \033[0m" ,
-            "\033[1;34m[DEBUG3]  : \033[0m" ,
-            "\033[1;34m[DEBUG4]  : \033[0m" };
+  /** \brief increment debug level of global logging up to maxium allowed
+   */
+  static void incrDebug();
 
+private:
+  std::ostringstream _buffer;
+  static const std::string logString[8];
 };
 
-extern loglevel_e loglevel;
-
-/** \brief increment debug level up to maxium allowed
- *
- * \param loglevel current log level
- *
- * \return debug level one higher than loglevel
- */
-loglevel_e incrDebug(loglevel_e loglevel);
-
-#define logger(level) \
-    if (level > loglevel) ; \
-    else logIt(level)
+#define logger(level)				\
+  if (level > logIt::loglevel) ;		\
+  else logIt(level)
 
 #endif

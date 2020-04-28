@@ -8,8 +8,6 @@
 #include "I2CFTDICom.h"
 #include "SHT85.h"
 
-loglevel_e loglevel = logINFO;
-
 int main(int argc, char*argv[])
 {
 #ifdef FTDI

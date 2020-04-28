@@ -1,22 +1,46 @@
 #include "Logger.h"
 
-loglevel_e incrDebug(loglevel_e loglevel)
+loglevel_e logIt::loglevel =  logINFO;
+
+const std::string logIt::logString[] = {
+					"\033[1;31m[ERROR]   : \033[0m",
+					"\033[1;33m[WARNING] : \033[0m",
+					"\033[1;32m[INFO]    : \033[0m",
+					"\033[1;34m[DEBUG]   : \033[0m",
+					"\033[1;34m[DEBUG1]  : \033[0m" ,
+					"\033[1;34m[DEBUG2]  : \033[0m" ,
+					"\033[1;34m[DEBUG3]  : \033[0m" ,
+					"\033[1;34m[DEBUG4]  : \033[0m"
+};
+
+logIt::logIt(loglevel_e _loglevel)
+{
+  _buffer << logString[_loglevel];
+}
+
+logIt::~logIt()
+{
+  _buffer << std::endl;
+  // This is atomic according to the POSIX standard
+  // http://www.gnu.org/s/libc/manual/html_node/Streams-and-Threads.html
+  std::cerr << _buffer.str();
+}
+
+void logIt::incrDebug()
 {
   switch(loglevel)
     {
     case logDEBUG:
-      return logDEBUG1;
+      loglevel= logDEBUG1;
     case logDEBUG1:
-      return logDEBUG2;
+      loglevel= logDEBUG2;
     case logDEBUG2:
-      return logDEBUG3;
+      loglevel= logDEBUG3;
     case logDEBUG3:
-      return logDEBUG4;
+      loglevel= logDEBUG4;
     case logDEBUG4:
-      return loglevel;
+      loglevel= loglevel;
     default:
-      return logDEBUG;
+      loglevel= logDEBUG;
     }
-
-  return logDEBUG;
 }

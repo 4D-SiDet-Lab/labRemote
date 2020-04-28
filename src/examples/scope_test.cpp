@@ -8,8 +8,6 @@
 #include "PS6000.h"
 #endif
 
-loglevel_e loglevel = logINFO;
-
 #define BUFFER_SIZE 2097152
 
 int main()

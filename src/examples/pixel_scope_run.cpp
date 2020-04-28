@@ -8,8 +8,6 @@
 #include "PS6000.h"
 #endif
 
-loglevel_e loglevel = logINFO;
-
 int main(int argc, char* argv[])
 {
   if(argc!=2)

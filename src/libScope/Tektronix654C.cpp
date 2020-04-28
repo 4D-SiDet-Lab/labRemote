@@ -8,9 +8,6 @@
 #include <iostream>
 #include <unistd.h>
 
-
-loglevel_e logleveltek;
-
 Tektronix654C::Tektronix654C(std::string dev, unsigned addr) 
 {
     m_com = new SerialCom(dev, B9600);

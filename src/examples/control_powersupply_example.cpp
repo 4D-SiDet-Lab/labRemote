@@ -11,7 +11,6 @@
 #include "AgilentPs.h"
 
 //------ SETTINGS
-loglevel_e loglevel = logINFO;
 std::string configFile;
 std::string channelName;
 //---------------
@@ -52,7 +51,7 @@ int main(int argc, char*argv[])
     switch (c)
       {
       case 'd':
-	loglevel = incrDebug(loglevel);
+	logIt::incrDebug();
 	break;
       default:
 	std::cerr << "Invalid option '" << c << "' supplied. Aborting." << std::endl;

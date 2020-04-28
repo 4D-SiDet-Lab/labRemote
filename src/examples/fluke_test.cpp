@@ -3,8 +3,6 @@
 #include "Logger.h"
 #include "Fluke8842.h"
 
-loglevel_e loglevel = logINFO;
-
 int main(int argc, char*argv[]) {
 
   Fluke8842 meter(argv[1], 6);

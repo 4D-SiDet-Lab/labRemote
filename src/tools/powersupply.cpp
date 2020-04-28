@@ -19,7 +19,6 @@ using json = nlohmann::json;
 
 
 //------ SETTINGS
-loglevel_e loglevel = logINFO;
 std::string name("PS");
 int channel = 1;
 std::string channelName;
@@ -106,7 +105,7 @@ int main(int argc, char*argv[])
 	configFile = optarg;
 	break;
       case 'd':
-	loglevel=incrDebug(loglevel);
+	logIt::incrDebug();
 	break;
       case 'h':
 	usage(argv);
@@ -189,16 +188,16 @@ int main(int argc, char*argv[])
     }  
   else if (command == "get-current")
     {
-      if (loglevel >= logDEBUG) std::cout << "Current: ";
+      if (logIt::loglevel >= logDEBUG) std::cout << "Current: ";
       std::cout << PS->getCurrentLevel();
-      if (loglevel >= logDEBUG) std::cout << " A";
+      if (logIt::loglevel >= logDEBUG) std::cout << " A";
       std::cout << std::endl;
     }
   else if (command == "meas-current")
     {
-      if (loglevel >= logDEBUG) std::cout << "Current: ";
+      if (logIt::loglevel >= logDEBUG) std::cout << "Current: ";
       std::cout << PS->measureCurrent();
-      if (loglevel >= logDEBUG) std::cout << " A";
+      if (logIt::loglevel >= logDEBUG) std::cout << " A";
       std::cout << std::endl;
     }
   else if (command == "set-voltage")
@@ -220,16 +219,16 @@ int main(int argc, char*argv[])
     }
   else if (command == "get-voltage")
     {
-      if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
+      if (logIt::loglevel >= logDEBUG) std::cout << "Voltage: ";    
       std::cout << PS->getVoltageLevel();
-      if (loglevel >= logDEBUG) std::cout << " V";
+      if (logIt::loglevel >= logDEBUG) std::cout << " V";
       std::cout << std::endl;
     }
   else if (command == "meas-voltage")
     {
-      if (loglevel >= logDEBUG) std::cout << "Voltage: ";    
+      if (logIt::loglevel >= logDEBUG) std::cout << "Voltage: ";    
       std::cout << PS->measureVoltage();
-      if (loglevel >= logDEBUG) std::cout << " V";
+      if (logIt::loglevel >= logDEBUG) std::cout << " V";
       std::cout << std::endl;
     }
   else if (command == "program")
