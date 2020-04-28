@@ -2,7 +2,7 @@
 
 ## Power supply: control_powersupply_example
 To run it, use:
-./build/bin/control_powersupply_example ./src/libEquipConf/input-hw.json low-voltage
+./build/bin/control_powersupply_example ./src/configs/input-hw.json low-voltage
 
 This simple script shows how to create the hardware database and how to configure one of the channels listed (low-voltage). Then it programs the channel using the settings in the program block of the json file (this is optional), it powers the channel on, returns the measured voltage and current and powers it off.
 
