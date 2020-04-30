@@ -6,6 +6,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <unistd.h>
 
 #ifndef __APPLE__
 #include <linux/i2c.h>
@@ -24,7 +25,9 @@ I2CDevCom::I2CDevCom(uint8_t deviceAddr, const std::string& i2cdev)
 }
 
 I2CDevCom::~I2CDevCom()
-{ }
+{
+  if(m_fh>0) close(m_fh);
+}
 
 void I2CDevCom::write_reg32(uint32_t address, uint32_t data)
 {
