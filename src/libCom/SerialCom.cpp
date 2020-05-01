@@ -1,31 +1,64 @@
 #include "SerialCom.h"
 #include "Logger.h"
 
-
 #include <fcntl.h>
 #include <unistd.h>
-#include <termios.h>      
+#include <termios.h>
+#include <sys/file.h>
 
 #include <cerrno>
 #include <cstring>
 #include <stdexcept>
 
-loglevel_e loglevel;
+//Register com
+#include "ComRegistry.h"
+REGISTER_COM(SerialCom)
 
-SerialCom::SerialCom(const std::string& deviceName, speed_t baud, bool parityBit, bool twoStopBits, bool flowControl, CharSize charsize)
-: m_deviceName(deviceName), m_baudrate(baud), m_parityBit(parityBit), m_twoStopBits(twoStopBits), m_flowControl(flowControl), m_charsize(charsize)
-{
-  this->init(); 
-}
+const std::unordered_map<std::string, speed_t> SerialCom::mapBAUDRATE = {
+									 {"B0"    , B0    },
+									 {"B50"   , B50   },
+									 {"B75"   , B75   },
+									 {"B110"  , B110  },
+									 {"B134"  , B134  },
+									 {"B150"  , B150  },
+									 {"B200"  , B200  },
+									 {"B300"  , B300  },
+									 {"B600"  , B600  },
+									 {"B1200" , B1200 },
+									 {"B1800" , B1800 },
+									 {"B2400" , B2400 },
+									 {"B4800" , B4800 },
+									 {"B9600" , B9600 },
+									 {"B19200", B19200},
+									 {"B38400", B38400}
+};
+
+const std::unordered_map<std::string, SerialCom::CharSize> SerialCom::mapCHARSIZE = {
+										     {"CS5" , CharSize5 },
+										     {"CS6" , CharSize6 },
+										     {"CS7" , CharSize7 },
+										     {"CS8" , CharSize8 }
+};
+
+SerialCom::SerialCom(const std::string& port, speed_t baud, bool parityBit, bool twoStopBits, bool flowControl, CharSize charsize)
+  : m_port(port), m_baudrate(baud), m_parityBit(parityBit), m_twoStopBits(twoStopBits), m_flowControl(flowControl), m_charsize(charsize)
+{ }
+
+SerialCom::SerialCom()
+{ }
 
 SerialCom::~SerialCom()
-{
-  if(m_good) close(m_dev);
-}
+{ if(m_dev!=0) close(m_dev); }
 
-void SerialCom::init() {
-  m_dev = open(m_deviceName.c_str(), O_RDWR | O_NOCTTY);
-  this->config();
+void SerialCom::init()
+{
+  if(is_open()) return;
+
+  if(m_port.empty())
+    throw std::runtime_error("SerialCom::init requires a device name");
+
+  m_dev = open(m_port.c_str(), O_RDWR | O_NOCTTY);
+  config();
   m_good = true;
 }
 
@@ -33,21 +66,15 @@ void SerialCom::config()
 {
   logger(logDEBUG3) << __PRETTY_FUNCTION__;
 
-  logger(logDEBUG3) << "Configuring serial device " << m_deviceName;
+  logger(logDEBUG3) << "Configuring serial device " << m_port;
   logger(logDEBUG3) << "  Baud Rate: " << m_baudrate;
   logger(logDEBUG3) << "  Enable parity bit: " << m_parityBit;
   logger(logDEBUG3) << "  Use two stop bits: " << m_twoStopBits;
   logger(logDEBUG3) << "  Enable hardware flow control: " << m_flowControl;
   logger(logDEBUG3) << "  Character size: " << m_charsize;
-  
-  //Asynchronous read
-  fcntl(m_dev, F_SETFL, O_NONBLOCK);
-  
+
   if (tcgetattr(m_dev, &m_tty))
-    {
-      logger(logERROR) << __PRETTY_FUNCTION__ << " -> Could not get tty attributes!";
-      m_good = false;
-    }
+    std::runtime_error("SerialCom::config -> Could not get tty attributes!");
 
   m_tty_old = m_tty;
 
@@ -79,10 +106,7 @@ void SerialCom::config()
   tcflush(m_dev, TCIFLUSH);		// Empty buffers
 
   if (tcsetattr(m_dev, TCSANOW, &m_tty))
-    {
-      logger(logERROR) << __PRETTY_FUNCTION__ << " -> Could not set tty attributes!";
-      m_good = false;
-    }
+    std::runtime_error("SerialCom::config -> Could not set tty attributes!");
 }
 
 int SerialCom::flush()
@@ -90,60 +114,120 @@ int SerialCom::flush()
   return tcflush(m_dev, TCIFLUSH);
 }
 
-int SerialCom::write(char *buf, size_t length)
+void SerialCom::send(const std::string& buf)
 {
-  int n_write = ::write(m_dev, buf, length);
-  if(n_write<0)
-    {
-      logger(logERROR) << std::strerror(errno);
-      throw std::runtime_error("Error writing to "+m_deviceName+": "+std::strerror(errno));
-    }
-  
-  return n_write;
-}
-
-int SerialCom::read(char *buf, size_t length)
-{
-  int n_read = ::read(m_dev, buf, length);
-  if(n_read<0)
-    {
-      logger(logERROR) << std::strerror(errno);
-      throw std::runtime_error("Error reading from "+m_deviceName+": "+std::strerror(errno));
-    }
-
-  return n_read;
-}
-
-int SerialCom::write(const std::string& buf)
-{
+  lock();
   int n_write = ::write(m_dev, buf.c_str(), buf.size());
-  if(n_write<0)
-    {
-      logger(logERROR) << std::strerror(errno);
-      throw std::runtime_error("Error writing to "+m_deviceName+": "+std::strerror(errno));
-    }
+  unlock();
 
-  return n_write;
+  if(n_write<0)
+    throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
 }
 
-int SerialCom::read(std::string &buf) 
+void SerialCom::send(char *buf, size_t length)
 {
+  lock();
+  int n_write = ::write(m_dev, buf, length);
+  unlock();
+
+  if(n_write<0)
+    throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
+}
+
+std::string SerialCom::receive()
+{
+  lock();
   int n_read = ::read(m_dev, m_tmpbuf, MAX_READ);
+  unlock();
+
   if(n_read>=0)
-    {
-      buf=std::string(m_tmpbuf, n_read);
-    }
+    return std::string(m_tmpbuf, n_read);
   else
-    {
-      throw std::runtime_error("Error reading from "+m_deviceName+": "+std::strerror(errno));
-      logger(logERROR) << std::strerror(errno);
-    }
+    throw std::runtime_error("Error reading from "+m_port+": "+std::strerror(errno));
+}
+
+uint32_t SerialCom::receive(char *buf, size_t length)
+{
+  lock();
+  int n_read = ::read(m_dev, buf, length);
+  unlock();
+
+  if(n_read<0)
+    throw std::runtime_error("Error reading from "+m_port+": "+std::strerror(errno));
 
   return n_read;
 }
 
-bool SerialCom::is_open()
+std::string SerialCom::sendreceive(const std::string& cmd)
 {
-  return m_good;
+  lock();
+  send(cmd);
+  std::string ret=receive();
+  unlock();
+
+  return ret;
 }
+
+void SerialCom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength)
+{
+  lock();
+  send(wbuf, wlength);
+  receive (rbuf, rlength);
+  unlock();
+}
+
+void SerialCom::lock()
+{
+  flock(m_dev, LOCK_EX);
+  m_lock_counter++;
+} 
+
+void SerialCom::unlock()
+{
+  if(m_lock_counter==0) return; // No lock exists
+
+  m_lock_counter--;
+  if(m_lock_counter==0)
+    flock(m_dev, LOCK_UN);
+} 
+
+void SerialCom::setConfiguration(const nlohmann::json& config)
+{
+  for (const auto &kv : config.items())
+    {
+      if(kv.key()=="port")
+	{
+	  m_port=kv.value();
+	}
+      else if(kv.key()=="baudrate")
+	{
+	  if(mapBAUDRATE.count(kv.value())==1)
+	    m_baudrate=mapBAUDRATE.at(kv.value());
+	  else
+	    throw std::runtime_error("SerialCom::setConfiguration saw invalid baudrate value "+kv.value().get<std::string>());
+	}
+      else if(kv.key()=="parityBit")
+	{
+	  m_parityBit=kv.value();
+	}
+      else if(kv.key()=="twoStopBits")
+	{
+	  m_twoStopBits=kv.value();
+	}
+      else if(kv.key()=="flowControl")
+	{
+	  m_flowControl=kv.value();
+	}
+      else if(kv.key()=="charsize")
+	{
+	  if(mapCHARSIZE.count(kv.value())==1)
+	    m_charsize=mapCHARSIZE.at(kv.value());
+	  else
+	    throw std::runtime_error("SerialCom::setConfiguration saw invalid charsize value "+kv.value().get<std::string>());
+	}      
+    }
+}
+
+  
+
 

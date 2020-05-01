@@ -10,6 +10,16 @@ IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> mod
   m_models = models;
 }
 
+void IPowerSupply::setCom(std::shared_ptr<ICom> com)
+{
+  if(!com->is_open())
+    com->init();
+
+  m_com = com;
+  if(!ping())
+    throw std::runtime_error("Failed communication with the PS");
+}
+
 void IPowerSupply::setConfiguration(const nlohmann::json& config)
 {  
   m_config = config;
@@ -18,12 +28,6 @@ void IPowerSupply::setConfiguration(const nlohmann::json& config)
 const nlohmann::json& IPowerSupply::getConfiguration() const
 {
   return m_config;
-}
-
-void IPowerSupply::connect(const nlohmann::json& config)
-{  
-  setConfiguration(config); 
-  return connect();
 }
 
 void IPowerSupply::checkCompatibilityList()

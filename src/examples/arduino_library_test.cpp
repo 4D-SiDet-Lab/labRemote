@@ -1,5 +1,8 @@
 #include "ArduinoCom.h"
 
+#include "Logger.h"
+loglevel_e loglevel = logINFO;
+
 std::string arduino_port = "/dev/ttyACM0";
 
 int main(int argc, char *argv[]){

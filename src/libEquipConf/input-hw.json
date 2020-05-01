@@ -9,7 +9,7 @@
 	    "hw-type": "PS",
 	    "hw-model": "RigolDP832",
 	    "communication": {
-		"protocol" : "usb",
+		"protocol" : "CharDeviceCom",
 		"port" : "/dev/usbtmc0"
 	    }
 	},
@@ -17,7 +17,7 @@
 	    "hw-type": "PS",
 	    "hw-model": "AgilentPs",
 	    "communication": {
-		"protocol" : "usb",
+		"protocol" : "GPIBSerialCom",
 		"port" : "/dev/ttyUSB1",
 		"gpib_addr": 3
 	    }

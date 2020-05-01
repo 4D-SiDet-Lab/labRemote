@@ -9,6 +9,8 @@
 #include "IPowerSupply.h"
 #include "PowerSupplyChannel.h"
 
+#include "ICom.h"
+
 using json = nlohmann::json;
 
 /** Factory for discovering hardware resources and instantiate/configure controllers. 
@@ -98,6 +100,15 @@ private:
   /// Stored handles of PowerSupplyChannel pointers created
   std::unordered_map<std::string, std::shared_ptr<PowerSupplyChannel>> m_listPowerSupplyChannel;
 
+  /** \brief Create and initialize a ICom object based on JSON settings
+   *
+   * The `ComRegistry` is used to look up the `ICom` class
+   * corresponding to the "protocol" field of the config object.
+   * If no such class exists, an exception is thrown.
+   *
+   * \param communication JSON object containing
+   */
+  std::shared_ptr<ICom> createCommunication(const json& config) const;
 };
 
 #endif

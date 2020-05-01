@@ -2,13 +2,17 @@
 # Prepare the library
 
 # Add the headers
-include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
 include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libPS/ )
+include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/../libCom/ )
 
 link_directories( ${CMAKE_BINARY_DIR}/lib )
 
 # Add all *.c* files as source code
-file(GLOB SrcFiles *.cpp)
+set(SrcFiles
+  EquipConf.cpp
+
+  PowerSupplyRegistry.cpp
+  ComRegistry.cpp)
 
 # create target library
 add_library(EquipConf SHARED ${SrcFiles})

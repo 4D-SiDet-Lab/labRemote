@@ -5,7 +5,7 @@
 PG8133A::PG8133A(std::string dev, unsigned addr) {
     m_com = new SerialCom(dev);
     m_addr = addr;
-    m_com->write("++auto 0\n\r");
+    m_com->send("++auto 0\n\r");
 }
 
 PG8133A::~PG8133A() {
@@ -13,25 +13,25 @@ PG8133A::~PG8133A() {
 }
 
 void PG8133A::send(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
+    m_com->send("++addr " + std::to_string(m_addr) + "\n\r");
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
     cmd += "\r\n";
-    m_com->write(cmd);
+    m_com->send(cmd);
     std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
 }
 
-std::string PG8133A::receive(std::string cmd) {
-    m_com->write("++addr " + std::to_string(m_addr) + "\n\r");
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-    cmd += "\r\n";
-    m_com->write(cmd);
-    std::this_thread::sleep_for(std::chrono::seconds(1));
-    m_com->write("++read eoi\n\r");
-    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-    std::string buf;
-    m_com->read(buf);
-    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-    return buf;
+std::string PG8133A::receive(std::string cmd)
+{
+  m_com->send("++addr " + std::to_string(m_addr) + "\n\r");
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+  cmd += "\r\n";
+  m_com->send(cmd);
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+  m_com->send("++read eoi\n\r");
+  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+  std::string buf=m_com->receive();
+  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
+  return buf;
 }
 
 void PG8133A::init() {

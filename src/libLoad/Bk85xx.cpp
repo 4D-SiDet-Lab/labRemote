@@ -17,12 +17,12 @@ void Bk85xx::send(union u_packet packet) {
     logger(logDEBUG3) << __PRETTY_FUNCTION__ << " -> Writing packet! " << sizeof(packet);
     for (unsigned i=0; i<sizeof(packet); i++)
         logger(logDEBUG4) << std::hex << "0x" << (unsigned)packet.bytes[i] << std::dec;
-    m_com->write((char*)packet.bytes, sizeof(packet.bytes));
+    m_com->send((char*)packet.bytes, sizeof(packet.bytes));
 }
 
 union u_packet Bk85xx::receive() {
     union u_packet answer;
-    m_com->read((char*)answer.bytes, sizeof(answer.bytes));
+    m_com->receive((char*)answer.bytes, sizeof(answer.bytes));
     logger(logDEBUG3) << __PRETTY_FUNCTION__ << " -> Read packet! " << sizeof(answer);
     for (unsigned i=0; i<sizeof(answer); i++)
         logger(logDEBUG4) << std::hex << "0x" << (unsigned)answer.bytes[i] << std::dec;

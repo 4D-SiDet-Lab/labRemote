@@ -4,6 +4,8 @@
 #include <string>
 #include <nlohmann/json.hpp>
 
+#include "ICom.h"
+
 /** Generic power supply interface.
 
     Functions that should be optional but expected to be generic enough
@@ -16,7 +18,7 @@
     A typical workflow would be:
       IPowerSupply *ps;
       ps->setConfiguration(specificPSConfigJSON);
-      ps->connect();
+      ps->setCom(...);
       ps->checkCompatibilityList();
       ps->turnOn();
       ps->setVoltage(1.2, 1); //to change the voltage      
@@ -42,6 +44,18 @@ public:
    */
   IPowerSupply(const std::string& name, std::vector<std::string> models={});
 
+  /** Set communication object
+   *
+   * The object is initialized if not already.
+   *
+   * Communication with the power supply is checked
+   * after setting the communication object. If the device does not
+   * respond to `ping()`, an exception is thrown.
+   *
+   * \param com ICom instance for communicating with the power supply
+   */
+  void setCom(std::shared_ptr<ICom> com);
+
   /** Store JSON hardware configuration 
    * @param config JSON configuration for the given power supply only
    */
@@ -56,13 +70,15 @@ public:
    * @{
    */
 
-  /** \brief Set configuration and Connect to device
-   * @param configuration stored as JSON. 
+  /** \brief Check if power-supply responds
+   *
+   * Send a message to the power suppy that does not
+   * change the internal state to check if communicaton
+   * is working.
+   *
+   * \return True if communication works, false otherwise
    */
-  virtual void connect(const nlohmann::json& config);
-
-  /** \brief Connect to device using existing configuration. */
-  virtual void connect() = 0;
+  virtual bool ping() =0;
 
   /*
    * Check that the device model is supported by checking that 
@@ -173,7 +189,9 @@ public:
   /** @} */
 
  protected:
-
+  /** Communication */
+  std::shared_ptr<ICom> m_com = nullptr;
+  
   /** Store device configuration. */
   nlohmann::json m_config;
 

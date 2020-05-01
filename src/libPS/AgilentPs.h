@@ -32,7 +32,7 @@ public:
    * @{
    */
 
-  virtual void connect();
+  virtual bool ping();
 
   /** @} */
 
@@ -101,24 +101,7 @@ public:
 
   /** @} */
 
-public:
-  void connect_usb(const std::string& dev);
-
-protected:
-  void send(const std::string& cmd);
-  std::string receive(const std::string& cmd);
-  
 private:
-  /** Communication @{ */
-
-  //! Communication device
-  std::unique_ptr<SerialCom> m_com=nullptr;
-
-  //! Wait time after each command
-  std::chrono::milliseconds m_wait{200};
-
-  /** @} */
-
   /** PS limitations @{ */
 
   //! Maximum number of channels, 0 means unlimited

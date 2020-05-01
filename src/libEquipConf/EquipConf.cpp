@@ -6,6 +6,7 @@
 #include <string>
 
 #include "PowerSupplyRegistry.h"
+#include "ComRegistry.h"
 
 ////////////////////
 // Configuration
@@ -91,11 +92,18 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(const std::string& name)
   //setup device
   std::shared_ptr<IPowerSupply> ps = EquipRegistry::createPowerSupply(reqPSConf["hw-model"], name);
 
-  //configure already the PS
+  // configure already the PS
   ps->setConfiguration(reqPSConf);
 
-  // connect and check
-  ps->connect();
+  // Setup communication object
+  if(!reqPSConf.contains("communication"))
+    {
+      std::cerr << "Requested device is missing communication configuration" << std::endl;
+      return nullptr;
+    }
+  ps->setCom(createCommunication(reqPSConf["communication"]));
+
+  // Check
   ps->checkCompatibilityList();
 
   return ps;
@@ -141,4 +149,16 @@ std::shared_ptr<PowerSupplyChannel> EquipConf::getPowerSupplyChannel(const std::
     theChannel->setProgram(reqChConf["program"]);
 
   return theChannel;
+}
+
+std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const
+{
+  if (!config.contains("protocol"))
+    throw std::runtime_error("Communicaiton block is missing protocol definition.");
+
+  std::shared_ptr<ICom> com=EquipRegistry::createCom(config["protocol"]);
+  com->setConfiguration(config);
+  com->init();
+
+  return com;
 }

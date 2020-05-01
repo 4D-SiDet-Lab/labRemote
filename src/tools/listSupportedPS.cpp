@@ -7,9 +7,12 @@
 #include <string>
 #include <vector>
 
+#include "Logger.h"
 #include "EquipConf.h"
 #include "IPowerSupply.h"
 #include "PowerSupplyRegistry.h"
+
+loglevel_e loglevel = logINFO;
 
 int main()
 {

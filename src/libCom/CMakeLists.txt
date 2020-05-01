@@ -1,7 +1,11 @@
 add_library(Com SHARED)
 target_sources(Com
   PRIVATE
+  ICom.cpp
   SerialCom.cpp
+  TextSerialCom.cpp
+  GPIBSerialCom.cpp
+  CharDeviceCom.cpp
   )
-target_link_libraries(Com PRIVATE Utils)
+target_link_libraries(Com PRIVATE Utils EquipConf ${JSON_LIBS})
 target_include_directories(Com PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

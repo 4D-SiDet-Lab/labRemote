@@ -12,7 +12,7 @@
 /** \brief Sorensen XPF 60-20DP
  *
  * Implementation for the Sorensen XPF 60-20DP power supply.
- * 
+ *
  * [Programming Manual](http://www.sorensen.com/products/XPF/downloads/XPF_60-20DP_Operation_Manual_M370417-01_Rev_A.pdf)
  *
  * Other Sorensen power supplies might be supported too, but
@@ -28,7 +28,7 @@ public:
    * @{
    */
 
-  virtual void connect();
+  virtual bool ping();
 
   virtual std::string identify();
 
@@ -67,17 +67,7 @@ public:
   virtual double measureVoltage(unsigned channel = 0);
 
   /** @} */
-
-public:
-  void connect_usb(const std::string& dev);
-
-private:
-  std::unique_ptr<SerialCom> m_com=nullptr;
-
-  void send(const std::string& cmd);
-  std::string receive(const std::string& cmd);
-
-  std::chrono::milliseconds m_wait{200};
 };
 
 #endif
+

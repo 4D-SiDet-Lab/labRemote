@@ -1,5 +1,7 @@
 #include "DT54xxPs.h"
 
+#include "TextSerialCom.h"
+
 #include <algorithm>
 #include <thread>
 
@@ -12,31 +14,6 @@ REGISTER_POWERSUPPLY(DT54xxPs)
 DT54xxPs::DT54xxPs(const std::string& name) :
 IPowerSupply(name, {"DT5472"})
 { }
-
-void DT54xxPs::connect()
-{
-  if (m_config["communication"]["protocol"] == "usb")
-    {
-      connect_usb(m_config["communication"]["port"]);
-
-      std::string result=identify();
-      if (result.empty())
-	{
-	  logger(logERROR) << "Failed communication with the PS";
-	  throw std::runtime_error("Failed communication with the PS");
-	}
-    }
-  else
-    {
-      logger(logERROR) << "Unknown communication protocol for hardware " << m_name << ": " << m_config["communication"]["protocol"];
-      throw std::runtime_error("Unknown communication protocol for hardware " + m_name + ": " + m_config["communication"]["protocol"].get<std::string>());
-    }
-}
-
-void DT54xxPs::connect_usb(const std::string& dev)
-{
-  m_com.reset(new SerialCom(dev));
-}
 
 void DT54xxPs::reset()
 {
@@ -52,6 +29,12 @@ std::string DT54xxPs::identify()
 {
   std::string idn=command("MON","BDNAME");
   return idn;
+}
+  
+bool DT54xxPs::ping()
+{
+  std::string result=command("MON","BDNAME");
+  return !result.empty();
 }
 
 void DT54xxPs::turnOn(unsigned channel)
@@ -155,24 +138,6 @@ uint16_t DT54xxPs::status(unsigned channel)
   return std::stoi(command("MON","STAT"))&0xFFFF;
 }
 
-void DT54xxPs::send(const std::string& cmd)
-{
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  m_com->write(cmd+"\r\n");
-  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-}
-
-std::string DT54xxPs::receive(const std::string& cmd) 
-{
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  m_com->write(cmd+"\r\n");
-  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-  std::string buf;
-  m_com->read(buf);
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-  return buf;
-}
-
 std::string DT54xxPs::command(const std::string& cmd, const std::string& par, const std::string& value)
 {
   // Build command
@@ -181,7 +146,7 @@ std::string DT54xxPs::command(const std::string& cmd, const std::string& par, co
     tosend+=",VAL:"+value;
 
   // Send command and receive response
-  std::string resp=receive(tosend);
+  std::string resp=m_com->sendreceive(tosend);
 
   // Parse response
   if(resp.empty())
@@ -209,13 +174,6 @@ std::string DT54xxPs::command(const std::string& cmd, const std::string& par, co
 
   if(cmdvalue.empty())
     throw "DT54xx: No CMD in return statement :(";
-
-  cmdvalue.erase(std::remove_if(cmdvalue.begin(), cmdvalue.end(), 
-				[](char ch) { return ch=='\n' || ch=='\r'; }
-				), cmdvalue.end());
-  retvalue.erase(std::remove_if(retvalue.begin(), retvalue.end(), 
-				[](char ch) { return ch=='\n' || ch=='\r'; }
-				), retvalue.end());
 
   if(cmdvalue=="ERR")
     throw "DT54xx:: CMD shows an error :(";

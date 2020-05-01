@@ -80,7 +80,7 @@ int main(int argc, char*argv[])
 
   // Create and initialize connection
   std::shared_ptr<SerialCom> com(new SerialCom(port));
-  com->write("++auto 0\n\r");
+  com->send("++auto 0\n\r");
 
   // Start scanning
   std::string buf;
@@ -88,15 +88,14 @@ int main(int argc, char*argv[])
     {
       std::cout << std::setw(2) << addr << ": ";
 
-      com->write("++addr " + std::to_string(addr) + "\n\r");
-      com->write("*IDN?\n\r");
+      com->send("++addr " + std::to_string(addr) + "\n\r");
+      com->send("*IDN?\n\r");
       std::this_thread::sleep_for(std::chrono::milliseconds(500));
-      com->write("++read eoi\n\r");
+      com->send("++read eoi\n\r");
       std::this_thread::sleep_for(std::chrono::milliseconds(500));
       try
 	{
-	  buf="";
-	  com->read(buf);
+	  buf=com->receive();
 	  buf.erase(std::remove(buf.begin(),buf.end(),'\n'),buf.end());
 	  buf.erase(std::remove(buf.begin(),buf.end(),'\r'),buf.end());
 	  std::cout << buf;

@@ -13,45 +13,24 @@ SorensenPs::SorensenPs(const std::string& name) :
 IPowerSupply(name, {"60-20DP"})
 { }
 
-void SorensenPs::connect()
+bool SorensenPs::ping()
 {
-  if (m_config["communication"]["protocol"] == "usb")
-    {
-      connect_usb(m_config["communication"]["port"]);
-
-      std::string result=identify();
-      if (result.empty())
-	{
-	  logger(logERROR) << "Failed communication with the PS";
-	  throw std::runtime_error("Failed communication with the PS");
-	}
-    }
-  else
-    {
-      logger(logERROR) << "Unknown communication protocol for hardware " << m_name << ": " << m_config["communication"]["protocol"];
-      throw std::runtime_error("Unknown communication protocol for hardware " + m_name + ": " + m_config["communication"]["protocol"].get<std::string>());
-    }
-}
-
-void SorensenPs::connect_usb(const std::string& dev)
-{
-  m_com.reset(new SerialCom(dev));
-  m_com->write("++auto 0\n\r");
+  std::string result = m_com->sendreceive("*IDN?");
+  return !result.empty();
 }
 
 void SorensenPs::reset()
 {
-  send("OPALL 0");
-  send("*RST");
+  m_com->send("OPALL 0");
+  m_com->send("*RST");
 
-  std::string result=identify();
-  if(result.empty())
+  if(!ping())
     throw std::runtime_error("No communication after reset.");
 }
 
 std::string SorensenPs::identify()
 {
-  std::string idn=this->receive("*IDN?");
+  std::string idn=m_com->sendreceive("*IDN?");
   return idn;
 }
 
@@ -60,7 +39,7 @@ void SorensenPs::turnOn(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  send("OP"+std::to_string(channel)+" 1");
+  m_com->send("OP"+std::to_string(channel)+" 1");
 }
 
 void SorensenPs::turnOff(unsigned channel)
@@ -68,7 +47,7 @@ void SorensenPs::turnOff(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  send("OP"+std::to_string(channel)+" 0");
+  m_com->send("OP"+std::to_string(channel)+" 0");
 }
 
 void SorensenPs::setCurrentLevel(double cur, unsigned channel)
@@ -76,7 +55,7 @@ void SorensenPs::setCurrentLevel(double cur, unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  send("I" + std::to_string(channel)+" "+std::to_string(cur));
+  m_com->send("I" + std::to_string(channel)+" "+std::to_string(cur));
 }
 
 double SorensenPs::getCurrentLevel(unsigned channel)
@@ -84,7 +63,7 @@ double SorensenPs::getCurrentLevel(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  return std::stod(receive("I" + std::to_string(channel) + "?").substr(3));
+  return std::stod(m_com->sendreceive("I" + std::to_string(channel) + "?").substr(3));
 }
 
 void SorensenPs::setCurrentProtect(double maxcur, unsigned channel)
@@ -102,7 +81,7 @@ double SorensenPs::measureCurrent(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  return std::stod(receive("I" + std::to_string(channel) + "O?").substr(0,5));
+  return std::stod(m_com->sendreceive("I" + std::to_string(channel) + "O?").substr(0,5));
 }
 
 void SorensenPs::setVoltageLevel(double volt, unsigned channel)
@@ -110,7 +89,7 @@ void SorensenPs::setVoltageLevel(double volt, unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  send("V" + std::to_string(channel)+" "+std::to_string(volt));
+  m_com->send("V" + std::to_string(channel)+" "+std::to_string(volt));
 }
 
 double SorensenPs::getVoltageLevel(unsigned channel)
@@ -118,7 +97,7 @@ double SorensenPs::getVoltageLevel(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  return std::stod(receive("V" + std::to_string(channel) + "?").substr(3));
+  return std::stod(m_com->sendreceive("V" + std::to_string(channel) + "?").substr(3));
 }
 
 void SorensenPs::setVoltageProtect(double maxvolt, unsigned channel)
@@ -136,26 +115,5 @@ double SorensenPs::measureVoltage(unsigned channel)
   if(channel!=1 && channel!=2)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
-  return std::stod(receive("V" + std::to_string(channel) + "O?").substr(0,5));
-}
-
-void SorensenPs::send(const std::string& cmd)
-{
-  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  m_com->write(cmd+"\n\r");
-  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-}
-
-std::string SorensenPs::receive(const std::string& cmd)
-{
-  m_com->write("++addr " + std::to_string(m_config["communication"]["gpib_addr"].get<uint32_t>()) + "\n\r");
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  m_com->write(cmd+"\n\r");
-  m_com->write("++read eoi\n\r");
-  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-  std::string buf;
-  m_com->read(buf);
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-  return buf;
+  return std::stod(m_com->sendreceive("V" + std::to_string(channel) + "O?").substr(0,5));
 }

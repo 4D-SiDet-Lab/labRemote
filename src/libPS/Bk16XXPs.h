@@ -25,7 +25,7 @@ public:
    * @{
    */
 
-  virtual void connect();
+  virtual bool ping();
 
   virtual void checkCompatibilityList();
 
@@ -63,17 +63,7 @@ public:
   virtual double measureVoltage(unsigned channel = 0);
 
   /** @} */
-
-public:
-  void connect_usb(const std::string& dev, const speed_t& baud);
-
-private:
-  std::unique_ptr<SerialCom> m_com=nullptr;
-
-  void send(const std::string& cmd);
-  std::string receive(const std::string& cmd);
-
-  std::chrono::milliseconds m_wait{200};
 };
 
 #endif
+

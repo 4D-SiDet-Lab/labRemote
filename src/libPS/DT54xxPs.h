@@ -8,8 +8,6 @@
 
 #include "IPowerSupply.h"
 
-#include "SerialCom.h"
-
 /** \brief CAEN DT54xx
  * CAEN DT54xx USB High Voltage Power Supplies
  *
@@ -48,7 +46,7 @@ public:
    * @{
    */
 
-  virtual void connect();
+  virtual bool ping();
 
   virtual std::string identify();
 
@@ -117,15 +115,7 @@ public:
 
   /** @} */
 
-public:
-  void connect_usb(const std::string& dev);
-
 private:
-  std::unique_ptr<SerialCom> m_com=nullptr;
-
-  void send(const std::string& cmd);
-  std::string receive(const std::string& cmd);
-
   /**
    * Build a command string and parse the response
    *
@@ -140,9 +130,6 @@ private:
    * \return The returned VAL value.
    */
   std::string command(const std::string& cmd, const std::string& par, const std::string& value="");
-
-  //! Time to wait before checking for response
-  std::chrono::milliseconds m_wait{200};
 };
 
 #endif // DT54XXPS_H
