@@ -41,10 +41,9 @@ if (USE_EXTERNAL_JSON)
   set(JSON_LIBS "nlohmann_json")
 else()
   message("Using internal JSON library")
-  #set(JSON_BuildTests OFF CACHE INTERNAL "")
-  #add_subdirectory(nlohmann_json)
-  include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/nlohmann_json )
-  set(JSON_LIBS "")  
+  set(JSON_BuildTests OFF CACHE INTERNAL "")
+  add_subdirectory(exts/nlohmann_json)
+  set(JSON_LIBS "nlohmann_json::nlohmann_json")
 endif()
 
 #

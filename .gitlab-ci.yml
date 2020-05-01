@@ -3,6 +3,9 @@ stages:
   - package
   - deploy
 
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
 .base:
   image: centos:7
   before_script:
@@ -55,8 +58,6 @@ package_image:
   image:
     name: gitlab-registry.cern.ch/ci-tools/docker-image-builder
     entrypoint: [""]
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR

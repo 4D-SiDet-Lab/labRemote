@@ -1,0 +1,3 @@
+[submodule "src/exts/nlohmann_json"]
+	path = src/exts/nlohmann_json
+	url = https://github.com/nlohmann/json
