@@ -5,6 +5,10 @@
 
 #include "Logger.h"
 
+//Register power supply
+#include "PowerSupplyRegistry.h"
+REGISTER_POWERSUPPLY(SCPIPs)
+
 SCPIPs::SCPIPs(const std::string& name, std::vector<std::string> models,  unsigned maxChannels) :
 IPowerSupply(name, models), m_maxChannels(maxChannels)
 { }
