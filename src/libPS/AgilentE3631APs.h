@@ -36,8 +36,6 @@ public:
    * @param channel ignored
    */  
   virtual void turnOff(unsigned channel);
-
-
 };
 
 #endif //AGILENTE3631APS_H
