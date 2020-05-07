@@ -5,6 +5,7 @@ target_sources(PS
   PowerSupplyChannel.cpp
 
   SCPIPs.cpp
+  AgilentPs.cpp
   AgilentE364xAPs.cpp
   AgilentE3631APs.cpp
   AgilentE3634APs.cpp

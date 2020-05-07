@@ -8,7 +8,7 @@
 #include "Logger.h"
 #include "EquipConf.h"
 #include "PowerSupplyChannel.h"
-#include "SCPIPs.h"
+#include "AgilentPs.h"
 
 //------ SETTINGS
 std::string configFile;
@@ -98,7 +98,7 @@ int main(int argc, char*argv[])
   logger(logINFO) << "Current: " << PS->measureCurrent();
 
   //To acces a function that is only defined for a specific powersupply (Agilent in this case), need to cast back 
-  std::shared_ptr<SCPIPs> Agilent = std::dynamic_pointer_cast<SCPIPs>(PS->getPowerSupply());
+  std::shared_ptr<AgilentPs> Agilent = std::dynamic_pointer_cast<AgilentPs>(PS->getPowerSupply());
   if (Agilent == nullptr) 
     logger(logWARNING)<<"The power supply is not an Agilent, can't execute required action";
   else { 

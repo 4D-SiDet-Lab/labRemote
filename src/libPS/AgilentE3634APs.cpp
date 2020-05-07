@@ -5,5 +5,5 @@
 REGISTER_POWERSUPPLY(AgilentE3634APs)
 
 AgilentE3634APs::AgilentE3634APs(const std::string& name) :
-SCPIPs(name, {"E3633A", "E3634A"}, 1)
+AgilentPs(name, {"E3633A", "E3634A"}, 1)
 { }

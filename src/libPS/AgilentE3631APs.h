@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "SCPIPs.h"
+#include "AgilentPs.h"
 
 /**
  * Implementation for the Agilent E3631A Triple Output
@@ -15,27 +15,12 @@
  *  - 2: P25V
  *  - 3: M25V
  */
-class AgilentE3631APs : public SCPIPs
+class AgilentE3631APs : public AgilentPs
 {
 public:
   AgilentE3631APs(const std::string& name);
   ~AgilentE3631APs() =default;
 
-  /** Turn on all channels
-   *
-   * E3631A does not support enabling specific channels.
-   *
-   * @param channel ignored
-   */  
-  virtual void turnOn(unsigned channel);
-
-  /** Turn off all channels
-   *
-   * E3631A does not support enabling specific channels.
-   *
-   * @param channel ignored
-   */  
-  virtual void turnOff(unsigned channel);
 };
 
 #endif //AGILENTE3631APS_H

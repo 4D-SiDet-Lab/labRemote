@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "SCPIPs.h"
+#include "AgilentPs.h"
 
 /**
  * Implementation for the Agilent E364xA Single Output
@@ -11,7 +11,7 @@
  * Other single-channel Agilent power supplies might be supported too, but have
  * not been checked.
  */
-class AgilentE364xAPs : public SCPIPs
+class AgilentE364xAPs : public AgilentPs
 {
 public:
   AgilentE364xAPs(const std::string& name);

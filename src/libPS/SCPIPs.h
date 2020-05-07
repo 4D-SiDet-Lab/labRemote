@@ -91,16 +91,6 @@ public:
 
   /** @} */
 
-  /** \name Model-specific functionality
-   * @{
-   */
-
-  /** Disable the audible beep
-   */
-  void beepOff();
-
-  /** @} */
-
 private:
   /** PS limitations @{ */
 
