@@ -15,7 +15,7 @@
 	},
 	"PS2": {
 	    "hw-type": "PS",
-	    "hw-model": "AgilentPs",
+	    "hw-model": "AgilentE364xAPs",
 	    "communication": {
 		"protocol" : "GPIBSerialCom",
 		"port" : "/dev/ttyUSB1",
