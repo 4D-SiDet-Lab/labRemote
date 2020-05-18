@@ -32,15 +32,21 @@ void logIt::incrDebug()
     {
     case logDEBUG:
       loglevel= logDEBUG1;
+      break;
     case logDEBUG1:
       loglevel= logDEBUG2;
+      break;
     case logDEBUG2:
       loglevel= logDEBUG3;
+      break;
     case logDEBUG3:
       loglevel= logDEBUG4;
+      break;
     case logDEBUG4:
       loglevel= loglevel;
+      break;
     default:
       loglevel= logDEBUG;
+      break;
     }
 }
