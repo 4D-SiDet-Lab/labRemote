@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <termios.h>
+#include <sys/ioctl.h>
 #include <sys/file.h>
 
 #include <cerrno>
@@ -58,6 +59,9 @@ void SerialCom::init()
     throw std::runtime_error("SerialCom::init requires a device name");
 
   m_dev = open(m_port.c_str(), O_RDWR | O_NOCTTY);
+  if(m_dev<0)
+    throw std::runtime_error("Error opening "+m_port+": "+std::strerror(errno));
+
   config();
   m_good = true;
 }
@@ -109,9 +113,17 @@ void SerialCom::config()
     std::runtime_error("SerialCom::config -> Could not set tty attributes!");
 }
 
-int SerialCom::flush()
+void SerialCom::flush()
 {
-  return tcflush(m_dev, TCIFLUSH);
+  if(tcflush(m_dev, TCIFLUSH)<0)
+    throw std::runtime_error("Error flushing for "+m_port+": "+std::strerror(errno));
+}
+
+void SerialCom::setDTR(bool on)
+{
+  int controlbits = TIOCM_DTR;
+  if(ioctl(m_dev, (on ? TIOCMBIS : TIOCMBIC), &controlbits)<0)
+    throw std::runtime_error("Error setting control bits for "+m_port+": "+std::strerror(errno));
 }
 
 void SerialCom::send(const std::string& buf)

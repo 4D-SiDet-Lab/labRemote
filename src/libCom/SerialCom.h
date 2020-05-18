@@ -110,10 +110,14 @@ public:
   virtual void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength);
   
   /** Flush any data in the device buffers
-   *
-   * \return see documentation for tcflush
    */
-  int flush();
+  void flush();
+
+  /** Toggle the Data Terminal Ready pin
+   *
+   * \param on New DTR value
+   */
+  void setDTR(bool on);
 
   /** Request exlusive access to device.
    *
