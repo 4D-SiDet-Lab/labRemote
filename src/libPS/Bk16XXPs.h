@@ -63,6 +63,20 @@ public:
   virtual double measureVoltage(unsigned channel = 0);
 
   /** @} */
+
+private:
+  /**
+   * Sends a command and receives until the `OK` is seen.
+   *
+   * The returned data is further split by the `\r` character to 
+   * separate lines that typically indicate individual values. The
+   * `OK` is included as the last entry in the list.
+   *
+   * \param cmd Commmand to send
+   *
+   * \return Power supply response split at `\r`.
+   */
+  std::vector<std::string> command(const std::string& cmd);
 };
 
 #endif
