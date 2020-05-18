@@ -45,6 +45,13 @@ void Keithley24XX::turnOff(unsigned channel)
   m_com->send("OUTPUT OFF");
 }
 
+bool Keithley24XX::isOn(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return m_com->sendreceive(":OUTPUT?")=="1";
+}
+
 std::string Keithley24XX::identify()
 {
   std::string idn=m_com->sendreceive("*IDN?");
@@ -84,8 +91,11 @@ double Keithley24XX::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  if(!isOn(channel))
+    return 0.;
+
   m_com->send(":FORMAT:ELEMENTS CURR");
-  return std::stod(m_com->sendreceive(":MEAS:CURR?"));
+  return std::stod(m_com->sendreceive(":READ?"));
 }
 
 void Keithley24XX::setVoltageLevel(double volt, unsigned channel)
@@ -121,7 +131,10 @@ double Keithley24XX::measureVoltage(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  if(!isOn(channel))
+    return 0.;
+
   m_com->send(":FORMAT:ELEMENTS VOLT");
-  return std::stod(m_com->sendreceive(":MEAS:VOLT?"));
+  return std::stod(m_com->sendreceive(":READ?"));
 }
 

@@ -43,6 +43,7 @@ public:
   virtual void reset();
   virtual void turnOn(unsigned channel);
   virtual void turnOff(unsigned channel);
+  virtual bool isOn(unsigned channel);
 
   /** @} */
   
