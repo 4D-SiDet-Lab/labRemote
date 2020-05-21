@@ -28,6 +28,7 @@ void GPIBSerialCom::init()
 {
   TextSerialCom::init();
   TextSerialCom::send("++auto 0");
+
   m_good = true;
 }
 
@@ -38,6 +39,10 @@ void GPIBSerialCom::setConfiguration(const nlohmann::json& config)
       if(kv.key()=="gpib_addr")
 	{
 	  m_gpib_addr=kv.value();
+	}
+      else if(kv.key()=="read_tmo_ms")
+	{
+	  m_read_tmo_ms=kv.value();
 	}
     }
   TextSerialCom::setConfiguration(config);
@@ -59,6 +64,10 @@ void GPIBSerialCom::send(char *buf, size_t length)
 std::string GPIBSerialCom::receive()
 {
   lock();
+
+  if(m_read_tmo_ms>0)
+    TextSerialCom::send("++read_tmo_ms "+std::to_string(m_read_tmo_ms));
+
   TextSerialCom::send("++read eoi");
 
   std::string buf=TextSerialCom::receive();

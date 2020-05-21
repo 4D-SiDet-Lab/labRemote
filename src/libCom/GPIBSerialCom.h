@@ -39,6 +39,7 @@ public:
    *
    * Valid keys:
    *  - `gpib_addr`: Address of device on GPIB bus
+   *  - `read_tmo_ms`: Timeout (ms) to wait for new data, 0 means don't set (default: none)
    *
    * \param config JSON configuration
    */
@@ -93,6 +94,9 @@ public:
 private:
   //! Address of device on GPIB bus
   uint16_t m_gpib_addr = 0;
+
+  //! Timeout for waiting for new data on receive
+  uint16_t m_read_tmo_ms = 0;
 };
 
 #endif
