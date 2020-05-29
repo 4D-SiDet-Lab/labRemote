@@ -6,10 +6,10 @@
 #  LIBMPSSE_DEFINITIONS - Compiler switches required for using libmpsse
 
 FIND_PATH(LIBMPSSE_INCLUDE_DIR mpsse.h
-          HINTS /usr/include)
+          HINTS /usr/include /usr/local/include)
 
 FIND_LIBRARY(LIBMPSSE_LIBRARY NAMES mpsse libmpsse
-              HINTS /usr/lib64 )
+              HINTS /usr/lib64 /usr/local/lib)
 
 INCLUDE(FindPackageHandleStandardArgs)
 # handle the QUIETLY and REQUIRED arguments and set LIBMPSSE_FOUND to TRUE
