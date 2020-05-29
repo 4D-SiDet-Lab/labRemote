@@ -6,10 +6,10 @@
 #include <memory>
 #include <functional>
 
-// Configuration helpers and registry for specific PS implementations
+// Configuration helpers and registry for specific Com implementations
 namespace EquipRegistry
 {
-  /** Register new PS type into registry */
+  /** Register new Com type into registry */
   bool registerCom(const std::string& model,
 		   std::function<std::shared_ptr<ICom>()> f);
 
