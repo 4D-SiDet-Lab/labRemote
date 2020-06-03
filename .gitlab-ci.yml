@@ -28,6 +28,21 @@ build-bare:
     - cmake3 ..
     - make
 
+
+build-bare-python:
+  extends: .base
+  stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - yum -y install python3-devel
+    - mkdir build
+    - cd build
+    - cmake3 -DUSE_PYTHON=on ..
+    - make
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import labRemote"
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
+
 build:
   extends: .base
   stage: build

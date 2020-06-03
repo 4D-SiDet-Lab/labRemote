@@ -3,6 +3,7 @@ FROM centos:7
 ENV APP_PATH=/root/labRemote
 WORKDIR $APP_PATH
 COPY . .
+ARG USE_PYTHON=on
 RUN yum -y install epel-release && \
     yum -y update && \
     yum -y install make gcc gcc-c++ cmake3 \
@@ -22,7 +23,8 @@ RUN yum -y install epel-release && \
     make && make install && \
     cd ../../ && \
     mkdir build && cd build && \
-    cmake3 .. && \
+    cmake3 -DUSE_PYTHON=$USE_PYTHON .. && \
     make
 
 ENV PATH=$APP_PATH/build/bin:$PATH
+ENV PYTHONPATH=$PWD/lib:$PYTHONPATH

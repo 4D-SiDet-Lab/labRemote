@@ -20,6 +20,8 @@ set(CMAKE_MACOSX_RPATH 1)
 # Allow internal or external JSON library
 option(USE_EXTERNAL_JSON "Use an external nlohmann JSON library" OFF)
 
+option(USE_PYTHON "Make python bindings" OFF)
+
 # Source code
 add_subdirectory(src)
 add_subdirectory(doc)

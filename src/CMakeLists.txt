@@ -67,3 +67,22 @@ add_subdirectory(libEquipConf)
 # Add binaries
 add_subdirectory(examples)
 add_subdirectory(tools)
+
+if (USE_PYTHON)
+  find_package(pybind11 QUIET)
+  if(pybind11_FOUND)
+    message("Using external pybind11")
+  else()
+    message("Using internal pybind11")
+    add_subdirectory(exts/pybind11)
+    add_subdirectory(exts/pybind11_json)
+  endif()
+  # Add python lib
+  message("Building labRemote python module")
+  add_subdirectory(labRemote)
+
+  set(PP [=[\$$PYTHONPATH]=])
+  add_custom_target(do_always ALL DEPENDS labRemote
+                    COMMAND ${CMAKE_COMMAND} -E cmake_echo_color --cyan
+                    "Python bindings for ${PYTHON_EXECUTABLE} were built, use: export PYTHONPATH=${PROJECT_BINARY_DIR}/lib:${PP}")
+endif()
