@@ -3,6 +3,7 @@ target_sources(PS
   PRIVATE
   IPowerSupply.cpp
   PowerSupplyChannel.cpp
+  PowerSupplyRegistry.cpp
 
   SCPIPs.cpp
   AgilentPs.cpp
@@ -20,5 +21,5 @@ target_sources(PS
   Bk16XXPs.cpp
 
   )
-target_link_libraries(PS PRIVATE Com Utils libClassRegistry ${JSON_LIBS})
+target_link_libraries(PS PRIVATE Com Utils EquipConf ${JSON_LIBS})
 target_include_directories(PS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
