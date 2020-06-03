@@ -62,7 +62,6 @@ add_subdirectory(libWaveFormGen)
 add_subdirectory(libUtils)
 add_subdirectory(libArduino)
 add_subdirectory(libEquipConf)
-add_subdirectory(libClassRegistry)
 
 #
 # Add binaries
