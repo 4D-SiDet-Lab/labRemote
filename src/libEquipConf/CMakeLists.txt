@@ -7,6 +7,7 @@ set(SrcFiles
 
 # create target library
 add_library(EquipConf SHARED ${SrcFiles})
+
 target_link_libraries(EquipConf PUBLIC Utils PS Com ${JSON_LIBS})
 target_include_directories(EquipConf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
