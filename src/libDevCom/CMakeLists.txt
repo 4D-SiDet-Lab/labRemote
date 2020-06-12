@@ -8,6 +8,7 @@ target_sources(DevCom
 
   I2CCom.cpp
   I2CDevCom.cpp
+  I2CDevComuino.cpp
   PCA9548ACom.cpp
 
   SPICom.cpp
@@ -22,6 +23,7 @@ target_sources(DevCom
   #BME280.cpp
   HIH6130.cpp
   SHT85.cpp
+  AdafruitSi7021.cpp  
 
   DACDevice.cpp
   DAC5571.cpp
@@ -51,6 +53,7 @@ target_sources(DevCom
   FileCalibration.cpp  
   )
 target_include_directories(DevCom PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(DevCom PUBLIC Com Utils)
 
 #
 # Optional dependencies

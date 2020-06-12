@@ -7,5 +7,5 @@ foreach(target ${examples})
 
   add_executable(${execname})
   target_sources(${execname} PRIVATE ${srcfile})
-  target_link_libraries(${execname} DevCom)
+  target_link_libraries(${execname} DevCom Utils PS)
 endforeach()
