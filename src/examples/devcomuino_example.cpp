@@ -7,11 +7,7 @@
 #include <iomanip>
 #include <cstdint>
 
-//------ SETTINGS
-loglevel_e loglevel = logDEBUG;
-//---------------
-
-
+//Example code on how to send commands to a sensor connected to the Aruino via I2C  
 int main(int argc, char* argv[]) 
 {
   TextSerialCom com("/dev/ttyACM2", B9600);

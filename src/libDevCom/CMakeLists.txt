@@ -23,7 +23,7 @@ target_sources(DevCom
   #BME280.cpp
   HIH6130.cpp
   SHT85.cpp
-  AdafruitSi7021.cpp  
+  Si7021.cpp  
 
   DACDevice.cpp
   DAC5571.cpp

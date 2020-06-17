@@ -27,10 +27,12 @@ public:
   //
   // Read commands
   virtual uint32_t read_reg32(uint32_t address);
+  virtual uint32_t read_reg24(uint32_t address);
   virtual uint16_t read_reg16(uint32_t address);
   virtual uint8_t  read_reg8 (uint32_t address);
 
   virtual uint32_t read_reg32();
+  virtual uint32_t read_reg24();
   virtual uint16_t read_reg16();
   virtual uint8_t  read_reg8 ();
 

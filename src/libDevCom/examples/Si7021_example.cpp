@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include <dirent.h>
 
-#include "AdafruitSi7021.h"
+#include "Si7021.h"
 
 #include "Logger.h"
 #include "I2CDevComuino.h"
@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
     TC->init();
     std::shared_ptr<I2CCom> i2c(new I2CDevComuino(0x40, TC));
 
-    AdafruitSi7021 tempsensor(i2c);
+    Si7021 tempsensor(i2c);
     tempsensor.init();
 
   // Loop and measure

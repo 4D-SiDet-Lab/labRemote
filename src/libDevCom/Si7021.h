@@ -5,12 +5,18 @@
 #include "I2CCom.h"
 
 #include <memory>
+/** \brief Si7021
+ *
+ * Implementation for the Si7021 humiidity/temperature sensor
+ *
+ * [Progamming Manual](https://www.silabs.com/documents/public/data-sheets/Si7021-A20.pdf)
+ */
 
-class AdafruitSi7021 : public ClimateSensor
+class Si7021 : public ClimateSensor
 {
 public:
-  AdafruitSi7021(std::shared_ptr<I2CCom> i2c);
-  virtual ~AdafruitSi7021();
+  Si7021(std::shared_ptr<I2CCom> i2c);
+  virtual ~Si7021();
 
   virtual void init();
   virtual void reset();
@@ -30,5 +36,5 @@ private:
   
 };
 
-#endif // AdafruitSi7021_H
+#endif // Si7021_H
 

@@ -67,7 +67,7 @@ void I2CDevComuino::write_block(const std::vector<uint8_t>& data)
     cmd << std::hex << std::setfill('0') << std::setw(2) << (uint32_t)x << std::dec;
 
   m_serial->send(cmd.str());
-  std::this_thread::sleep_for(std::chrono::seconds(2));
+  //std::this_thread::sleep_for(std::chrono::seconds(2));
 
   std::string response =  m_serial->receive();
 }
