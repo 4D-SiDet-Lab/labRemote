@@ -19,6 +19,9 @@ std::string pin="0";
 std::string device="/dev/ttyACM2"; 
 // Resistance of resistor in voltage divider
 float Rvdiv=10000.0;
+// The total voltage across the voltage divider
+float V=5.0;
+
 
 // Information specific to the NTC
 // Part number: 103KT1608
@@ -30,6 +33,10 @@ float refTemp=298.15;
 float Rref=10000.0;
 // B value for NTC in Kelvin
 float Bntc=3435;
+// Resistance of resistor in voltage divider
+float Rvdiv=10000.0;
+// B value for NTC in Kelvin
+float Bntc=3435;
 
 void usage(char *argv[])
 {
@@ -37,7 +44,7 @@ void usage(char *argv[])
   std::cerr << "Usage: " << argv[0] << " [options]" << std::endl;
   std::cerr << "List of options:" << std::endl; 
   std::cerr << " -p, --pin P         Set the Arduino pin number connected to the NTC (default: " << pin << ")" << std::endl;  
-  std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl;  
+  std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl; 
   std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino (default: " << device << ")" << std::endl;  
   std::cerr << " -d, --debug         Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help          List the commands and options available"  << std::endl;
