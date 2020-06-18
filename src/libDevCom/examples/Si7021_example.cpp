@@ -13,7 +13,6 @@
 #include "I2CDevComuino.h"
 #include "I2CDevCom.h"
 
-loglevel_e loglevel = logDEBUG3;
 
 int main(int argc, char* argv[]) {
     std::shared_ptr<TextSerialCom> TC(new TextSerialCom("/dev/ttyACM2", B9600));
