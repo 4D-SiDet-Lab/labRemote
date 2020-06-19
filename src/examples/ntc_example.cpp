@@ -11,20 +11,25 @@
 #include <string>
 #include <math.h>
 
-// Reference temperature in Kelvin
-float refTemp=298.15;
-// Resistance at reference temperature in ohms
-float Rref=10000.0;
-// Resistance of resistor in voltage divider
-float Rvdiv=10000.0;
-// B value for NTC in Kelvin
-float Bntc=3435;
 // Voltage powering the NTC
 float voltage=5.0;
 // The pin on the Arduino connected to the NTC
 std::string pin="0"; 
 // The address of the device port connected to the Arduino
 std::string device="/dev/ttyACM2"; 
+// Resistance of resistor in voltage divider
+float Rvdiv=10000.0;
+
+// Information specific to the NTC
+// Part number: 103KT1608
+// See https://www.datasheets360.com/pdf/6686957959228959166
+// ---------------------------------------------------------
+// Reference temperature in Kelvin
+float refTemp=298.15;
+// Resistance at reference temperature in ohms
+float Rref=10000.0;
+// B value for NTC in Kelvin
+float Bntc=3435;
 
 void usage(char *argv[])
 {
@@ -33,7 +38,7 @@ void usage(char *argv[])
   std::cerr << "List of options:" << std::endl; 
   std::cerr << " -p, --pin P         Set the Arduino pin number connected to the NTC (default: " << pin << ")" << std::endl;  
   std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl;  
-  std::cerr << " -a, --deivce ADDR   Set the address of the port connected to the Arduino (default: " << device << ")" << std::endl;  
+  std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino (default: " << device << ")" << std::endl;  
   std::cerr << " -d, --debug         Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help          List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
@@ -60,7 +65,7 @@ int main(int argc, char* argv[])
     static struct option long_options[] = {
       {"pin", required_argument, 0,  'p' },
       {"resistance",  required_argument, 0,  'r' },
-      {"device",  required_argument, 0,  'a' },
+      {"port",  required_argument, 0,  'a' },
       {"debug",    no_argument      , 0,  'd' },
       {"help",     no_argument      , 0,  'h' },
       {0,          0,                 0,  0 }
