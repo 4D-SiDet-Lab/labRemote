@@ -14,3 +14,12 @@ foreach(target ${tools})
     target_compile_definitions(${execname} PRIVATE SCOPE=1)
   endif()
 endforeach()
+#
+# use linux gpib class if package is installed
+if ( ${ENABLE_GPIB} )
+  target_compile_definitions(gpibscan PRIVATE LINUXGPIB=1)
+  target_link_libraries (gpibscan PRIVATE ${LIBGPIB_LIBRARIES} )
+else()
+  message("skipping linux-GPIB code due to missing libgpib")
+  message(" libgpib = ${LIBGPIB_FOUND}")
+endif()
