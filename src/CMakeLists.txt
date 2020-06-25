@@ -46,6 +46,16 @@ else()
   set(JSON_LIBS "nlohmann_json::nlohmann_json")
 endif()
 
+# Find libgpib
+find_package ( libgpib )
+
+if ( (${LIBGPIB_FOUND}) )
+  set(ENABLE_GPIB 1)
+else()
+  message("Disabling linux-GPIB code due to missing libgpib")
+  message(" libgpib = ${LIBGPIB_FOUND}")
+endif()
+
 #
 # Add libraries
 add_subdirectory(libPS)
