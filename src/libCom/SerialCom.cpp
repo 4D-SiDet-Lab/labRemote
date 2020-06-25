@@ -51,6 +51,49 @@ SerialCom::SerialCom()
 SerialCom::~SerialCom()
 { if(m_dev!=0) close(m_dev); }
 
+void SerialCom::setTimeout(float timeout)
+{
+  m_timeout=timeout;
+
+  //
+  // Also update the device
+  if(m_dev!=0)
+    {
+      lock();
+
+      if (tcgetattr(m_dev, &m_tty))
+	std::runtime_error("SerialCom::config -> Could not get tty attributes!");
+
+      m_tty.c_cc[VMIN ] = 0;
+      m_tty.c_cc[VTIME] = static_cast<uint32_t>(m_timeout/10+0.5);
+
+      if (tcsetattr(m_dev, TCSANOW, &m_tty))
+	std::runtime_error("SerialCom::config -> Could not set tty attributes!");
+
+      unlock();
+    }
+}
+
+float SerialCom::getTimeout()
+{
+  if(m_dev==0)
+    {
+      return m_timeout;
+    }
+  else
+    {
+      lock();
+
+      if (tcgetattr(m_dev, &m_tty))
+	std::runtime_error("SerialCom::config -> Could not get tty attributes!");
+
+      unlock();
+
+      return m_tty.c_cc[VTIME]*10;
+    }
+}
+
+
 void SerialCom::init()
 {
   if(is_open()) return;
@@ -77,6 +120,7 @@ void SerialCom::config()
   logger(logDEBUG3) << "  Enable hardware flow control: " << m_flowControl;
   logger(logDEBUG3) << "  Character size: " << m_charsize;
 
+  lock();
   if (tcgetattr(m_dev, &m_tty))
     std::runtime_error("SerialCom::config -> Could not get tty attributes!");
 
@@ -107,10 +151,16 @@ void SerialCom::config()
   cfmakeraw(&m_tty);
   m_tty.c_lflag &= ~(ICANON|ECHO);	// Non-canonical mode, no echo
 
+  // Timeout
+  m_tty.c_cc[VMIN ] = 0;
+  m_tty.c_cc[VTIME] = static_cast<uint32_t>(m_timeout*10+0.5);
+
   tcflush(m_dev, TCIFLUSH);		// Empty buffers
 
   if (tcsetattr(m_dev, TCSANOW, &m_tty))
     std::runtime_error("SerialCom::config -> Could not set tty attributes!");
+
+  unlock();
 }
 
 void SerialCom::flush()
@@ -237,6 +287,10 @@ void SerialCom::setConfiguration(const nlohmann::json& config)
 	  else
 	    throw std::runtime_error("SerialCom::setConfiguration saw invalid charsize value "+kv.value().get<std::string>());
 	}      
+      else if(kv.key()=="timeout")
+	{
+	  m_timeout=kv.value();
+	}
     }
 }
 

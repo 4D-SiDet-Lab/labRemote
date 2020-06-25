@@ -55,9 +55,13 @@ std::string TextSerialCom::receive()
 {
   lock();
   std::string buf;
+  std::string newbuf;
   do
     {
-      buf+=SerialCom::receive();
+      newbuf=SerialCom::receive();
+      if(newbuf.size()==0)
+	throw std::runtime_error("TextSerialCom: Read timeout reached without seeing termination.");
+      buf+=newbuf;
     }
   while(buf.size()<m_termination.size() || buf.substr(buf.size()-m_termination.size())!=m_termination);
   unlock();
@@ -74,9 +78,13 @@ uint32_t TextSerialCom::receive(char *buf, size_t length)
 {
   lock();
   uint32_t n_read=0;
+  uint32_t tmp_n_read=0;
   do
     {
-      n_read+=SerialCom::receive(buf+n_read, length-n_read);
+      tmp_n_read=SerialCom::receive(buf+n_read, length-n_read);
+      if(tmp_n_read==0)
+	throw std::runtime_error("TextSerialCom: Read timeout reached without seeing termination.");
+      n_read+=tmp_n_read;
     }
   while(n_read<m_termination.size() || strncmp(buf+n_read-m_termination.size(), m_termination.c_str(), m_termination.size())!=0);
   unlock();

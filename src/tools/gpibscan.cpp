@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "Logger.h"
-#include "SerialCom.h"
+#include "TextSerialCom.h"
 
 
 //------ SETTINGS
@@ -78,8 +78,12 @@ int main(int argc, char*argv[])
   // Create usb connection and scan address ranges
 
   // Create and initialize connection
-  std::shared_ptr<SerialCom> com(new SerialCom(port));
-  com->send("++auto 0\n\r");
+  std::shared_ptr<TextSerialCom> com(new TextSerialCom(port));
+  com->setTimeout(1);
+  com->init();
+  com->send("++rst");
+  com->send("++auto 0");
+  com->send("++read_tmo_ms 1000");
 
   // Start scanning
   std::string buf;
@@ -87,16 +91,11 @@ int main(int argc, char*argv[])
     {
       std::cout << std::setw(2) << addr << ": ";
 
-      com->send("++addr " + std::to_string(addr) + "\n\r");
-      com->send("*IDN?\n\r");
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
-      com->send("++read eoi\n\r");
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
+      com->send("++addr " + std::to_string(addr));
+      com->send("*IDN?");
       try
 	{
-	  buf=com->receive();
-	  buf.erase(std::remove(buf.begin(),buf.end(),'\n'),buf.end());
-	  buf.erase(std::remove(buf.begin(),buf.end(),'\r'),buf.end());
+	  buf=com->sendreceive("++read eoi");
 	  std::cout << buf;
 	}
       catch(const std::runtime_error& e)
