@@ -11,3 +11,15 @@ target_sources(Com
 target_link_libraries(Com PRIVATE Utils)
 target_link_libraries(Com PUBLIC ${JSON_LIBS})
 target_include_directories(Com PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+#
+# use linux gpib class if package is installed
+if ( ${ENABLE_GPIB} )
+  target_sources(Com
+   PRIVATE
+   GPIBNICom.cpp
+   )
+  target_link_libraries (Com PRIVATE ${LIBGPIB_LIBRARIES} )
+else()
+  message("skipping GPIBNICom due to missing libgpib")
+  message(" libgpib = ${LIBGPIB_FOUND}")
+endif()
