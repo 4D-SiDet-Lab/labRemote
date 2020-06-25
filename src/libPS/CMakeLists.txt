@@ -3,12 +3,14 @@ target_sources(PS
   PRIVATE
   IPowerSupply.cpp
   PowerSupplyChannel.cpp
+  PowerSupplyRegistry.cpp
 
   SCPIPs.cpp
   AgilentPs.cpp
   AgilentE364xAPs.cpp
   AgilentE3631APs.cpp
   AgilentE3634APs.cpp
+  AgilentE36300APs.cpp
   DT54xxPs.cpp  
   SorensenPs.cpp
   RigolDP832.cpp
@@ -20,5 +22,5 @@ target_sources(PS
   Bk16XXPs.cpp
 
   )
-target_link_libraries(PS PRIVATE Com Utils EquipConf ${JSON_LIBS})
+target_link_libraries(PS PRIVATE Com Utils ${JSON_LIBS})
 target_include_directories(PS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

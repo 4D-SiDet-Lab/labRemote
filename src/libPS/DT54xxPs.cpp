@@ -45,7 +45,7 @@ void DT54xxPs::turnOn(unsigned channel)
 
   while(status(channel)&Status::RampingUp)
     {
-      double volt=measureVoltage();
+      double volt=measureVoltage(channel);
       logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping up: " << volt << "V";
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
@@ -59,7 +59,7 @@ void DT54xxPs::turnOff(unsigned channel)
 
   while(status(channel)&Status::RampingDown)
     {
-      double volt=measureVoltage();
+      double volt=measureVoltage(channel);
       logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping down: " << volt << "V";
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }

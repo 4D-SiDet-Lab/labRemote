@@ -14,8 +14,8 @@ IPowerSupply(name, {}){}
 
 bool Bk16XXPs::ping()
 {
-  std::string result = m_com->sendreceive("GETD");
-  return !result.empty();
+  const std::vector<std::string>& result = command("GETD");
+  return result.size()>0;
 }
 
 void Bk16XXPs::checkCompatibilityList()
@@ -35,14 +35,14 @@ std::string Bk16XXPs::identify()
 
 void Bk16XXPs::turnOn(unsigned channel )
 {
-  m_com->send("SOUT0");
+  command("SOUT0");
 }
 
 void Bk16XXPs::turnOff(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  m_com->send("SOUT1");
+  command("SOUT1");
 }
 
 void Bk16XXPs::setCurrentLevel(double curr, unsigned channel)
@@ -52,18 +52,18 @@ void Bk16XXPs::setCurrentLevel(double curr, unsigned channel)
   curr *= 10;
   int curr_int = (int)curr;
   if (curr_int < 100)
-    m_com->send("CURR0" + std::to_string(curr_int));
+    command("CURR0" + std::to_string(curr_int));
   else
-    m_com->send("CURR" + std::to_string(curr_int));
+    command("CURR" + std::to_string(curr_int));
 }
 
 double Bk16XXPs::getCurrentLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string volt_curr = m_com->sendreceive("GETS");
+  const std::vector<std::string>& ret = command("GETS");
 
-  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  std::string volt_curr = ret[0];
   int volt_curr_int = stoi(volt_curr);
   int curr = volt_curr_int % 1000;
   return (double)curr / 10.0;
@@ -78,16 +78,17 @@ void Bk16XXPs::setCurrentProtect(double curr, unsigned channel)
   curr *= 10;
   int curr_int = (int)curr;
   if (curr_int < 100)
-    m_com->send("SOCP0" + std::to_string(curr_int));
+    command("SOCP0" + std::to_string(curr_int));
   else
-    m_com->send("SOCP" + std::to_string(curr_int));
+    command("SOCP" + std::to_string(curr_int));
 }
 
 double Bk16XXPs::getCurrentProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string max_curr = m_com->sendreceive("GOCP");
+  const std::vector<std::string>& ret = command("GOCP");
+  const std::string& max_curr = ret[0];
   std::string current = max_curr.substr(0, max_curr.find("\r"));
   int curr_int = stoi(current);
   double curr = floor((double)curr_int / 10);
@@ -98,8 +99,8 @@ double Bk16XXPs::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string volt_curr = m_com->sendreceive("GETD");
-  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  const std::vector<std::string>& ret = command("GETD");
+  const std::string& volt_curr = ret[0];
   int volt_curr_int = std::stoi(volt_curr);
   double curr = floor((double)(volt_curr_int % 100000) / 10);
   return curr / 100;
@@ -111,18 +112,18 @@ void Bk16XXPs::setVoltageLevel(double volt,unsigned channel)
   volt *= 10;
   int volt_int = (int)volt;
   if (volt_int < 100)
-    m_com->send("VOLT0" + std::to_string(volt_int));
+    command("VOLT0" + std::to_string(volt_int));
   else
-    m_com->send("VOLT" + std::to_string(volt_int));
+    command("VOLT" + std::to_string(volt_int));
 }
 
 double Bk16XXPs::getVoltageLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string volt_curr = m_com->sendreceive("GETS");
+  const std::vector<std::string>& ret = command("GETS");
+  const std::string& volt_curr = ret[0];
 
-  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
   int volt_curr_int = stoi(volt_curr);
   double volt = floor((double)volt_curr_int / 1000);
   return volt / 10;
@@ -135,17 +136,18 @@ void Bk16XXPs::setVoltageProtect(double volt, unsigned channel)
   volt *= 10;
   int volt_int = (int)volt;
   if (volt_int < 100)
-    m_com->send("SOVP0" + std::to_string(volt_int));
+    command("SOVP0" + std::to_string(volt_int));
   else
-    m_com->send("SOVP" + std::to_string(volt_int));
+    command("SOVP" + std::to_string(volt_int));
 }
 
 double Bk16XXPs::getVoltageProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string max_volt = m_com->sendreceive("GOVP");
-  std::string voltage = max_volt.substr(0, max_volt.find("\r"));
+
+  const std::vector<std::string>& ret = command("GOVP");
+  const std::string& voltage = ret[0];
   int volt_int = stoi(voltage);
   double volt = floor((double)volt_int / 10);
   return volt;
@@ -155,9 +157,28 @@ double Bk16XXPs::measureVoltage(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  std::string volt_curr = m_com->sendreceive("GETD");
-  volt_curr = volt_curr.substr(0, volt_curr.find("\r"));
+  const std::vector<std::string>& ret = command("GETD");
+  const std::string& volt_curr = ret[0];
   int volt_curr_int = stoi(volt_curr);
   double volt = floor((double)volt_curr_int / 100000);
   return volt / 100;
+}
+
+std::vector<std::string> Bk16XXPs::command(const std::string& cmd)
+{
+  m_com->send(cmd);
+  std::vector<std::string> ret;
+
+  // Read until we see the last "OK"
+  while(ret.size()==0 || ret.back()!="OK")
+    {
+      std::string response=m_com->receive();
+
+      // Tokenize
+      std::stringstream ss(response);
+      std::string line;
+      while(std::getline(ss, line, '\r'))
+	ret.push_back(line);
+    }
+  return ret;
 }
