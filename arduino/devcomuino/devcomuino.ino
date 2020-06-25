@@ -186,8 +186,15 @@ void loop()
   cmdptr+=length;
 
   // Check if command finished (new line)
-  if(cmdptr<2 || (command[cmdptr-2]!='\r' && command[cmdptr-1]!='\n'))
+  if (cmdptr < 2) return;
+  if (command[cmdptr-2]!='\r' && command[cmdptr-1]!='\n') {
+    if (cmdptr >= MAXCMDLENGTH-1) {
+      //overflow command. Clean-up buffer to avoid stalled program
+      cmdptr=0;
+      Serial.print("ERR Command too long");
+    }
     return;
+  }
 
   // There is a command! Process it...
   char *c=command; while(*c) { *c=toupper(*c); c++; }
