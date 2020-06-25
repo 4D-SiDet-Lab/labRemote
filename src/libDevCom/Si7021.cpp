@@ -17,20 +17,19 @@ Si7021::~Si7021()
 
 void Si7021::init()
 {
-  logger(logINFO)<<"init() not implemented";
 }
 
 void Si7021::reset()
 { 
+  //send reset command 
+  m_i2c->write_reg8(0xFE);
 
-  m_i2c->write_reg8(0x3A);
-
-  //Read user register
+  //read user register
   m_i2c->write_reg8(0xE7);
   uint8_t user_register = m_i2c->read_reg8();
   
   if (user_register!= 0x3A){
-    logger(logINFO)<<"Reset to default configuration: 0x"<< std::hex<< std::setw(4)<< std::setfill('0')<< user_register;
+    logger(logWARNING)<<"Something wrong with reset command. User registers read: 0x"<< std::hex<< std::setw(4)<< std::setfill('0')<< user_register;    
   }
   
 }
@@ -47,7 +46,7 @@ void Si7021::read()
   m_humidity *= 125;
   m_humidity /= 65536;
   m_humidity -= 6;
-  logger (logDEBUG3) << __PRETTY_FUNCTION__ <<"Humidity raw data: 0x" << std::hex << std::setw(4) << std::setfill('0') << humidata << std::dec << " Humidity value: " << m_humidity;
+  logger (logDEBUG3) << __PRETTY_FUNCTION__ <<"Relative humidity raw data: 0x" << std::hex << std::setw(4) << std::setfill('0') << humidata << std::dec << " Relative Humidity value: " << m_humidity <<  "%";
 
   
 
@@ -60,12 +59,9 @@ void Si7021::read()
   m_temperature *= 175.72;
   m_temperature /= 65536;
   m_temperature -= 46.85;
-  logger (logDEBUG3) << __PRETTY_FUNCTION__ <<"Temperature raw data: 0x" << std::hex << std::setw(4) << std::setfill('0') << tempdata << std::dec << " Temperature value: " << m_temperature;
+  logger (logDEBUG3) << __PRETTY_FUNCTION__ <<"Temperature raw data: 0x" << std::hex << std::setw(4) << std::setfill('0') << tempdata << std::dec << " Temperature value: " << m_temperature << '\370' ;
 
 }
-
-uint Si7021::status() const
-{   logger(logINFO)<<"status() not implemented"; }
 
 float Si7021::temperature() const
 {return m_temperature; }

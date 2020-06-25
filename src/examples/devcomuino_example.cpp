@@ -7,7 +7,9 @@
 #include <iomanip>
 #include <cstdint>
 
-//Example code on how to send commands to a sensor connected to the Aruino via I2C  
+//Example code on how to send commands to a Si7021 sensor connected to the Aruino via I2C  
+//https://cdn-learn.adafruit.com/assets/assets/000/035/931/original/Support_Documents_TechnicalDocs_Si7021-A20.pdf
+
 int main(int argc, char* argv[]) 
 {
   TextSerialCom com("/dev/ttyACM2", B9600);

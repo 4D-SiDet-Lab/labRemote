@@ -22,14 +22,12 @@ public:
   virtual void reset();
   virtual void read();
 
-  virtual unsigned status() const;
   virtual float temperature() const;
   virtual float humidity() const;
   virtual float pressure() const;
 private:
   std::shared_ptr<I2CCom> m_i2c;
 
-  int m_status;
   float m_temperature;
   float m_humidity;
   

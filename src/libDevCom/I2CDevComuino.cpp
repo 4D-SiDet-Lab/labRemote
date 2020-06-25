@@ -156,7 +156,7 @@ void I2CDevComuino::read_block(std::vector<uint8_t>& data)
   std::stringstream cmd;
   cmd << "I2C READ " << std::hex << std::setfill('0') << std::setw(2) << (uint32_t)deviceAddr() << " " << data.size();
   m_serial->send(cmd.str());
-  std::this_thread::sleep_for(std::chrono::seconds(1));  
+  //std::this_thread::sleep_for(std::chrono::seconds(1));  
   std::string response =  m_serial->receive();
 
   for(uint32_t i=0;i<response.size()/2;i++)
