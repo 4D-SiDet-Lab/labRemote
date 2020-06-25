@@ -227,7 +227,6 @@ uint16_t I2CDevCom::read_reg16(uint32_t address)
   return (outbuf[0]<< 8)|(outbuf[1]<< 0);
 }
 
-
 uint8_t  I2CDevCom::read_reg8 (uint32_t address)
 {
   uint8_t outbuf[1];
