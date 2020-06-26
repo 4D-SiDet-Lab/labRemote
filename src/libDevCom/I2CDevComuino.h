@@ -16,6 +16,7 @@
 class I2CDevComuino : public I2CCom
 {
 public:
+
   I2CDevComuino(uint8_t deviceAddr, std::shared_ptr<TextSerialCom> serial);
   virtual ~I2CDevComuino() =default;
 
