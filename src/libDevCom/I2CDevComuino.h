@@ -16,10 +16,11 @@
 class I2CDevComuino : public I2CCom
 {
 public:
-
   I2CDevComuino(uint8_t deviceAddr, std::shared_ptr<TextSerialCom> serial);
   virtual ~I2CDevComuino() =default;
 
+  //
+  //Write commands 
   virtual void write_reg32(uint32_t address, uint32_t data);
   virtual void write_reg16(uint32_t address, uint16_t data);
   virtual void write_reg8 (uint32_t address, uint8_t  data);
