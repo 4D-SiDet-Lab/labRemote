@@ -6,14 +6,20 @@
 #include "TextSerialCom.h"
 #include <memory>
 
+//! \brief Implementation of the I2C communication for devices connected to an arduino 
+/**
+ * it is based on the arduino sketch located in arduino/devcomuino/devcomuino.ino 
+ * the device needs to be connected to the SDA/SCL pins of the arduino 
+ * the SDA/SCL pins can not be used for analog readings
+ */
+
 class I2CDevComuino : public I2CCom
 {
 public:
+
   I2CDevComuino(uint8_t deviceAddr, std::shared_ptr<TextSerialCom> serial);
   virtual ~I2CDevComuino() =default;
 
-  //
-  // Write commands
   virtual void write_reg32(uint32_t address, uint32_t data);
   virtual void write_reg16(uint32_t address, uint16_t data);
   virtual void write_reg8 (uint32_t address, uint8_t  data);
@@ -41,6 +47,7 @@ public:
   virtual void read_block(std::vector<uint8_t>& data);
     
 private:
+  /** Communication */
   std::shared_ptr<TextSerialCom> m_serial;
 };
 
