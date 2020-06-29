@@ -11,25 +11,29 @@
 class NTCSensor : public ClimateSensor
 {
 public:
-  NTCSensor(std:string device_port, uint8_t pin, double V, double R);
-  virtual ~NTCSensor();
+  NTCSensor(std::string device_port, uint8_t pin, float refTemp, float Rref, float Bntc, float Rdiv);
+  ~NTCSensor();
 
-  virtual void init();
-  virtual void reset();
-  virtual void read();
+  void init();
+  void reset();
+  void read();
 
-  virtual float temperature();
-  virtual float humidity();
-  virtual float pressure();
+  float temperature() const;
+  float humidity() const;
+  float pressure() const;
 
 private:
   std::shared_ptr<TextSerialCom> m_com;
-  ACDDevComuino m_devcom;
-  double m_V;
-  double m_R;
+  ADCDevComuino m_devcom;
+  float m_refTemp;
+  float m_Rref;
+  float m_Bntc;
+  float m_Rdiv;
   uint8_t m_pin;
   bool m_initialized;
   float m_temperature;
+
+  float raw_to_C(float volt);
 };
 
 #endif // NTCSENSOR_H

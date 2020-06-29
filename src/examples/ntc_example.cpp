@@ -1,5 +1,7 @@
 //#include "SerialCom.h"
-#include "TextSerialCom.h"
+//#include "TextSerialCom.h"
+#include "NTCSensor.h"
+#include "NTCSensor.cpp"
 #include "Logger.h"
 #include <iostream>
 #include <getopt.h>
@@ -9,7 +11,6 @@
 #include <iomanip>
 #include <cstdint>
 #include <string>
-#include <math.h>
 
 // Voltage powering the NTC
 float voltage=5.0;
@@ -111,31 +112,35 @@ int main(int argc, char* argv[])
 
   logger(logDEBUG) << "Device port: " << device;
 
-  TextSerialCom com(device, B9600);
-  com.setTermination("\r\n");
-  com.init(); 
+  //TextSerialCom com(device, B9600);
+  //com.setTermination("\r\n");
+  //com.init();
+
+  NTCSensor sensor(device, (uint8_t)0, refTemp, Rref, Bntc, Rvdiv);
  
   while (true)
     {
       // measure temperature using NTC
-      std::string cmd="ADC "; 
-      cmd.append(pin);
-      com.send(cmd);
-      std::string response = com.receive();
+      //std::string cmd="ADC "; 
+      //cmd.append(pin);
+      //com.send(cmd);
+      //std::string response = com.receive();
       
-      std::stringstream ss;
-      uint32_t out;
-      ss << std::dec << response;
-      ss >> out;
+      //std::stringstream ss;
+      //uint32_t out;
+      //ss << std::dec << response;
+      //ss >> out;
             
-      float pin_voltage=out*voltage/1024.0;
-      logger(logDEBUG) << "Voltage at pin: " << pin_voltage;
+      //float pin_voltage=out*voltage/1024.0;
+      //logger(logDEBUG) << "Voltage at pin: " << pin_voltage;
 
-      float Rntc=Rvdiv*(1024-out)/out;
-      logger(logDEBUG) << "NTC Resistance: " << Rntc;
+      //float Rntc=Rvdiv*(1024-out)/out;
+      //logger(logDEBUG) << "NTC Resistance: " << Rntc;
 
       // Temperature in Celsius
-      float temp=Bntc*refTemp/(refTemp*log(Rntc/Rref)+Bntc) - 273.15;
+      sensor.read();
+      std::this_thread::sleep_for(std::chrono::seconds(1));
+      float temp=sensor.temperature();
       logger(logINFO) << "Temperature: " << temp << " C";
     }
 
