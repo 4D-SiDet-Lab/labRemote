@@ -1,3 +1,4 @@
+#include "TextSerialCom.h"
 #include "NTCSensor.h"
 #include "Logger.h"
 #include <iostream>
@@ -8,6 +9,7 @@
 #include <iomanip>
 #include <cstdint>
 #include <string>
+#include <memory>
 
 // Voltage powering the NTC
 float voltage=5.0;
@@ -118,7 +120,11 @@ int main(int argc, char* argv[])
   logger(logDEBUG) << "Device port: " << device;
   logger(logDEBUG) << "Pin: " << (int)pin;
 
-  NTCSensor sensor(device, pin, refTemp, Rref, Bntc, Rvdiv);
+  std::shared_ptr<TextSerialCom> com = std::make_shared<TextSerialCom>(device,B9600);
+  com->setTermination("\r\n");
+  com->init();
+
+  NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv);
   sensor.init();
  
   while (true)
