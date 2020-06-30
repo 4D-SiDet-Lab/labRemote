@@ -4,35 +4,24 @@
 
 #include <cmath>
 
-NTCSensor::NTCSensor(std::string device_port, uint8_t pin, float refTemp=298.15, 
+NTCSensor::NTCSensor(uint8_t pin, std::shared_ptr<TextSerialCom> com, float refTemp=298.15, 
   float Rref=10000.0, float Bntc=3435.0, float Rdiv=10000.0)
-  : m_com(std::make_shared<TextSerialCom>(device_port, B9600)), m_temperature(-273.15), 
-    m_devcom(1024,m_com), m_pin(pin), m_refTemp(refTemp), m_Rref(Rref), 
-    m_Bntc(Bntc), m_Rdiv(Rdiv), m_initialized(false)
+  : m_temperature(-273.15), m_devcom(1024,com), m_pin(pin), m_refTemp(refTemp), 
+    m_Rref(Rref), m_Bntc(Bntc), m_Rdiv(Rdiv)
 { }
 
 NTCSensor::~NTCSensor()
 { }
 
 void NTCSensor::init()
-{
-  m_com->setTermination("\r\n");
-  //m_com->setTimeout(3);
-  m_com->init();
-  m_initialized=true;
-}
+{ }
 
 void NTCSensor::reset()
 { }
 
 void NTCSensor::read()
 {
-  if(m_initialized) {
-    m_temperature=raw_to_C(m_devcom.read(m_pin));
-  }
-  else {
-    //TODO: Throw error
-  }
+  m_temperature=raw_to_C(m_devcom.read(m_pin));
 }
 
 float NTCSensor::temperature() const
