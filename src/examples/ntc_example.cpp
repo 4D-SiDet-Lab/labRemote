@@ -1,5 +1,3 @@
-//#include "SerialCom.h"
-//#include "TextSerialCom.h"
 #include "NTCSensor.h"
 #include "Logger.h"
 #include <iostream>
@@ -120,33 +118,13 @@ int main(int argc, char* argv[])
   }
 
   logger(logDEBUG) << "Device port: " << device;
-
-  //TextSerialCom com(device, B9600);
-  //com.setTermination("\r\n");
-  //com.init();
+  logger(logDEBUG) << "Pin: " << (int)pin;
 
   NTCSensor sensor(device, pin, refTemp, Rref, Bntc, Rvdiv);
   sensor.init();
  
   while (true)
     {
-      // measure temperature using NTC
-      //std::string cmd="ADC "; 
-      //cmd.append(pin);
-      //com.send(cmd);
-      //std::string response = com.receive();
-      
-      //std::stringstream ss;
-      //uint32_t out;
-      //ss << std::dec << response;
-      //ss >> out;
-            
-      //float pin_voltage=out*voltage/1024.0;
-      //logger(logDEBUG) << "Voltage at pin: " << pin_voltage;
-
-      //float Rntc=Rvdiv*(1024-out)/out;
-      //logger(logDEBUG) << "NTC Resistance: " << Rntc;
-
       // Temperature in Celsius
       sensor.read();
       std::this_thread::sleep_for(std::chrono::seconds(1));
