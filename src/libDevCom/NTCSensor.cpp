@@ -27,8 +27,12 @@ void NTCSensor::reset()
 
 void NTCSensor::read()
 {
-  if(m_initialized)
+  if(m_initialized) {
     m_temperature=raw_to_C(m_devcom.read(m_pin));
+  }
+  else {
+    //TODO: Throw error
+  }
 }
 
 float NTCSensor::temperature() const

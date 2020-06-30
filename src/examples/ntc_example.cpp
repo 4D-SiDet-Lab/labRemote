@@ -14,7 +14,7 @@
 // Voltage powering the NTC
 float voltage=5.0;
 // The pin on the Arduino connected to the NTC
-std::string pin="0"; 
+uint8_t pin=0;
 // The address of the device port connected to the Arduino
 std::string device="/dev/ttyACM2"; 
 // Resistance of resistor in voltage divider
@@ -75,7 +75,17 @@ int main(int argc, char* argv[])
     if (c == -1)  break;
     switch (c) {
       case 'p':
-	pin = optarg;
+        try
+        {
+	    pin = (uint8_t)std::stoi(optarg);
+        }
+        catch(const std::invalid_argument& e)
+        {
+	    std::cerr << "Pin must be a number. "<< optarg << "supplied. Aborting." << std::endl;
+      	    std::cerr << std::endl;
+            usage(argv);
+	    return 1;
+        }
 	break;
       case 'a':
 	device = optarg;
@@ -113,7 +123,8 @@ int main(int argc, char* argv[])
   //com.setTermination("\r\n");
   //com.init();
 
-  NTCSensor sensor(device, (uint8_t)0, refTemp, Rref, Bntc, Rvdiv);
+  NTCSensor sensor(device, pin, refTemp, Rref, Bntc, Rvdiv);
+  sensor.init();
  
   while (true)
     {
