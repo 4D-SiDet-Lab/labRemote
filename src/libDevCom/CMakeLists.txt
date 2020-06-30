@@ -24,6 +24,7 @@ target_sources(DevCom
   HIH6130.cpp
   SHT85.cpp
   Si7021.cpp  
+  NTCSensor.cpp
 
   DACDevice.cpp
   DAC5571.cpp
@@ -37,6 +38,7 @@ target_sources(DevCom
   MCP3425.cpp
   LTC2451.cpp
   MCP3428.cpp
+  ADCDevComuino.cpp
 
   IOExpander.cpp
   MCP23008.cpp

@@ -1,7 +1,6 @@
 //#include "SerialCom.h"
 //#include "TextSerialCom.h"
 #include "NTCSensor.h"
-#include "NTCSensor.cpp"
 #include "Logger.h"
 #include <iostream>
 #include <getopt.h>

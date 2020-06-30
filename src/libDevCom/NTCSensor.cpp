@@ -4,8 +4,6 @@
 
 #include <cmath>
 
-#include "ADCDevComuino.cpp"
-
 NTCSensor::NTCSensor(std::string device_port, uint8_t pin, float refTemp=298.15, 
   float Rref=10000.0, float Bntc=3435.0, float Rdiv=10000.0)
   : m_com(std::make_shared<TextSerialCom>(device_port, B9600)), m_temperature(-273.15), 
