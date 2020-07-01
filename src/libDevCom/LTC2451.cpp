@@ -4,6 +4,7 @@
 
 #include "NotSupportedException.h"
 #include "OutOfRangeException.h"
+#include "ComIOException.h"
 
 #include <thread>
 #include <chrono>
@@ -20,8 +21,13 @@ LTC2451::~LTC2451()
 
 int32_t LTC2451::readCount()
 {
-  m_com->read_reg16(); // dummy read to start conversion cycle
-  std::this_thread::sleep_for(std::chrono::milliseconds(1000/30+1)); // assume 30Hz rate
+  try
+    { // dummy read to start conversion cycle
+      m_com->read_reg16();
+    }
+  catch(const ComIOException& e)
+    { /* Read might fail if conversion already in progress */ }
+  wait_for_finish();
   return m_com->read_reg16();
 }
 
@@ -41,5 +47,18 @@ void LTC2451::readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& c
 
 void LTC2451::setSpeed(Speed speed)
 {
-  m_com->write_reg8(speed);
+  try
+    {
+      m_com->write_reg8(speed);
+    }
+  catch(const ComIOException& e)
+    { // Allow write to fail once, in case conversion in progress
+      wait_for_finish();
+      m_com->write_reg8(speed);
+    } 
+}
+
+void LTC2451::wait_for_finish()
+{
+  std::this_thread::sleep_for(std::chrono::milliseconds(1000/30+15)); // assume 30Hz rate
 }
