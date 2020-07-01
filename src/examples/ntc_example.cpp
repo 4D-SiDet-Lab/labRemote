@@ -48,12 +48,7 @@ void usage(char *argv[])
 
 
 int main(int argc, char* argv[]) 
-{
-  // Not fully sure why a long sleep here is needed, but
-  // without it the code hangs the first time the Arduino
-  // is accessed after uploading a sketch
-  std::this_thread::sleep_for(std::chrono::seconds(5));
-  
+{ 
   //Parse command-line  
   if (argc < 1)
   {
@@ -128,7 +123,12 @@ int main(int argc, char* argv[])
 
   NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv);
   sensor.init();
- 
+  
+  // Not fully sure why a long sleep here is needed, but
+  // without it the code hangs the first time the Arduino
+  // is accessed after uploading a sketch
+  std::this_thread::sleep_for(std::chrono::seconds(5));
+
   while (true)
     {
       // Temperature in Celsius
