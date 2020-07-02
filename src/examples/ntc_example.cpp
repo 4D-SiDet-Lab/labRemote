@@ -121,7 +121,7 @@ int main(int argc, char* argv[])
   com->setTermination("\r\n");
   com->init();
 
-  NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv);
+  NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv, V);
   sensor.init();
   
   // Not fully sure why a long sleep here is needed, but

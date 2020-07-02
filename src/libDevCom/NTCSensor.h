@@ -11,7 +11,7 @@
 class NTCSensor : public ClimateSensor
 {
 public:
-  NTCSensor(uint8_t pin, std::shared_ptr<TextSerialCom> com, float refTemp, float Rref, float Bntc, float Rdiv);
+  NTCSensor(uint8_t pin, std::shared_ptr<TextSerialCom> com, float refTemp, float Rref, float Bntc, float Rdiv, float V);
   ~NTCSensor();
 
   void init();
@@ -28,6 +28,7 @@ private:
   float m_Rref;
   float m_Bntc;
   float m_Rdiv;
+  float m_V;
   uint8_t m_pin;
   float m_temperature;
 
