@@ -8,6 +8,7 @@
 #include <string>
 #include <sstream>
 
+#include "Logger.h"
 #include "TextSerialCom.h"
 #include "ADCDevice.h"
 

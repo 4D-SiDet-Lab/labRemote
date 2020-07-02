@@ -24,6 +24,7 @@ int32_t ADCDevComuino::readCount(uint8_t ch)
 
 int32_t ADCDevComuino::readCount()
 {
+  logger(logDEBUG) << "No pin number specified. Reading A0.";
   return readCount(0);
 }
 

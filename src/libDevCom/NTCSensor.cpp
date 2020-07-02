@@ -5,9 +5,9 @@
 #include <cmath>
 
 NTCSensor::NTCSensor(uint8_t pin, std::shared_ptr<TextSerialCom> com, float refTemp=298.15, 
-  float Rref=10000.0, float Bntc=3435.0, float Rdiv=10000.0)
+  float Rref=10000.0, float Bntc=3435.0, float Rdiv=10000.0, float V=5.0)
   : m_temperature(-273.15), m_devcom(1024,com), m_pin(pin), m_refTemp(refTemp), 
-    m_Rref(Rref), m_Bntc(Bntc), m_Rdiv(Rdiv)
+    m_Rref(Rref), m_Bntc(Bntc), m_Rdiv(Rdiv), m_V(V)
 { }
 
 NTCSensor::~NTCSensor()
@@ -43,5 +43,5 @@ float NTCSensor::pressure() const
 
 float NTCSensor::raw_to_C(float raw)
 {
-  return m_Bntc*m_refTemp/(m_refTemp*std::log((m_Rdiv*(1024-raw)/raw)/m_Rref)+m_Bntc) - 273.15;
+  return m_Bntc*m_refTemp/(m_refTemp*std::log((m_Rdiv*(1024*m_V/5.0-raw)/raw)/m_Rref)+m_Bntc) - 273.15;
 }
