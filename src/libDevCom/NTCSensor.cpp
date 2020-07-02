@@ -43,5 +43,7 @@ float NTCSensor::pressure() const
 
 float NTCSensor::raw_to_C(float raw)
 {
+  // If there is a reading error, return a default value
+  if(raw>=1024*m_V/5.0) return -273.15;
   return m_Bntc*m_refTemp/(m_refTemp*std::log((m_Rdiv*(1024*m_V/5.0-raw)/raw)/m_Rref)+m_Bntc) - 273.15;
 }
