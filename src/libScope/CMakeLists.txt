@@ -1,6 +1,6 @@
 #
 # Find libpico
-find_package(Pico)
+find_package(libpico)
 
 if ( NOT "${LIBPICO_FOUND}" )
   message("Disabling libScope due to missing libpico")
