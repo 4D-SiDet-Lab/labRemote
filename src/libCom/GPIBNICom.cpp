@@ -82,7 +82,16 @@ std::string GPIBNICom::receive() {
 }
 uint32_t GPIBNICom::receive(char *buf, size_t length) {
   if(m_good){
-    int retval = ibrd(m_device, buf, length);
+    ibrd(m_device, buf, length);// returns error code, not no. char's
+    int retval = strlen(buf);
+    // remove trailing '\n'
+    for(int i=0;i<=retval;i++){
+      if(buf[i] == '\n'){
+	buf[i] = '\0';
+	for(int k=i+1;k<=retval;k++) buf[k] = 0;
+	break;
+      }
+    }
     if (ibsta & ERR) {
       logger(logERROR) << "ERROR from ibrd: ";
       procGPIBErr();
