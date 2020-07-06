@@ -4,20 +4,22 @@
 #include "ICom.h"
 
 /** 
- * Implementation of block serial communication with POSIX
+ * Implementation of block serial communication with
  * read/write calls that uses ASCII strings for data
  * transmission in the presence of a GPIB bus.
  *
  * No termination needed
  *
- * NI GPIB controllers are assumed.
+ * NI GPIB controllers are assumed:
+ * see https://linux-gpib.sourceforge.io/
+ * 
  */
 class GPIBNICom : public ICom
 {
 public:
   /** \brief Create serial communication object and set settings
    * @param board_id ID of GPIB dongle or PCIe board (i.e. 0 if on /dev/gpib0)
-   * @param gpib_addr Address of device on GPIB bus
+   * @param gpib_addr Primary address (gpib_saddr: secondary addr.) of device on GPIB bus
    */
   GPIBNICom(uint16_t board_id, uint16_t gpib_addr, uint16_t gpib_saddr);
   GPIBNICom();
@@ -35,6 +37,12 @@ public:
   void init();
 
   /** \brief Set communication settings from JSON object
+   *
+   * Valid keys:
+   *  - `gpib_addr` : Primary address (PAD) of device on GPIB bus
+   *  - `gpib_saddr`: Secondary address (SAD) of device on GPIB bus (default: 0)
+   *  - `gpib_board`: Board ID of GPIB interface, i.e. 0 if on /dev/gpib0 (default: 0)
+   *  - `read_tmo`: Timeout (s) to wait for new data (default: T10s)
    *
    * \param config JSON configuration
    */
