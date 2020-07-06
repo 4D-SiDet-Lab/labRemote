@@ -55,13 +55,13 @@ void GPIBNICom::setConfiguration(const nlohmann::json& config) {
   }
 }
 void GPIBNICom::send(char *buf, size_t length) {
-  if(m_good){
-    ibwrt(m_device, buf, length);
-    if (ibsta & ERR) {
-      logger(logERROR) << "ERROR from ibwrt: ";
-      procGPIBErr();
-      throw std::runtime_error("GPIBNICom::send error from ibwrt");
-    }
+  if(!m_good) throw std::runtime_error("GPIBNICom::send(char*,size_t) : device in bad state!");
+
+  ibwrt(m_device, buf, length);
+  if (ibsta & ERR) {
+    logger(logERROR) << "ERROR from ibwrt: ";
+    procGPIBErr();
+    throw std::runtime_error("GPIBNICom::send error from ibwrt");
   }
 }
 void GPIBNICom::send(const std::string& buf) {
@@ -81,26 +81,24 @@ std::string GPIBNICom::receive() {
   return retstr;
 }
 uint32_t GPIBNICom::receive(char *buf, size_t length) {
-  if(m_good){
-    ibrd(m_device, buf, length);// returns error code, not no. char's
-    int retval = strlen(buf);
-    // remove trailing '\n'
-    for(int i=0;i<=retval;i++){
-      if(buf[i] == '\n'){
-	buf[i] = '\0';
-	for(int k=i+1;k<=retval;k++) buf[k] = 0;
-	break;
-      }
+  if(!m_good) throw std::runtime_error("GPIBNICom::receive(char*,size_t) : device in bad state!");
+
+  ibrd(m_device, buf, length);// returns error code, not no. char's
+  int retval = strlen(buf);
+  // remove trailing '\n'
+  for(int i=0;i<=retval;i++){
+    if(buf[i] == '\n'){
+      buf[i] = '\0';
+      for(int k=i+1;k<=retval;k++) buf[k] = 0;
+      break;
     }
-    if (ibsta & ERR) {
-      logger(logERROR) << "ERROR from ibrd: ";
-      procGPIBErr();
-      throw std::runtime_error("GPIBNICom::receive error from ibrd");
-    }
-    return retval;
   }
-  else
-    return 0;
+  if (ibsta & ERR) {
+    logger(logERROR) << "ERROR from ibrd: ";
+    procGPIBErr();
+    throw std::runtime_error("GPIBNICom::receive error from ibrd");
+  }
+  return retval;
 }
 std::string GPIBNICom::sendreceive(const std::string& cmd) {
   send(cmd);
