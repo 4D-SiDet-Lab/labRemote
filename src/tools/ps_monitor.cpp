@@ -1,0 +1,115 @@
+#include <unistd.h>
+#include <stdlib.h>
+#include <getopt.h>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <thread>
+
+#include "Logger.h"
+#include "EquipConf.h"
+#include "DataSinkConf.h"
+#include "PowerSupplyChannel.h"
+#include "IDataSink.h"
+
+//------ SETTINGS
+uint32_t tsleep = 10;
+std::string configFile;
+std::string channelName;
+std::string sinkName;
+//---------------
+
+
+void usage(char *argv[])
+{
+  std::cerr << "Usage: " << argv[0] << " configfile.json datasinkName channelname" << std::endl;
+  std::cerr << "" << std::endl;
+  std::cerr << "List of options:" << std::endl;
+  std::cerr << " -t, --time        Time between measurements (ms)" << std::endl;
+  std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level" << std::endl;
+  std::cerr << "" << std::endl;
+  std::cerr << "" << std::endl;
+}
+
+int main(int argc, char*argv[])
+{
+
+  if (argc < 1)
+    {
+      usage(argv);
+      return 1;
+    }
+
+  //Parse command-line
+  int c;
+  while (1) {
+    int option_index = 0;
+    static struct option long_options[] = {
+      {"time" ,    no_argument      , 0,  't' },
+      {"debug",    no_argument      , 0,  'd' },
+      {0,          0,                 0,  0 }
+    };
+    
+    c = getopt_long(argc, argv, "t:d", long_options, &option_index);
+    if (c == -1)
+      break;
+
+    switch (c)
+      {
+      case 't':
+	tsleep = std::atoi(optarg);
+	break;
+      case 'd':
+	logIt::incrDebug();
+	break;
+      default:
+	std::cerr << "Invalid option '" << c << "' supplied. Aborting." << std::endl;
+	std::cerr << std::endl;
+	usage(argv);
+	return 1;
+      }
+  }
+
+  if(optind>argc-3)
+    {
+      logger(logERROR) << "Missing positional arguments.";
+      usage(argv);
+      return 1;
+    }
+
+  configFile =argv[optind++];
+  sinkName = argv[optind++];
+  channelName=argv[optind++];
+
+  logger(logDEBUG) << "Settings:";
+  logger(logDEBUG) << " Config file: " << configFile;
+  logger(logDEBUG) << " sink name: " << sinkName;
+  logger(logDEBUG) << " PS channel: " << channelName;
+
+  // Crease sink
+  DataSinkConf ds;
+  ds.setHardwareConfig(configFile);
+  std::shared_ptr<IDataSink> sink = ds.getDataSink(sinkName);
+
+  sink->setTag("Channel", channelName);
+
+  //
+  // Create hardware database
+  EquipConf hw;
+  hw.setHardwareConfig(configFile);
+
+  logger(logDEBUG) << "Configuring power-supply.";
+  std::shared_ptr<PowerSupplyChannel> PS = hw.getPowerSupplyChannel(channelName);
+
+  while(true)
+    {
+      sink->startMeasurement("powersupply", std::chrono::system_clock::now());
+      sink->setField("Voltage", PS->measureVoltage());
+      sink->setField("Current", PS->measureCurrent());
+      sink->recordPoint();
+      sink->endMeasurement();
+      std::this_thread::sleep_for(std::chrono::milliseconds(tsleep));
+    }
+
+  return 0;
+}

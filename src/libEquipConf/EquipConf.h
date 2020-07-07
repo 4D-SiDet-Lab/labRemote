@@ -28,7 +28,7 @@ public:
   EquipConf();
 
   /** Constructor
-   * @param hardwareConfigFile input JSON file with list of hardware resrouces and options
+   * @param hardwareConfigFile input JSON file with list of hardware resources and options
    */
   EquipConf(const std::string& hardwareConfigFile);
 
@@ -40,12 +40,12 @@ public:
   ~EquipConf();
 
   /** Set input hardware list file
-   * @param hardwareConfigFile input JSON file with list of hardware resrouces and options
+   * @param hardwareConfigFile input JSON file with list of hardware resources and options
    */
   void setHardwareConfig(const std::string& hardwareConfigFile);
 
   /** Set input hardware list file
-   * @param hardwareConfig input JSON object with list of hardware resrouces and options
+   * @param hardwareConfig input JSON object with list of hardware resources and options
    */
   void setHardwareConfig(const json& hardwareConfig);
 
