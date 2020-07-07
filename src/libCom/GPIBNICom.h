@@ -11,7 +11,9 @@
  * No termination needed
  *
  * NI GPIB controllers are assumed:
- * see https://linux-gpib.sourceforge.io/
+ * see https://linux-gpib.sourceforge.io/ for driver
+ * Code was tested with NI's GPIB-USB-HS controllers:
+ * https://www.ni.com/en-us/support/model.gpib-usb-hs.html
  * 
  */
 class GPIBNICom : public ICom
