@@ -7,7 +7,7 @@ foreach(target ${tools})
 
   add_executable(${execname})
   target_sources(${execname} PRIVATE ${srcfile})
-  target_link_libraries(${execname} PRIVATE Com PS Meter Arduino Load DevCom Utils EquipConf)
+  target_link_libraries(${execname} PRIVATE Com PS Meter Arduino Load DataSink DevCom Utils EquipConf)
 
   if( ${libScope_FOUND} )
     target_link_libraries(${execname} PRIVATE Scope)

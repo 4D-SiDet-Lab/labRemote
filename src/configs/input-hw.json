@@ -3,7 +3,11 @@
 
     "options" : {
     },
-
+    "datasinks":{
+	"Console":{
+            "sinktype": "ConsoleSink"
+         }
+    },
     "devices": {
 	"PS" : {
 	    "hw-type": "PS",

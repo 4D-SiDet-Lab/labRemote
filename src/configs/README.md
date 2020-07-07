@@ -35,7 +35,10 @@ Each channel must have a unique name, and can have the following properties (req
   - `device`: name of the physical device the channel refers to, as lised in the **devices** section
   - `channel`: channel number in the physics device **device**
   - `program`:  optional list of voltage/current values and voltage/current limis used to program the channel. They are set only if the `program()` function is called. See description of program function in `PowerSupplyChannel` class
+  - `datasink`: type of data sink used to take and record measurements
 
-See `./src/examples/control_powersupply_example.cpp` for an examples on how to control a power supply.
+The following examples (stored in `src/examples`) demonstrate how to use different aspects of configuration files:
+  - `control_powersupply_example.cpp`: example on how to control a power supply
+  - `datasink_example.cpp`: example on how to use data sinks
 
 
