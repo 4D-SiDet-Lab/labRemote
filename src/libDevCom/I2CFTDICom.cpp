@@ -114,6 +114,13 @@ uint32_t I2CFTDICom::read_reg32(uint32_t address)
   return (data[0]<<24)|(data[1]<<16)|(data[2]<<8)|(data[3]<<0);
 }
 
+uint32_t I2CFTDICom::read_reg24(uint32_t address)
+{
+  std::vector<uint8_t> data(3);
+  read_block(address, data);
+  return (data[0]<<16)|(data[1]<<8)|(data[2]<<0);
+}
+
 uint16_t I2CFTDICom::read_reg16(uint32_t address)
 {
   std::vector<uint8_t> data(2);
@@ -133,6 +140,13 @@ uint32_t I2CFTDICom::read_reg32()
   std::vector<uint8_t> data(4);
   read_block(data);
   return (data[0]<<24)|(data[1]<<16)|(data[2]<<8)|(data[3]<<0);
+}
+
+uint32_t I2CFTDICom::read_reg24()
+{
+  std::vector<uint8_t> data(3);
+  read_block(data);
+  return (data[0]<<16)|(data[1]<<8)|(data[2]<<0);
 }
 
 uint16_t I2CFTDICom::read_reg16()

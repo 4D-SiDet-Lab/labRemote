@@ -53,6 +53,9 @@ void UIOCom::write_block(const std::vector<uint8_t>& data)
 uint32_t UIOCom::read_reg32(uint32_t address)
 { return m_ptr[address]; }
 
+uint32_t UIOCom::read_reg24(uint32_t address)
+{ return m_ptr[address]; }
+
 uint16_t UIOCom::read_reg16(uint32_t address)
 { return m_ptr[address]; }
 
@@ -60,6 +63,9 @@ uint8_t  UIOCom::read_reg8 (uint32_t address)
 { return m_ptr[address]; }
 
 uint32_t UIOCom::read_reg32()
+{ throw NotSupportedException("UIOCom does not support address-less reads."); }
+
+uint32_t UIOCom::read_reg24()
 { throw NotSupportedException("UIOCom does not support address-less reads."); }
 
 uint16_t UIOCom::read_reg16()
