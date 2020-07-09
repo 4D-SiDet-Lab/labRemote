@@ -124,19 +124,20 @@ int main(int argc, char* argv[])
 
   NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv, V);
   sensor.init();
-  
-  // Not fully sure why a long sleep here is needed, but
-  // without it the code hangs the first time the Arduino
-  // is accessed after uploading a sketch
-  std::this_thread::sleep_for(std::chrono::seconds(5));
 
   while (true)
     {
       // Temperature in Celsius
-      sensor.read();
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      try {
+        sensor.read();
+      } catch(const std::runtime_error& e) {
+          logger(logDEBUG) << e.what();
+          std::this_thread::sleep_for(std::chrono::seconds(1));
+          continue;
+      }
       float temp=sensor.temperature();
       logger(logINFO) << "Temperature: " << temp << " C";
+      std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 
   return 0;
