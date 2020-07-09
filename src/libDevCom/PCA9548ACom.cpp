@@ -260,7 +260,6 @@ uint32_t PCA9548ACom::read_reg24()
   return data;
 }
 
-
 uint16_t PCA9548ACom::read_reg16()
 {
   m_com->write_reg8(1<<m_channel);

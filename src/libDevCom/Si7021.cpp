@@ -47,7 +47,7 @@ void Si7021::read()
   m_humidity /= 65536;
   m_humidity -= 6;
   logger (logDEBUG3) << __PRETTY_FUNCTION__ <<"Relative Humidity raw data: 0x" << std::hex << std::setw(4) << std::setfill('0') << humidata << std::dec << " Relative Humidity value: " << m_humidity <<  "%";
- 
+
   m_i2c->write_reg8(0xE0);
   uint32_t temperature_data = m_i2c->read_reg24();
 
