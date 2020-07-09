@@ -16,7 +16,7 @@ float voltage=5.0;
 // The pin on the Arduino connected to the NTC
 uint8_t pin=0;
 // The address of the device port connected to the Arduino
-std::string device="/dev/ttyACM2"; 
+std::string device=""; 
 // Resistance of resistor in voltage divider
 float Rvdiv=10000.0;
 // The total voltage across the voltage divider
@@ -112,6 +112,12 @@ int main(int argc, char* argv[])
 	usage(argv);
 	return 1;
       }
+  }
+
+  if(device=="") {
+      std::cerr << "No device port specified for the Arduino. Aborting" <<std:endl;
+      usage(argv);
+      return 1;
   }
 
   logger(logDEBUG) << "Device port: " << device;
