@@ -115,7 +115,7 @@ int main(int argc, char* argv[])
   }
 
   if(device=="") {
-      std::cerr << "No device port specified for the Arduino. Aborting" <<std::endl;
+      std::cerr << "No device port specified for the Arduino. Aborting." <<std::endl;
       usage(argv);
       return 1;
   }
