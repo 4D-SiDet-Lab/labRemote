@@ -40,7 +40,7 @@ void usage(char *argv[])
   std::cerr << "List of options:" << std::endl; 
   std::cerr << " -p, --pin P         Set the Arduino pin number connected to the NTC (default: " << pin << ")" << std::endl;  
   std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl;
-  std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino << std::endl;  
+  std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino" << std::endl;  
   std::cerr << " -d, --debug         Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help          List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
