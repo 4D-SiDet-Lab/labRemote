@@ -46,24 +46,24 @@ public:
   float pressure() const;
 
 private:
-  // Interface with the Arduino via the ADC protocol
+  //! Interface with the Arduino via the ADC protocol
   ADCDevComuino m_devcom;
-  // The temperature at which the NTC's resistance is given (in Kelvin)
+  //! The temperature at which the NTC's resistance is given (in Kelvin)
   float m_refTemp;
-  // The resistance of the NTC at temperature m_refTemp
+  //! The resistance of the NTC at temperature m_refTemp
   float m_Rref;
-  // The B value of the NTC
+  //! The B value of the NTC
   float m_Bntc;
-  // The resistance of the resistor in the voltage divider circuit
+  //! The resistance of the resistor in the voltage divider circuit
   float m_Rdiv;
-  // The total voltage across the voltage divider (the NTC and the resistor)
+  //! The total voltage across the voltage divider (the NTC and the resistor)
   float m_V;
-  // The pin on the Arduino connected to the NTC
+  //! The pin on the Arduino connected to the NTC
   uint8_t m_pin;
-  // The temperature recorded in the last reading (defaults to -273.15)
+  //! The temperature recorded in the last reading (defaults to -273.15)
   float m_temperature;
 
-  // Converts from the raw readout of the Arduino pin to temperature in Celsius
+  //! Converts from the raw readout of the Arduino pin to temperature in Celsius
   float raw_to_C(float volt);
 };
 
