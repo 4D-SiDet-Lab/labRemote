@@ -170,13 +170,19 @@ uint32_t PCA9548ACom::read_reg24(uint32_t address)
   m_com->write_reg8(1<<m_channel);
 
   m_com->setDeviceAddr(deviceAddr());
-  uint32_t data=m_com->read_reg24(address);
-  m_com->setDeviceAddr(m_muxAddr);
-
+  uint32_t data=0;
+  try
+    {
+      data=m_com->read_reg24(address);
+      m_com->setDeviceAddr(m_muxAddr);
+    }
+  catch(const ComIOException& e)
+    {
+      m_com->setDeviceAddr(m_muxAddr);
+      throw;
+    }
   return data;
 }
-
-
 
 uint16_t PCA9548ACom::read_reg16(uint32_t address)
 {
@@ -240,12 +246,19 @@ uint32_t PCA9548ACom::read_reg24()
   m_com->write_reg8(1<<m_channel);
 
   m_com->setDeviceAddr(deviceAddr());
-  uint32_t data=m_com->read_reg24();
-  m_com->setDeviceAddr(m_muxAddr);
-
+  uint32_t data=0;
+  try
+    {
+      data=m_com->read_reg24();
+      m_com->setDeviceAddr(m_muxAddr);
+    }
+  catch(const ComIOException& e)
+    {
+      m_com->setDeviceAddr(m_muxAddr);
+      throw;
+    }
   return data;
 }
-
 
 uint16_t PCA9548ACom::read_reg16()
 {

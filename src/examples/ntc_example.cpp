@@ -1,5 +1,5 @@
-//#include "SerialCom.h"
 #include "TextSerialCom.h"
+#include "NTCSensor.h"
 #include "Logger.h"
 #include <iostream>
 #include <getopt.h>
@@ -9,16 +9,18 @@
 #include <iomanip>
 #include <cstdint>
 #include <string>
-#include <math.h>
+#include <memory>
 
 // Voltage powering the NTC
 float voltage=5.0;
 // The pin on the Arduino connected to the NTC
-std::string pin="0"; 
+uint8_t pin=0;
 // The address of the device port connected to the Arduino
-std::string device="/dev/ttyACM2"; 
+std::string device=""; 
 // Resistance of resistor in voltage divider
 float Rvdiv=10000.0;
+// The total voltage across the voltage divider
+float V=5.0;
 
 // Information specific to the NTC
 // Part number: 103KT1608
@@ -37,8 +39,8 @@ void usage(char *argv[])
   std::cerr << "Usage: " << argv[0] << " [options]" << std::endl;
   std::cerr << "List of options:" << std::endl; 
   std::cerr << " -p, --pin P         Set the Arduino pin number connected to the NTC (default: " << pin << ")" << std::endl;  
-  std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl;  
-  std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino (default: " << device << ")" << std::endl;  
+  std::cerr << " -r, --resistance R  Set the resistance in the voltage divider (default: " << Rvdiv << ")" << std::endl;
+  std::cerr << " -a, --port ADDR   Set the address of the port connected to the Arduino" << std::endl;  
   std::cerr << " -d, --debug         Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help          List the commands and options available"  << std::endl;
   std::cerr << "" << std::endl;
@@ -46,12 +48,7 @@ void usage(char *argv[])
 
 
 int main(int argc, char* argv[]) 
-{
-  // Not fully sure why a long sleep here is needed, but
-  // without it the code hangs the first time the Arduino
-  // is accessed after uploading a sketch
-  std::this_thread::sleep_for(std::chrono::seconds(5));
-  
+{ 
   //Parse command-line  
   if (argc < 1)
   {
@@ -75,7 +72,17 @@ int main(int argc, char* argv[])
     if (c == -1)  break;
     switch (c) {
       case 'p':
-	pin = optarg;
+        try
+        {
+	    pin = (uint8_t)std::stoi(optarg);
+        }
+        catch(const std::invalid_argument& e)
+        {
+	    std::cerr << "Pin must be a number. "<< optarg << "supplied. Aborting." << std::endl;
+      	    std::cerr << std::endl;
+            usage(argv);
+	    return 1;
+        }
 	break;
       case 'a':
 	device = optarg;
@@ -107,34 +114,36 @@ int main(int argc, char* argv[])
       }
   }
 
-  logger(logDEBUG) << "Device port: " << device;
+  if(device=="") {
+      std::cerr << "No device port specified for the Arduino. Aborting." <<std::endl;
+      usage(argv);
+      return 1;
+  }
 
-  TextSerialCom com(device, B9600);
-  com.setTermination("\r\n");
-  com.init(); 
- 
+  logger(logDEBUG) << "Device port: " << device;
+  logger(logDEBUG) << "Pin: " << (int)pin;
+
+  std::shared_ptr<TextSerialCom> com = std::make_shared<TextSerialCom>(device,B9600);
+  com->setTermination("\r\n");
+  com->setTimeout(5);
+  com->init();
+
+  NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv, V);
+  sensor.init();
+
   while (true)
     {
-      // measure temperature using NTC
-      std::string cmd="ADC "; 
-      cmd.append(pin);
-      com.send(cmd);
-      std::string response = com.receive();
-      
-      std::stringstream ss;
-      uint32_t out;
-      ss << std::dec << response;
-      ss >> out;
-            
-      float pin_voltage=out*voltage/1024.0;
-      logger(logDEBUG) << "Voltage at pin: " << pin_voltage;
-
-      float Rntc=Rvdiv*(1024-out)/out;
-      logger(logDEBUG) << "NTC Resistance: " << Rntc;
-
       // Temperature in Celsius
-      float temp=Bntc*refTemp/(refTemp*log(Rntc/Rref)+Bntc) - 273.15;
+      try {
+        sensor.read();
+      } catch(const std::runtime_error& e) {
+          logger(logDEBUG) << e.what();
+          std::this_thread::sleep_for(std::chrono::seconds(1));
+          continue;
+      }
+      float temp=sensor.temperature();
       logger(logINFO) << "Temperature: " << temp << " C";
+      std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 
   return 0;
