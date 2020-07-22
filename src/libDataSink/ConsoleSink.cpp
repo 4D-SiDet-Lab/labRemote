@@ -11,6 +11,19 @@ ConsoleSink::ConsoleSink(const std::string& name)
   : IDataSink(name)
 { }
 
+void ConsoleSink::setConfiguration(const nlohmann::json& config)
+{
+    // iterate over configuration items
+    for(const auto & item : config.items())
+    {
+        if(item.key() == "column_width")
+        {
+            m_col_width = static_cast<int>(item.value());
+        }
+    } // item
+
+}
+
 void ConsoleSink::setTag(const std::string& name, const std::string& value)
 {
   checkTag(name);
@@ -105,19 +118,29 @@ void ConsoleSink::recordPoint()
   for(const std::string& field : m_fields)
     {
       if(m_fieldsString.count(field)>0)
-	std::cout << std::setw(10) << m_fieldsString[field];
+      {
+    	std::cout << std::setw(m_col_width)
+                  << m_fieldsString[field].substr(0, m_col_width-1);
+      }
 
       if(m_fieldsInt8 .count(field)>0)
-	std::cout << std::setw(10) << m_fieldsInt8 [field];
+      {
+        std::cout << std::setw(m_col_width) << m_fieldsInt8[field];
+      }
 
       if(m_fieldsInt32.count(field)>0)
-	std::cout << std::setw(10) << m_fieldsInt32[field];
+      {
+        std::cout << std::setw(m_col_width) << m_fieldsInt32[field];
+      }
 
       if(m_fieldsInt64.count(field)>0)
-	std::cout << std::setw(10) << m_fieldsInt64[field];
-
+      {
+        std::cout << std::setw(m_col_width) << m_fieldsInt64[field];
+      }
       if(m_fieldsDouble.count(field)>0)
-	std::cout << std::setw(10) << m_fieldsDouble[field];
+      {
+        std::cout << std::setw(m_col_width) << std::setprecision(5) << m_fieldsDouble[field];
+      }
     }
   std::cout << std::endl;
 
@@ -190,7 +213,7 @@ void ConsoleSink::printHeader()
   // Print field names
   for(const std::string& field : m_fields)
     {
-      std::cout << std::setw(10) << field;
+      std::cout << std::setw(m_col_width) << field;
     }
   std::cout << std::endl;
 }
