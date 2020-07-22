@@ -19,7 +19,7 @@
  *  VAL1   VAL2   VAL3
  * ```
  *
- * For fields, the columns are taken to have 10 characters.
+ * For fields, the columns are taken to have 10 characters by default.
  *
  * The header (tags and the column names) are printed when any of the following happens:
  *  - The name of the measurement changes.
@@ -34,8 +34,7 @@ class ConsoleSink : public IDataSink
 public:
   ConsoleSink(const std::string& name);
 
-  // Not implemented in ConsoleSink
-  virtual void setConfiguration(const nlohmann::json& config){};
+  virtual void setConfiguration(const nlohmann::json& config);
 
   virtual void setTag(const std::string& name, const std::string& value);
   virtual void setTag(const std::string& name, int8_t  value);
@@ -111,6 +110,8 @@ private:
   // Currently performing a measurement
   bool m_inMeasurement=false;
 
+  // Field width (number of characters allocated for each column entry)
+  int m_col_width=10;
 
   //
   // Data store for fields
