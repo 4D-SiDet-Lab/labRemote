@@ -21,8 +21,8 @@ endif()
 #
 # Check dependencies
 
-# Find libFTDI1
-find_package( libftdi1 ) # ( LibFTDI1 )
+# Find libftdi1
+find_package( libftdi1 )
 
 # Find libmpsse
 find_package ( libmpsse )

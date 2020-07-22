@@ -1,15 +1,4 @@
-cmake_minimum_required (VERSION 3.12)
-
-cmake_policy(SET CMP0077 NEW)
-# https://cmake.org/cmake/help/git-stage/policy/CMP0077.html
-# CMP0077 is a policy about cached values for options
-# -- something about the decision what to do when
-#    the same variable name is provided on command line and it is also cached
-#    (probably I misundertood them, because it seems obvious what to do in that case)
-# NEW is the policy in cmake 3.13 and above and it is more reasonable than the OLD one
-# we need it for the 
-# option(BUILD_DOC "Build documentation" ON)
-# in doc/CMakeLists.txt
+cmake_minimum_required (VERSION 3.13)
 
 project (labRemote
   DESCRIPTION "Library for controlling laboratory equipment.")
