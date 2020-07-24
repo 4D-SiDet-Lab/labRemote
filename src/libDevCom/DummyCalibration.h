@@ -3,6 +3,7 @@
 
 #include "DeviceCalibration.h"
 
+//! \brief Calibration that assumes `counts = value`.
 class DummyCalibration : public DeviceCalibration
 {
 public:
