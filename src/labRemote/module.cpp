@@ -6,7 +6,7 @@ void register_com(py::module&);
 void register_ps(py::module&);
 void register_equipconf(py::module&);
 
-PYBIND11_MODULE(labRemote, m) {
+PYBIND11_MODULE(_labRemote, m) {
     py::module com = m.def_submodule("com");
     register_com(com);
 
