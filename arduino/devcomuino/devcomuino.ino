@@ -180,8 +180,11 @@ void setup()
 // The main loop looks for commands
 void loop()
 {
+  if(Serial.available()==0)
+    return;
+
   // Read new data
-  size_t length=Serial.readBytes(&command[cmdptr],MAXCMDLENGTH-cmdptr);
+  size_t length=Serial.readBytes(&command[cmdptr], min(Serial.available(), MAXCMDLENGTH-cmdptr));
   if(length==0) return; // No new data...
   cmdptr+=length;
 
@@ -203,4 +206,4 @@ void loop()
   runcommand();
   cmdptr=0; // Reset command
 
-}                                
+}
