@@ -16,8 +16,8 @@
 class ClimateSensor
 {
 public:
-  ClimateSensor();
-  virtual ~ClimateSensor();
+  ClimateSensor() =default;
+  virtual ~ClimateSensor() =default;
 
   //! \brief Initialize the sensor
   /**
@@ -55,6 +55,15 @@ public:
    * cannot measure pressure.
    */  
   virtual float pressure() const =0;
+
+  //! \brief Dew point corresponding to the last measured temperature and humidity
+  /**
+   * At zero (measured) relative humidity, the smallest possible float
+   * is returned.
+   *
+   * \return Dew poitn in [°C]
+   */
+  float dewPoint();
 };
 
 #endif // CLIMATESENSOR_H
