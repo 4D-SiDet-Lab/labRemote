@@ -6,6 +6,10 @@
 
 #include <memory>
 
+/**
+ * The SHT85 climate sensor.
+ * [Datasheet](https://www.sensirion.com/fileadmin/user_upload/customers/sensirion/Dokumente/2_Humidity_Sensors/Datasheets/Sensirion_Humidity_Sensors_SHT85_Datasheet.pdf)
+ */
 class SHT85 : public ClimateSensor
 {
 public:
