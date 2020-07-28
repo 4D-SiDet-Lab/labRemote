@@ -5,7 +5,7 @@
 
 #include "ComException.h"
 
-class ComIOException : ComException
+class ComIOException : public ComException
 {
 public:
   ComIOException(const std::string& msg);
