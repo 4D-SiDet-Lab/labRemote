@@ -3,6 +3,7 @@ target_sources(DataSink
   PRIVATE
   IDataSink.cpp
   ConsoleSink.cpp
+  CSVSink.cpp
   DataSinkRegistry.cpp
   )
 target_link_libraries(DataSink PRIVATE Utils)

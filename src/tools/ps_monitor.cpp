@@ -85,8 +85,8 @@ int main(int argc, char*argv[])
   logger(logDEBUG) << " Config file: " << configFile;
   logger(logDEBUG) << " sink name: " << sinkName;
   logger(logDEBUG) << " PS channel: " << channelName;
-
-  // Crease sink
+  
+  // Create sink
   DataSinkConf ds;
   ds.setHardwareConfig(configFile);
   std::shared_ptr<IDataSink> sink = ds.getDataSink(sinkName);

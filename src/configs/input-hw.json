@@ -6,7 +6,11 @@
     "datasinks":{
 	"Console":{
             "sinktype": "ConsoleSink"
-         }
+         },
+	 "File":{
+            "sinktype": "CSVSink",
+            "directory": "myOutputData"
+        }
     },
     "devices": {
 	"PS" : {
