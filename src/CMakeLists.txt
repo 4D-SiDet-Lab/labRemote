@@ -87,8 +87,16 @@ if (USE_PYTHON)
   else()
     message("Using internal pybind11")
     add_subdirectory(exts/pybind11 EXCLUDE_FROM_ALL)
+  endif()
+
+  find_package(pybind11_json QUIET)
+  if(pybind11_json_FOUND)
+    message("Using external pybind11_json")
+  else()
+    message("Using internal pybind11_json")
     add_subdirectory(exts/pybind11_json EXCLUDE_FROM_ALL)
   endif()
+
   # Add python lib
   message("Building labRemote python module")
   add_subdirectory(labRemote)
