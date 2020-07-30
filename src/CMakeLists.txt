@@ -47,6 +47,12 @@ else()
   set(JSON_LIBS "nlohmann_json::nlohmann_json")
 endif()
 
+# Find influxdb-cpp or use integrated one
+if (NOT USE_EXTERNAL_INFLUXDBCPP)
+  SET(INFLUXDBCPP_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/exts/influxdb-cpp)
+endif()
+find_package(influxdbcpp)
+
 # Find libgpib
 find_package ( libgpib )
 

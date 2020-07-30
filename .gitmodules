@@ -7,3 +7,6 @@
 [submodule "src/exts/pybind11_json"]
 	path = src/exts/pybind11_json
 	url = https://github.com/pybind/pybind11_json.git
+[submodule "src/exts/influxdb-cpp"]
+	path = src/exts/influxdb-cpp
+	url = https://github.com/orca-zhang/influxdb-cpp.git

@@ -17,8 +17,9 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_MACOSX_RPATH 1)
 
-# Allow internal or external JSON library
+# Allow internal or external third-party libraries
 option(USE_EXTERNAL_JSON "Use an external nlohmann JSON library" OFF)
+option(USE_EXTERNAL_INFLUXDBCPP "Use an external influxdb-cpp library" OFF)
 
 option(USE_PYTHON "Make python bindings" OFF)
 
