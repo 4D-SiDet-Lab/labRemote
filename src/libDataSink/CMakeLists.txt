@@ -6,6 +6,19 @@ target_sources(DataSink
   CSVSink.cpp
   DataSinkRegistry.cpp
   )
+
 target_link_libraries(DataSink PRIVATE Utils)
 target_link_libraries(DataSink PUBLIC ${JSON_LIBS})
 target_include_directories(DataSink PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Add optional influxdb datasink
+if( ${INFLUXDBCPP_FOUND} )
+  target_sources(DataSink
+    PRIVATE
+    InfluxDBSink.cpp
+    )
+  target_include_directories (DataSink PRIVATE ${INFLUXDBCPP_INCLUDE_DIR})
+else()
+  message("skipping InfluxDBSink due to missing influxdb-cpp")
+endif()
+
