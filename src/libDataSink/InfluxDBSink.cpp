@@ -40,7 +40,7 @@ void InfluxDBSink::setConfiguration(const nlohmann::json& config){
       }
 
   // Initialize the influxdb_cpp object
-  m_si = std::make_shared<influxdb_cpp::server_info>(influxdb_cpp::server_info(m_host, m_port, m_dbName, m_usr, m_pwd));
+  m_si = std::make_shared<influxdb_cpp::server_info>(influxdb_cpp::server_info(m_host, m_port, m_dbName, m_usr, m_pwd,"ns"));
 
   // Check whether the provided database exists
   m_retval = influxdb_cpp::query(m_resp, "show databases", *m_si);
@@ -55,8 +55,8 @@ void InfluxDBSink::startMeasurement(const std::string& measurement, std::chrono:
 {
   m_measName = measurement;
 
-  // Convert the timestamp to ms
-  m_timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(time.time_since_epoch()).count();
+  // Convert the timestamp to ns
+  m_timestamp = std::chrono::duration_cast<std::chrono::nanoseconds>(time.time_since_epoch()).count();
 }
 
 void InfluxDBSink::setTag(const std::string& name, const std::string& value){
