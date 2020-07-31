@@ -42,6 +42,7 @@ public:
    *  - `database`: Name of database to use
    *  - `username`: [optional] Username to connect to the server
    *  - `password`: [optional] Password to connect to the server
+   *  - `precision`: [optional] Precision of double values, default is 5
    *
    * * \param config JSON configuration
    */
@@ -107,6 +108,9 @@ private:
   std::string m_pwd = "";
   std::string m_measName;
 
+  // Precision of "double" values in fields
+  int m_prec = 5;
+
   unsigned long long m_timestamp;
   
   // Fields and Tags
@@ -115,10 +119,6 @@ private:
   std::unordered_map<std::string, double     > m_fieldsDouble;
 
   std::unordered_map<std::string, std::string> m_tagsString;
-
-
-  // Precision of "double" values in fields
-  int m_prec = 2;
 
   //! \brief Sends any command to InflxDB and gets its answer
   /**

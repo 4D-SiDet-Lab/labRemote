@@ -39,6 +39,9 @@ void InfluxDBSink::setConfiguration(const nlohmann::json& config){
         m_pwd = config["password"];
       }
 
+  // Get the precision, if provided
+  if (config.find("precision") != config.end() ) m_prec = config["precision"];
+
   // Initialize the influxdb_cpp object
   m_si = std::make_shared<influxdb_cpp::server_info>(influxdb_cpp::server_info(m_host, m_port, m_dbName, m_usr, m_pwd,"ns"));
 
@@ -117,12 +120,12 @@ void InfluxDBSink::recordPoint()
     {
       if(!fieldIsInitialized)
 	{
-	  tag_caller  .field(x.first, x.second);
+	  tag_caller  .field(x.first, x.second, m_prec);
 	  fieldIsInitialized = true;	  
 	}
       else
 	{
-	  field_caller.field(x.first, x.second);
+	  field_caller.field(x.first, x.second, m_prec);
 	}
     }
 

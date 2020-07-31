@@ -17,7 +17,8 @@
             "port": 8086,
             "database": "dcsDB",
             "username": "userName",
-            "password": "password"
+            "password": "password",
+	    "precision": 5
         }
     },
     "devices": {
