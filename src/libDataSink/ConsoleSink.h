@@ -35,6 +35,7 @@ public:
   ConsoleSink(const std::string& name);
 
   virtual void setConfiguration(const nlohmann::json& config);
+  virtual void init();
 
   virtual void setTag(const std::string& name, const std::string& value);
   virtual void setTag(const std::string& name, int8_t  value);

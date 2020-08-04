@@ -2,7 +2,12 @@
 
 #include <algorithm>
 #include <iostream>
-#include <iomanip>
+#include <sstream>
+
+
+#if defined (__unix__) || (defined (__APPLE__) && defined (__MACH__))
+#include <sys/stat.h>
+#endif
 
 #include "DataSinkRegistry.h"
 REGISTER_DATASINK(CSVSink)
@@ -20,6 +25,32 @@ void CSVSink::setConfiguration(const nlohmann::json& config)
           m_directory=kv.value();
         }
     }
+}
+
+void CSVSink::init()
+{
+  //
+  // Create the output directory
+#if defined (__unix__) || (defined (__APPLE__) && defined (__MACH__))
+  std::stringstream ss(m_directory);
+  std::string basename;
+  std::string path;
+
+  struct stat sb;
+  while(std::getline(ss, basename, '/'))
+    {
+      path+=(basename+"/");
+
+      if(stat(path.c_str(), &sb) == 0)
+	continue; // Already exists!
+
+      if(mkdir(path.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) != 0)
+	throw std::runtime_error("Unable to create directory "+path+": "+std::strerror(errno));
+    }
+#else
+  logger(logWARNING) << "Check that " << m_directory << " exists!";
+#endif
+
 }
 
 void CSVSink::setTag(const std::string& name, const std::string& value)

@@ -48,6 +48,13 @@ public:
    */
   virtual void setConfiguration(const nlohmann::json& config);
 
+  //! \brief Initialize connection to the database
+  /**
+   * Initializes connection to the InfluxDB server and checks whether
+   * the specified database exists.
+   */
+  virtual void init();
+  
   //! \brief Starts a measurement
   /**
    * If the measurement (data table) doesn't exist, it will be created.

@@ -21,14 +21,20 @@ class CSVSink : public IDataSink
 public:
   CSVSink(const std::string& name);
 
-  /** \brief Configure file sink based on JSON object                       
-   *                                                                            
-   * Valid keys:                                                                
+  //! \brief Configure file sink based on JSON object
+  /**
+   * Valid keys:
    *  - `directory`: output directory where files are saved
-   *                                                                            
-   * \param config JSON configuration                                           
+   *
+   * \param config JSON configuration
    */
   virtual void setConfiguration(const nlohmann::json& config);
+
+  //! Initialize sink
+  /**
+   * Attemps to create `directory`, if it does not already exist.
+   */
+  virtual void init();
 
   virtual void setTag(const std::string& name, const std::string& value);
   virtual void setTag(const std::string& name, int8_t  value);

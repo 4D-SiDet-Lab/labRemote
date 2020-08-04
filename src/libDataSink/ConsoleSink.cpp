@@ -21,8 +21,10 @@ void ConsoleSink::setConfiguration(const nlohmann::json& config)
             m_col_width = static_cast<int>(item.value());
         }
     } // item
-
 }
+
+void ConsoleSink::init()
+{ }
 
 void ConsoleSink::setTag(const std::string& name, const std::string& value)
 {
