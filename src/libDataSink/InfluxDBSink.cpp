@@ -41,17 +41,20 @@ void InfluxDBSink::setConfiguration(const nlohmann::json& config){
 
   // Get the precision, if provided
   if (config.find("precision") != config.end() ) m_prec = config["precision"];
+}
+
+void InfluxDBSink::init()
+{
 
   // Initialize the influxdb_cpp object
-  m_si = std::make_shared<influxdb_cpp::server_info>(influxdb_cpp::server_info(m_host, m_port, m_dbName, m_usr, m_pwd,"ns"));
+  m_si = std::make_shared<influxdb_cpp::server_info>(influxdb_cpp::server_info(m_host, m_port, m_dbName, m_usr, m_pwd, "ns"));
 
   // Check whether the provided database exists
   m_retval = influxdb_cpp::query(m_resp, "show databases", *m_si);
   errorCheck(m_retval, m_resp);
 
-  if (m_resp.find(m_dbName) == std::string::npos){
+  if (m_resp.find(m_dbName) == std::string::npos)
     throw std::runtime_error("No database \"" + m_dbName + "\" found on the specified server");
-  }
 }
 
 void InfluxDBSink::startMeasurement(const std::string& measurement, std::chrono::time_point<std::chrono::system_clock> time)

@@ -8,17 +8,17 @@
 #include "PowerSupplyRegistry.h"
 #include "ComRegistry.h"
 
+#include "Logger.h"
+
 ////////////////////
 // Configuration
 ////////////////////
 
 EquipConf::EquipConf()
-{
-}
+{ }
 
 EquipConf::~EquipConf()
-{
-}
+{ }
 
 EquipConf::EquipConf(const std::string& hardwareConfigFile)
 {
@@ -81,11 +81,11 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(const std::string& name)
   //check first if hardware configuration is available
   json reqPSConf = getDeviceConf(name);
   if (reqPSConf.empty()) {
-    std::cerr << "Requested device not found in input configuration file: " << name << std::endl;
+    logger(logWARNING) << "Requested device not found in input configuration file: " << name;
     return nullptr;
   }
   if (reqPSConf["hw-type"] != "PS") {
-    std::cerr << "Requested power supply device has wrong hw-type field in configuration." << name << ", type = " << reqPSConf["hw-type"] << std::endl;
+    logger(logWARNING) << "Requested power supply device has wrong hw-type field in configuration." << name << ", type = " << reqPSConf["hw-type"];
     return nullptr;    
   }
 
@@ -98,7 +98,7 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(const std::string& name)
   // Setup communication object
   if(!reqPSConf.contains("communication"))
     {
-      std::cerr << "Requested device is missing communication configuration" << std::endl;
+      logger(logWARNING) << "Requested device is missing communication configuration";
       return nullptr;
     }
   ps->setCom(createCommunication(reqPSConf["communication"]));
@@ -120,13 +120,13 @@ std::shared_ptr<PowerSupplyChannel> EquipConf::getPowerSupplyChannel(const std::
   json reqChConf = getChannelConf(name);
   if (reqChConf.empty())
     {
-      std::cerr << "Requested channel not found in input configuration file: " << name << std::endl;
+      logger(logWARNING) << "Requested channel not found in input configuration file: " << name;
       return nullptr;
     }
 
   if (reqChConf["hw-type"] != "PS")
     {
-      std::cerr << "Requested power supply channel has wrong hw-type field in configuration." << name << ", type = " << reqChConf["hw-type"] << std::endl;
+      logger(logWARNING) << "Requested power supply channel has wrong hw-type field in configuration." << name << ", type = " << reqChConf["hw-type"];
       return nullptr;
     }
 
@@ -134,7 +134,7 @@ std::shared_ptr<PowerSupplyChannel> EquipConf::getPowerSupplyChannel(const std::
   std::shared_ptr<IPowerSupply> ps = getPowerSupply(reqChConf["device"]);
   if(ps==nullptr)
     {
-      std::cerr << "Cannot fetch requested power supply: " <<  reqChConf["device"] << std::endl;
+      logger(logWARNING) << "Cannot fetch requested power supply: " <<  reqChConf["device"];
       return nullptr;
     }    
 

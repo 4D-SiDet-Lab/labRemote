@@ -117,6 +117,13 @@ public:
    */
   virtual void setConfiguration(const nlohmann::json& config) =0;
 
+  /** \brief Initialize data sink
+   *
+   * Should be called after all settings are set and before any
+   * data is saved.
+   */
+  virtual void init() =0;
+  
   /** \name Tags
    * @{
    */
