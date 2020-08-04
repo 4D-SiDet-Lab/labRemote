@@ -10,7 +10,7 @@ except ImportError:
 setup(
     name="labRemote",
     cmake_args=['-DUSE_PYTHON=on'],
-    version='0.0.1',
+    version='0.0.2',
     url='https://gitlab.cern.ch/berkeleylab/labRemote',
     author='Giordon Stark',
     author_email='gstark@cern.ch',

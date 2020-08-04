@@ -80,6 +80,7 @@ add_subdirectory(libUtils)
 add_subdirectory(libArduino)
 add_subdirectory(libEquipConf)
 add_subdirectory(libDataSink)
+add_subdirectory(libChiller)
 
 #
 # Add binaries
