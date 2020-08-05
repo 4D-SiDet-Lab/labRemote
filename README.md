@@ -2,10 +2,12 @@
 
 ## Getting code
 
-If you want the external dependencies compiled internally, then make sure you clone recursive:
+If you want to use the packaged external dependencies, then make sure to update
+the submodules after making a clone of the labRemote repository. You need to
+especially update the submodules if you switch to a different branch (ie: `devel`).
 
-```
-git clone --recursive <url>
+```shell
+git submodule update --init --recusrive
 ```
 
 ## Commiting code
