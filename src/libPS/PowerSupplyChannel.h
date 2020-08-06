@@ -89,6 +89,11 @@ public:
    */
   void setCurrentProtect(double cur);
 
+  /** \brief Get current protection [optional]
+   * @return current, convert to [A]
+   */
+  double getCurrentProtect();
+
   /** Measure current of PS
    * @return current, convert to [A]
    */
@@ -114,6 +119,11 @@ public:
    * @param volt maximum current [A]
    */
   void setVoltageProtect(double volt);  
+
+  /** \brief Get voltage protection of PS.
+   * @return voltage, convert to [V]
+   */
+  double getVoltageProtect();  
 
   /** Measure voltage of PS.
    * @return voltage, convert to [V]
