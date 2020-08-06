@@ -10,7 +10,7 @@
 REGISTER_POWERSUPPLY(Keithley24XX)
 
 Keithley24XX::Keithley24XX(const std::string& name) :
-IPowerSupply(name, {"2410"})
+IPowerSupply(name, {"2410","2400"})
 { }
 
 bool Keithley24XX::ping()
