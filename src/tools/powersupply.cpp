@@ -30,24 +30,24 @@ void usage(char *argv[])
 {
   std::cerr << "Usage: " << argv[0] << " [options] command [parameters]" << std::endl;
   std::cerr << "List of possible COMMAND:" << std::endl;
-  std::cerr << "  set-current I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
-  std::cerr << "  get-current       Get set current level [A]" << std::endl;
-  std::cerr << "  meas-current      Get reading of current [A]" << std::endl;
-  std::cerr << "  set-voltage V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
-  std::cerr << "  get-voltage       Get set voltage level [V]" << std::endl;
-  std::cerr << "  meas-voltage      Get reading of voltage [V]" << std::endl;
-  std::cerr << "  program [on]      Execute the program block and optionally turn on the power supply" << std::endl;
-  std::cerr << "  power-on [V I]    Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
-  std::cerr << "  power-off         Power OFF PS" << std::endl;
-  std::cerr << "" << std::endl;
+  std::cerr << "  set-current -- I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
+  std::cerr << "  get-current          Get set current level [A]" << std::endl;
+  std::cerr << "  meas-current         Get reading of current [A]" << std::endl;
+  std::cerr << "  set-voltage -- V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
+  std::cerr << "  get-voltage          Get set voltage level [V]" << std::endl;
+  std::cerr << "  meas-voltage         Get reading of voltage [V]" << std::endl;
+  std::cerr << "  program [on]         Execute the program block and optionally turn on the power supply" << std::endl;
+  std::cerr << "  power-on [V I]       Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
+  std::cerr << "  power-off            Power OFF PS" << std::endl;
+  std::cerr << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -n, --name PS     Name of the power supply from equipment list (default: " << name << ")" << std::endl;  
   std::cerr << " -c, --channel Ch  Set PS channel (name or number when used in conjunction with --name) to control (default: " << channel << ")" << std::endl;
   std::cerr << " -e, --equip       config.json Configuration file with the power supply definition (default: " << configFile << ")" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level"  << std::endl;
   std::cerr << " -h, --help        List the commands and options available"  << std::endl;
-  std::cerr << "" << std::endl;
-  std::cerr << "" << std::endl;
+  std::cerr << std::endl;
+  std::cerr << std::endl;
 }
 
 int main(int argc, char*argv[])
