@@ -37,11 +37,19 @@ Requirements for probe station controller:
  * gclib [link](http://galilmc.com/sw/pub/all/doc/gclib/html/osx.html)
 
 Requirements for FTDICom:
- * [libftdi](https://www.intra2net.com/en/developer/libftdi/download.php) - Generic FTDI library
+ * [libftdi](https://www.intra2net.com/en/developer/libftdi/download.php) - Generic FTDI library: ``yum -y install libftdi-devel libftdi-c++-devel``
  * [libmpsse](https://github.com/l29ah/libmpsse) - Library that implements common communication protocols (I2C, SPI) using the MPSSE framework on FTDI chips
+ 
+Requirements for GPIB:
+ * Linux-GPIB [link](https://linux-gpib.sourceforge.io/)
 
 Requirements for JSON (used by libPS and libEquipConf):
  * [nlohmann_json](https://github.com/nlohmann/json) - header-only JSON for Modern C++
+
+Requirements for doxygen:
+ * Install `graphviz` for `dot` if necessary
+
+For the installation and dependencies also refer to [.gitlab-ci.yml](.gitlab-ci.yml).
 
 # Python Bindings
 
