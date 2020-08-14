@@ -2,13 +2,14 @@
 #define I2CFTDICOM_H
 
 #include "I2CCom.h"
+class MPSSEChip;
 
-struct mpsse_context;
+#include <memory>
 
 class I2CFTDICom : public I2CCom 
 {
 public:
-  I2CFTDICom(uint8_t deviceAddr);
+  I2CFTDICom(std::shared_ptr<MPSSEChip> mpsse, uint8_t deviceAddr);
   virtual ~I2CFTDICom();
 
   //
@@ -40,7 +41,7 @@ public:
   virtual void read_block(std::vector<uint8_t>& data);
 
 private:
-  struct mpsse_context *m_i2cdev=0;
+  std::shared_ptr<MPSSEChip> m_mpsse;
 };
 
 #endif
