@@ -1,5 +1,11 @@
 #include <GPIBNICom.h>
 #include <gpib/ib.h>
+#include <string>
+#include <fstream>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/file.h>
+#include <unistd.h>
 
 #include "Logger.h"
 
@@ -9,7 +15,6 @@ REGISTER_COM(GPIBNICom)
 
 GPIBNICom::GPIBNICom(uint16_t board_id, uint16_t gpib_addr, uint16_t gpib_saddr) : ICom() {
   m_good = false;
-  m_leftRecv = "";
   m_gpib_board = board_id;
   m_gpib_addr = gpib_addr;
   m_gpib_saddr = gpib_saddr;
@@ -17,7 +22,6 @@ GPIBNICom::GPIBNICom(uint16_t board_id, uint16_t gpib_addr, uint16_t gpib_saddr)
 }
 GPIBNICom::GPIBNICom() : ICom() {
   m_good = false;
-  m_leftRecv = "";
   m_gpib_addr = 0;
   m_gpib_saddr = 0;
   m_gpib_board = 0;
@@ -25,8 +29,10 @@ GPIBNICom::GPIBNICom() : ICom() {
 }
 GPIBNICom::~GPIBNICom() {
   if(m_good){
+    lock();
     ibclr(m_device);
     ibonl(m_device, 0);
+    unlock();
   }
 }
 void GPIBNICom::init() {
@@ -57,7 +63,9 @@ void GPIBNICom::setConfiguration(const nlohmann::json& config) {
 void GPIBNICom::send(char *buf, size_t length) {
   if(!m_good) throw std::runtime_error("GPIBNICom::send(char*,size_t) : device in bad state!");
 
+  lock();
   ibwrt(m_device, buf, length);
+  unlock();
   if (ibsta & ERR) {
     logger(logERROR) << "ERROR from ibwrt: ";
     procGPIBErr();
@@ -83,7 +91,9 @@ std::string GPIBNICom::receive() {
 uint32_t GPIBNICom::receive(char *buf, size_t length) {
   if(!m_good) throw std::runtime_error("GPIBNICom::receive(char*,size_t) : device in bad state!");
 
+  lock();
   ibrd(m_device, buf, length);// returns error code, not no. char's
+  unlock();
   int retval = strlen(buf);
   // remove trailing '\n'
   for(int i=0;i<=retval;i++){
@@ -101,12 +111,17 @@ uint32_t GPIBNICom::receive(char *buf, size_t length) {
   return retval;
 }
 std::string GPIBNICom::sendreceive(const std::string& cmd) {
+  lock();
   send(cmd);
-  return receive();
+  std::string retstr = receive();
+  unlock();
+  return retstr;
 }
 void GPIBNICom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength) {
+  lock();
   send(wbuf, wlength);
   receive (rbuf, rlength);
+  unlock();
 }
 void GPIBNICom::procGPIBErr(){
     if (iberr == EDVR) logger(logERROR) << " EDVR <Driver Error>" ;
@@ -125,3 +140,17 @@ void GPIBNICom::procGPIBErr(){
     if (iberr == ESRQ) logger(logERROR) << " ESRQ <SRQ stuck on>" ;
     if (iberr == ETAB) logger(logERROR) << " ETAB <Table Overflow>" ;
 }
+void GPIBNICom::lock()
+{
+  flock(m_device, LOCK_EX);
+  m_lock_counter++;
+} 
+
+void GPIBNICom::unlock()
+{
+  if(m_lock_counter==0) return; // No lock exists
+
+  m_lock_counter--;
+  if(m_lock_counter==0)
+    flock(m_device, LOCK_UN);
+} 
