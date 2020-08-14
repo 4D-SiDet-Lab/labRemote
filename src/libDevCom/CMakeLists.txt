@@ -75,4 +75,7 @@ else()
   message(" libmpsse = ${LIBMPSSE_FOUND}")
 endif()
 
+set_target_properties(DevCom PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS DevCom)
+
 add_subdirectory(examples)

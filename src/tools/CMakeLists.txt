@@ -13,6 +13,8 @@ foreach(target ${tools})
     target_link_libraries(${execname} PRIVATE Scope)
     target_compile_definitions(${execname} PRIVATE SCOPE=1)
   endif()
+
+  INSTALL(TARGETS ${execname})
 endforeach()
 #
 # use linux gpib class if package is installed

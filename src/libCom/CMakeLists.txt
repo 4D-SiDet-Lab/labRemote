@@ -11,6 +11,7 @@ target_sources(Com
 target_link_libraries(Com PRIVATE Utils)
 target_link_libraries(Com PUBLIC ${JSON_LIBS})
 target_include_directories(Com PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 #
 # use linux gpib class if package is installed
 if ( ${ENABLE_GPIB} )
@@ -18,8 +19,11 @@ if ( ${ENABLE_GPIB} )
    PRIVATE
    GPIBNICom.cpp
    )
-  target_link_libraries (Com PRIVATE ${LIBGPIB_LIBRARIES} )
+ target_link_libraries (Com PRIVATE ${LIBGPIB_LIBRARIES} )
 else()
   message("skipping GPIBNICom due to missing libgpib")
   message(" libgpib = ${LIBGPIB_FOUND}")
 endif()
+
+set_target_properties(Com PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS Com PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/labRemote/Com)

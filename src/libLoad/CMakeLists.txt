@@ -6,3 +6,6 @@ target_sources(Load
   )
 target_link_libraries(Load PRIVATE Com Utils)
 target_include_directories(Load PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+set_target_properties(Load PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS Load)
