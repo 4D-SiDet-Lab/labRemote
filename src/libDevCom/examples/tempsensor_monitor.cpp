@@ -8,6 +8,7 @@
 #include <dirent.h>
 
 #ifdef FTDI
+#include "FT232H.h"
 #include "I2CFTDICom.h"
 #endif
 
@@ -21,9 +22,12 @@ int main(int argc, char* argv[]) {
   return -1;
 #else 
   // Initialize I2C (for DAC comm)
-  std::shared_ptr<I2CCom> i2c(new I2CFTDICom(0x27));
+  std::shared_ptr<FT232H> ft232(new FT232H(MPSSEChip::Protocol::I2C
+                                            ,MPSSEChip::Speed::ONE_HUNDRED_KHZ
+                                            ,MPSSEChip::Endianness::MSBFirst));
+  std::shared_ptr<I2CCom> i2c_com(new I2CFTDICom(ft232, 0x27));
 
-  HIH6130 tempsensor(i2c);
+  HIH6130 tempsensor(i2c_com);
 
   // Loop and measure
   while(true)
