@@ -109,6 +109,7 @@ public:
    */
   void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength);  
 
+protected:
   /** Request exlusive access to device.
    *
    * If a single hardware bus is used to connect multiple devices,
@@ -118,14 +119,14 @@ public:
    * Throw `std::runtime_error` on error.
    *
    */  
-  void lock(){/*not needed, linuxGPIB is thread safe*/};
+  void lock();
 
   /** Release exlusive access to device.
    *
    * Throw `std::runtime_error` on error.
    *
    */  
-  void unlock(){/*not needed, linuxGPIB is thread safe*/};
+  void unlock();
 
 private:
   //! verbous translation of linux-GPIB error codes
@@ -144,8 +145,8 @@ private:
   //! Timeout for waiting for new data on receive
   uint16_t m_read_tmo = 10;
 
-  std::string m_leftRecv;
-
+  //! Count number of lock() calls on this device
+  uint32_t m_lock_counter = 0;
 };
 
 #endif

@@ -60,7 +60,7 @@ int main(int argc, char*argv[])
     };
     
 #ifdef LINUXGPIB
-    c = getopt_long(argc, argv, "d:l", long_options, &option_index);
+    c = getopt_long(argc, argv, "dl", long_options, &option_index);
 #else
     c = getopt_long(argc, argv, "d", long_options, &option_index);
 #endif
