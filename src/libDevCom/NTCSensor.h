@@ -28,22 +28,22 @@ public:
    *   (the NTC and the resistor)
    */
   NTCSensor(uint8_t pin, std::shared_ptr<TextSerialCom> com, float refTemp, float Rref, float Bntc, float Rdiv, float V);
-  ~NTCSensor();
+  virtual ~NTCSensor();
 
   //! Does nothing (requried to implement ClimateSensor)
-  void init();
+  virtual void init();
   //! Does nothing (required to implement ClimateSensor)
-  void reset();
+  virtual void reset();
   //! Reads the temperature from the NTC and stores it in m_temperature
-  void read();
+  virtual void read();
 
   //! Returns the temperature (in Celsius) from the most recent reading
   //  (defaults to -273.15)
-  float temperature() const;
+  virtual float temperature() const;
   //! Throws a Not Supported exception (required to implement ClimateSensor)
-  float humidity() const;
+  virtual float humidity() const;
   //! Throws a Not Supported exception (required to implement ClimateSensor
-  float pressure() const;
+  virtual float pressure() const;
 
 private:
   //! Interface with the Arduino via the ADC protocol

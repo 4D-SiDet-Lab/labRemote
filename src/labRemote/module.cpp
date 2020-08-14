@@ -5,6 +5,8 @@ namespace py = pybind11;
 void register_com(py::module&);
 void register_ps(py::module&);
 void register_equipconf(py::module&);
+void register_datasink(py::module&);
+void register_devcom(py::module&);
 void register_chiller(py::module&);
 
 PYBIND11_MODULE(_labRemote, m) {
@@ -17,6 +19,12 @@ PYBIND11_MODULE(_labRemote, m) {
     py::module ec = m.def_submodule("ec");
     register_equipconf(ec);
 
+    py::module datasink = m.def_submodule("datasink");
+    register_datasink(datasink);
+    
+    py::module devcom = m.def_submodule("devcom");
+    register_devcom(devcom);
+    
     py::module chiller = m.def_submodule("chiller");
     register_chiller(chiller);
 }

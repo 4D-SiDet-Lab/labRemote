@@ -12,6 +12,8 @@
  * If a given sensor does not support a certain property, then
  * it should throw the `NotSupported` exception when trying to
  * retrieve the given property.
+ * 
+ * All classes that inherit from this class have Python bindings
  */
 class ClimateSensor
 {

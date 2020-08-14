@@ -10,7 +10,9 @@
 
 using json = nlohmann::json;
 
-/** Factory for discovering data sink resources and instantiate/configure them. 
+/** Factory for discovering data sink resources and instantiate/configure them.
+ * 
+ * This class has Python bindings.
  *
  * Valid JSON config file contains the follow blocks:
  *  - datasink: type of measurement format (i.e. ConsoleSink)
