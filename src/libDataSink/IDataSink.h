@@ -12,6 +12,8 @@
  *
  * A series of data points, grouped by time into measurements,
  * can be streamed into a data sink.
+ * 
+ * All classes that inherit from this class have Python bindings
  *
  * # Data Points and Measurements
  * ## Data Points

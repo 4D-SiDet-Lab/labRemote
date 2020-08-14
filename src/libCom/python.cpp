@@ -325,7 +325,8 @@ void register_com(py::module& m){
         py::arg("twoStopBits") = false,
         py::arg("flowControl") = false,
         py::arg("charsize") = SerialCom::CharSize::CharSize8)
-    .def("flush", &SerialCom::flush);
+    .def("flush", &SerialCom::flush)
+    .def("setTimeout", &SerialCom::setTimeout);
 
   py::class_<TextSerialCom, PyTextSerialCom, SerialCom, std::shared_ptr<TextSerialCom>>(m, "TextSerialCom")
     .def(py::init<const std::string&, speed_t, bool, bool, bool, SerialCom::CharSize>(),

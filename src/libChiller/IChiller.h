@@ -8,6 +8,9 @@
 #include "ICom.h"
 
 //! \brief Abstract class for interfacing with a chiller
+/**
+ * All classes that inherit from this class have Python bindings.
+ */
 class IChiller
 {
 public:

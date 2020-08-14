@@ -4,7 +4,7 @@ file(GLOB REGISTER_PYTHON_MODULE_SRC
           )
 
 set(python_module_name _labRemote)
-set(labremote_libs Com Utils PS EquipConf DataSink Chiller)
+set(labremote_libs Com Utils PS EquipConf DataSink DevCom Chiller)
 
 pybind11_add_module(${python_module_name} module.cpp ${REGISTER_PYTHON_MODULE_SRC})
 target_link_libraries(${python_module_name} PRIVATE ${labremote_libs} pybind11_json)

@@ -6,7 +6,7 @@
 
 #include <memory>
 
-class HIH6130
+class HIH6130: public ClimateSensor
 {
 public:
   HIH6130(std::shared_ptr<I2CCom> i2c);

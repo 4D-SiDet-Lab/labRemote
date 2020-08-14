@@ -1,2 +1,2 @@
-from ._labRemote import com, ec, ps, chiller
-__all__ = ['com', 'ec', 'ps', 'chiller']
+from ._labRemote import com, ec, ps, datasink, devcom, chiller
+__all__ = ['com', 'ec', 'ps', 'datasink', 'devcom', 'chiller']
