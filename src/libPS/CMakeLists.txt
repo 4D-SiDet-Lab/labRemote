@@ -25,3 +25,6 @@ target_sources(PS
 
 target_link_libraries(PS PRIVATE Com Utils ${JSON_LIBS})
 target_include_directories(PS PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+set_target_properties(PS PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS PS)

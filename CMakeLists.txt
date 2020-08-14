@@ -1,11 +1,11 @@
 cmake_minimum_required (VERSION 3.13)
 
-project (labRemote
+project(labRemote
   DESCRIPTION "Library for controlling laboratory equipment.")
 
 # The version number.
-set (labRemote_VERSION_MAJOR 1)
-set (labRemote_VERSION_MINOR 0)
+set(labRemote_VERSION_MAJOR 1)
+set(labRemote_VERSION_MINOR 1)
 
 # Nicer structure for binary files
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)

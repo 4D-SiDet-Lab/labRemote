@@ -7,12 +7,14 @@ foreach(target ${tools})
 
   add_executable(${execname})
   target_sources(${execname} PRIVATE ${srcfile})
-  target_link_libraries(${execname} PRIVATE Com PS Meter Arduino Load DataSink DevCom Utils EquipConf)
+  target_link_libraries(${execname} PRIVATE Com PS Meter Load DataSink DevCom Utils EquipConf)
 
   if( ${libScope_FOUND} )
     target_link_libraries(${execname} PRIVATE Scope)
     target_compile_definitions(${execname} PRIVATE SCOPE=1)
   endif()
+
+  INSTALL(TARGETS ${execname})
 endforeach()
 #
 # use linux gpib class if package is installed

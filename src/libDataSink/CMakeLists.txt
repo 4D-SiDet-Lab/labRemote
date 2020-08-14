@@ -22,3 +22,5 @@ else()
   message("skipping InfluxDBSink due to missing influxdb-cpp")
 endif()
 
+set_target_properties(DataSink PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS DataSink)

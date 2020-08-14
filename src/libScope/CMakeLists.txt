@@ -23,3 +23,6 @@ target_link_libraries(Scope PRIVATE Com Utils ${LIBPICO_LIBRARIES})
 
 # Tell rest of labRemote that the library exists
 set(libScope_FOUND TRUE PARENT_SCOPE)
+
+set_target_properties(Scope PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS Scope)

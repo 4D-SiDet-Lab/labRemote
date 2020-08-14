@@ -14,3 +14,6 @@ target_include_directories(EquipConf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Tell rest of labRemote that the library exists
 set(libEquipConf_FOUND TRUE PARENT_SCOPE)
+
+set_target_properties(EquipConf PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS EquipConf)
