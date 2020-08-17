@@ -47,7 +47,7 @@ Requirements for JSON (used by libPS and libEquipConf):
 
 Python bindings are built via the `_labRemote` target which is enabled by the cmake flag `-DUSE_PYTHON=on`. This will put a `.so` file in `${BUILD}/lib/` that can be directly used in python. As such, it requires the Python libraries to be findable (e.g. `python3-devel` is installed). For example, after building with `make`, while inside the build directory,
 
-```
+```shell
 PYTHONPATH=lib/:$PYTHONPATH python3
 Python 3.6.8 (default, Aug  7 2019, 17:28:10)
 [GCC 4.8.5 20150623 (Red Hat 4.8.5-39)] on linux
@@ -81,15 +81,27 @@ For now, the following classes are supported:
       - TTIMX180TPPs
       - TTITSX1820PPs
     - PowerSupplyChannel
+  - libDataSink
+  - libChiller
+  - libDevCom
+    - ClimateSensor
+    - I2CCom
+
+
 
 ## Requirements/Installing
 
 Note that in every shell, python needs to be able to find the built shared-object files to dynamically load the python bindings. Make sure you export the `PYTHONPATH` as shown below and/or described in the `make` output.
 
-```
+```shell
 yum install python3-devel
 cmake3 -DUSE_PYTHON=on
 make
 export PYTHONPATH=/home/<username>/<directoryToLabRemote>/build/lib:$PYTHONPATH
 python3 -c "import _labRemote as labRemote"
+```
+
+Note that one can choose to install only labRemote via pip:
+```shell
+pip install git+https://gitlab.cern.ch/berkeleylab/labRemote.git@devel
 ```
