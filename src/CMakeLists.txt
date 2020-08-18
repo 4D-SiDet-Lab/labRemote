@@ -27,11 +27,12 @@ find_package( libftdi1 )
 # Find libmpsse
 find_package ( libmpsse )
 
-if ( (${LIBFTDI_FOUND}) AND (${LIBMPSSE_FOUND}) )
+if ( (${LIBFTDI1_FOUND}) AND (${LIBMPSSE_FOUND}) )
+  message("Enabling FTDI and MPSSE support")
   set(ENABLE_FTDI 1)
 else()
   message("Disabling FTDI code due to missing libftdi1 or libmpsse")
-  message(" libftdi1 = ${LIBFTDI_FOUND}")
+  message(" libftdi1 = ${LIBFTDI1_FOUND}")
   message(" libmpsse = ${LIBMPSSE_FOUND}")
 endif()
 
