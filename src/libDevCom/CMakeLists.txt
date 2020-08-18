@@ -67,11 +67,11 @@ if ( ${ENABLE_FTDI} )
     I2CFTDICom.cpp
     )
 
-  target_include_directories (DevCom PRIVATE ${LIBFTDI_INCLUDE_DIR} ${LIBMPSSE_INCLUDE_DIR} )
-  target_link_libraries (DevCom PRIVATE ${LIBFTDI_LIBRARIES} ${LIBMPSSE_LIBRARIES} )
+  target_include_directories (DevCom PRIVATE ${LIBFTDI1_INCLUDE_DIR} ${LIBMPSSE_INCLUDE_DIR} )
+  target_link_libraries (DevCom PRIVATE ${LIBFTDI1_LIBRARIES} ${LIBMPSSE_LIBRARIES} )
 else()
   message("skipping FTDICom due to missing libftdi1 or libmpsse")
-  message(" libftdi1 = ${LIBFTDI_FOUND}")
+  message(" libftdi1 = ${LIBFTDI1_FOUND}")
   message(" libmpsse = ${LIBMPSSE_FOUND}")
 endif()
 
