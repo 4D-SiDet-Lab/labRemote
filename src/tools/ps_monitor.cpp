@@ -6,6 +6,8 @@
 #include <string>
 #include <thread>
 
+#include <signal.h>
+
 #include "Logger.h"
 #include "EquipConf.h"
 #include "DataSinkConf.h"
@@ -19,13 +21,16 @@ std::string channelName;
 std::string sinkName;
 //---------------
 
+bool quit=false;
+void cleanup(int signum)
+{ quit=true; }
 
 void usage(char *argv[])
 {
   std::cerr << "Usage: " << argv[0] << " configfile.json datasinkName channelname" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
-  std::cerr << " -t, --time        Time between measurements (ms)" << std::endl;
+  std::cerr << " -t, --time        Milliseconds between measurements (default: " << tsleep << ")" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "" << std::endl;
@@ -85,7 +90,10 @@ int main(int argc, char*argv[])
   logger(logDEBUG) << " Config file: " << configFile;
   logger(logDEBUG) << " sink name: " << sinkName;
   logger(logDEBUG) << " PS channel: " << channelName;
-  
+
+  // Register interrupt for cleanup
+  signal(SIGINT, cleanup);
+
   // Create sink
   DataSinkConf ds;
   ds.setHardwareConfig(configFile);
@@ -101,7 +109,8 @@ int main(int argc, char*argv[])
   logger(logDEBUG) << "Configuring power-supply.";
   std::shared_ptr<PowerSupplyChannel> PS = hw.getPowerSupplyChannel(channelName);
 
-  while(true)
+  sink->setTag("Channel", channelName);
+  while(!quit)
     {
       sink->startMeasurement("powersupply", std::chrono::system_clock::now());
       sink->setField("Voltage", PS->measureVoltage());
