@@ -9,6 +9,8 @@
 
 #include "DataSinkRegistry.h"
 
+using json = nlohmann::json;
+
 ////////////////////
 // Configuration
 ////////////////////

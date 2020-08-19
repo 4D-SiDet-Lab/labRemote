@@ -11,8 +11,6 @@
 
 #include "ICom.h"
 
-using json = nlohmann::json;
-
 /** Factory for discovering hardware resources and instantiate/configure controllers. 
  *
  * Valid JSON hardware config file is made up of two blocks:
@@ -35,7 +33,7 @@ public:
   /** Constructor
    * @param hardwareConfig JSON object with list of hardware sources and options
    */ 
-  EquipConf(const json& hardwareConfig);
+  EquipConf(const nlohmann::json& hardwareConfig);
 
   ~EquipConf();
 
@@ -47,19 +45,19 @@ public:
   /** Set input hardware list file
    * @param hardwareConfig input JSON object with list of hardware resources and options
    */
-  void setHardwareConfig(const json& hardwareConfig);
+  void setHardwareConfig(const nlohmann::json& hardwareConfig);
 
   /** Get device JSON configuration 
       @param label device name
       @return device JSON configuration (by reference)
    */  
-  json getDeviceConf(const std::string& label);
+  nlohmann::json getDeviceConf(const std::string& label);
 
   /** Get channel JSON configuration 
       @param label channel name
       @return channel JSON configuration (by reference)
    */  
-  json getChannelConf(const std::string& label);
+  nlohmann::json getChannelConf(const std::string& label);
   
   /** @} */
 
@@ -91,8 +89,8 @@ public:
   
 private:
 
-  /// JSON file with hardware list and options (see example input-hw.json file for syntax)
-  json m_hardwareConfig;
+  /// JSON file with hardware list and options (see example input-hw.nlohmann::json file for syntax)
+  nlohmann::json m_hardwareConfig;
 
   /// Stored handles of IPowerSupply pointers created
   std::unordered_map<std::string, std::shared_ptr<IPowerSupply>> m_listPowerSupply;
@@ -108,7 +106,7 @@ private:
    *
    * \param communication JSON object containing
    */
-  std::shared_ptr<ICom> createCommunication(const json& config) const;
+  std::shared_ptr<ICom> createCommunication(const nlohmann::json& config) const;
 };
 
 #endif

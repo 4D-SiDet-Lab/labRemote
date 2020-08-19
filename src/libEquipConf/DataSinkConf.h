@@ -8,11 +8,7 @@
 
 #include "IDataSink.h"
 
-using json = nlohmann::json;
-
-/** Factory for discovering data sink resources and instantiate/configure them.
- * 
- * This class has Python bindings.
+/** Factory for discovering data sink resources and instantiate/configure them. 
  *
  * Valid JSON config file contains the follow blocks:
  *  - datasink: type of measurement format (i.e. ConsoleSink)
@@ -33,7 +29,7 @@ public:
   /** Constructor
    * @param hardwareConfig JSON object with list of datasink sources and options
    */ 
-  DataSinkConf(const json& hardwareConfig);
+  DataSinkConf(const nlohmann::json& hardwareConfig);
 
   ~DataSinkConf();
 
@@ -45,13 +41,13 @@ public:
   /** Set input hardware list file
    * @param hardwareConfig input JSON object with list of datasink resources and options
    */
-  void setHardwareConfig(const json& hardwareConfig);
+  void setHardwareConfig(const nlohmann::json& hardwareConfig);
 
   /** Get device JSON configuration 
       @param label data sink name
       @return data sink JSON configuration (by reference)
    */  
-  json getDataSinkConf(const std::string& label);
+  nlohmann::json getDataSinkConf(const std::string& label);
   
   /** @} */
 
@@ -73,8 +69,8 @@ public:
   
 private:
 
-  /// JSON file with hardware list and options (see example input-hw.json file for syntax)
-  json m_hardwareConfig;
+  /// JSON file with hardware list and options (see example input-hw.nlohmann::json file for syntax)
+  nlohmann::json m_hardwareConfig;
 
   /// Stored handles of IDataSink pointers created
   std::unordered_map<std::string, std::shared_ptr<IDataSink>> m_listDataSink;
