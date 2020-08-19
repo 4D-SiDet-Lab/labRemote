@@ -7,8 +7,10 @@
 
 #include "PowerSupplyRegistry.h"
 #include "ComRegistry.h"
+#include "Logger.h"
 
 #include "Logger.h"
+using json = nlohmann::json;
 
 ////////////////////
 // Configuration
