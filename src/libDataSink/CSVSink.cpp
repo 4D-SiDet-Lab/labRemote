@@ -1,4 +1,5 @@
 #include "CSVSink.h"
+#include "Logger.h"
 
 #include <algorithm>
 #include <iostream>
@@ -109,13 +110,15 @@ void CSVSink::startMeasurement(const std::string& measurement, std::chrono::time
 
   std::string fileName = m_directory+"/"+m_measurement+".csv";
 
-  // Check if file exists
-  std::ifstream rfile;
-  rfile.open(fileName);
-  m_fileExist = !(rfile.fail());
-  rfile.close();
+  // Check if this file already exists, as we are appending to it and we
+  // want to know (later) if we need to writ the CSV format header (since
+  // we assume that the already existing data format (the column fields) are the same (!!!!)
+  std::ifstream tmp_file(fileName, std::ios_base::out); // open for read will not be good if the file does not exist
+  bool file_already_exists = tmp_file.good();
+  m_header_written = file_already_exists; // here is our assumption on the data format and appending to file
+  tmp_file.close();
 
-  // Open CSV file
+  // Open CSV file, appending to it
   m_ofile.open (fileName, std::ios_base::app);
   if (!(m_ofile.is_open()))
     throw std::runtime_error("Could not open file: "+fileName);
@@ -158,13 +161,12 @@ void CSVSink::setField(const std::string& name, double value)
 
 void CSVSink::recordPoint()
 {
-  //
   // Print the header
-  if(!(m_fileExist))
-    { // First time recording point in CSV file, print header
-      printHeader(m_ofile);
-    }
- 
+  if(!m_header_written)
+  {
+    printHeader(m_ofile);
+  }
+
   // Print timestamp
   m_ofile << m_timestamp;
 
@@ -213,6 +215,9 @@ void CSVSink::recordPoint()
 	m_ofile << m_fieldsDouble[field];
     }
   m_ofile << std::endl;
+
+  // flush the output so that it is written to disk immediately
+  m_ofile.flush();
 
   m_finalSchema=true;
 }
@@ -293,4 +298,5 @@ void CSVSink::printHeader(std::ofstream& ofile)
       ofile << "," << field;
     }
   ofile << std::endl;
+  m_header_written = true;
 }

@@ -125,8 +125,8 @@ private:
   // Currently performing a measurement
   bool m_inMeasurement=false;
 
-  // File exists
-  bool m_fileExist;
+  // Whether or not the field header has been written
+  bool m_header_written;
 
   //
   // Data store for fields
