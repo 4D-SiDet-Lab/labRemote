@@ -11,7 +11,7 @@
 
 #include "ICom.h"
 
-/** Factory for discovering hardware resources and instantiate/configure controllers. 
+/** \brief Factory for discovering hardware resources and instantiate/configure controllers. 
  *
  * Valid JSON hardware config file is made up of two blocks:
  *  - devices: physical devices registered in a registry

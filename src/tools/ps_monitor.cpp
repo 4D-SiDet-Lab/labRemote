@@ -18,7 +18,7 @@
 uint32_t tsleep = 10;
 std::string configFile;
 std::string channelName;
-std::string sinkName;
+std::string streamName;
 //---------------
 
 bool quit=false;
@@ -27,7 +27,7 @@ void cleanup(int signum)
 
 void usage(char *argv[])
 {
-  std::cerr << "Usage: " << argv[0] << " configfile.json datasinkName channelname" << std::endl;
+  std::cerr << "Usage: " << argv[0] << " configfile.json datastreamName channelname" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -t, --time        Milliseconds between measurements (default: " << tsleep << ")" << std::endl;
@@ -83,12 +83,12 @@ int main(int argc, char*argv[])
     }
 
   configFile =argv[optind++];
-  sinkName = argv[optind++];
+  streamName = argv[optind++];
   channelName=argv[optind++];
 
   logger(logDEBUG) << "Settings:";
   logger(logDEBUG) << " Config file: " << configFile;
-  logger(logDEBUG) << " sink name: " << sinkName;
+  logger(logDEBUG) << " stream name: " << streamName;
   logger(logDEBUG) << " PS channel: " << channelName;
 
   // Register interrupt for cleanup
@@ -97,9 +97,9 @@ int main(int argc, char*argv[])
   // Create sink
   DataSinkConf ds;
   ds.setHardwareConfig(configFile);
-  std::shared_ptr<IDataSink> sink = ds.getDataSink(sinkName);
+  std::shared_ptr<IDataSink> stream = ds.getDataStream(streamName);
 
-  sink->setTag("Channel", channelName);
+  stream->setTag("Channel", channelName);
 
   //
   // Create hardware database
@@ -109,14 +109,14 @@ int main(int argc, char*argv[])
   logger(logDEBUG) << "Configuring power-supply.";
   std::shared_ptr<PowerSupplyChannel> PS = hw.getPowerSupplyChannel(channelName);
 
-  sink->setTag("Channel", channelName);
+  stream->setTag("Channel", channelName);
   while(!quit)
     {
-      sink->startMeasurement("powersupply", std::chrono::system_clock::now());
-      sink->setField("Voltage", PS->measureVoltage());
-      sink->setField("Current", PS->measureCurrent());
-      sink->recordPoint();
-      sink->endMeasurement();
+      stream->startMeasurement("powersupply", std::chrono::system_clock::now());
+      stream->setField("Voltage", PS->measureVoltage());
+      stream->setField("Current", PS->measureCurrent());
+      stream->recordPoint();
+      stream->endMeasurement();
       std::this_thread::sleep_for(std::chrono::milliseconds(tsleep));
     }
 

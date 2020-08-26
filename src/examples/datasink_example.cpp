@@ -13,13 +13,13 @@
 
 //------ SETTINGS
 std::string configFile;
-std::string sinkName;
+std::string streamName;
 //---------------
 
 
 void usage(char *argv[])
 {
-  std::cerr << "Usage: " << argv[0] << " configfile.json sinkName" << std::endl;
+  std::cerr << "Usage: " << argv[0] << " configfile.json streamName" << std::endl;
   std::cerr << "" << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -d, --debug       Enable more verbose printout, use multiple for increased debug level" << std::endl;
@@ -70,16 +70,16 @@ int main(int argc, char*argv[])
     }
 
   configFile =argv[optind++];
-  sinkName   =argv[optind++];
+  streamName =argv[optind++];
 
   logger(logDEBUG) << "Settings:";
   logger(logDEBUG) << " Config file: " << configFile;
-  logger(logDEBUG) << " Sink name: " << sinkName;
+  logger(logDEBUG) << " Stream name: " << streamName;
 
-  // Crease sink
+  // Crease stream
   DataSinkConf ds;
   ds.setHardwareConfig(configFile);
-  std::shared_ptr<IDataSink> sink = ds.getDataSink(sinkName);
+  std::shared_ptr<IDataSink> stream = ds.getDataStream(streamName);
 
   //
   // Measurement loop
@@ -88,24 +88,24 @@ int main(int argc, char*argv[])
   std::mt19937 gen{rd()};
 
   std::normal_distribution<> d0{20,1};
-  sink->setTag("location","room");
+  stream->setTag("location","room");
   for(uint32_t i=0;i<4;i++)
     {
-      sink->startMeasurement("climate", std::chrono::system_clock::now());
-      sink->setField("temperature", d0(gen));
-      sink->recordPoint();
-      sink->endMeasurement();
+      stream->startMeasurement("climate", std::chrono::system_clock::now());
+      stream->setField("temperature", d0(gen));
+      stream->recordPoint();
+      stream->endMeasurement();
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
 
-  sink->setTag("location","fridge");  
+  stream->setTag("location","fridge");  
   std::normal_distribution<> d1{0,1};
   for(uint32_t i=0;i<4;i++)
     {
-      sink->startMeasurement("climate", std::chrono::system_clock::now());
-      sink->setField("temperature", d1(gen));
-      sink->recordPoint();
-      sink->endMeasurement();
+      stream->startMeasurement("climate", std::chrono::system_clock::now());
+      stream->setField("temperature", d1(gen));
+      stream->recordPoint();
+      stream->endMeasurement();
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
   

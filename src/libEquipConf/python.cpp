@@ -28,5 +28,7 @@ void register_equipconf(py::module& m){
     .def("setHardwareConfig", (void (DataSinkConf::*)(const std::string&)) &DataSinkConf::setHardwareConfig)
     .def("setHardwareConfig", (void (DataSinkConf::*)(const nl::json&)) &DataSinkConf::setHardwareConfig)
     .def("getDataSinkConf", &DataSinkConf::getDataSinkConf)
-    .def("getDataSink", &DataSinkConf::getDataSink);
+    .def("getDataSink", &DataSinkConf::getDataSink)
+    .def("getDataStreamConf", &DataSinkConf::getDataStreamConf)
+    .def("getDataStream", &DataSinkConf::getDataStream);
 }
