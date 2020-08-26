@@ -2,6 +2,7 @@ add_library(DataSink SHARED)
 target_sources(DataSink
   PRIVATE
   IDataSink.cpp
+  CombinedSink.cpp
   ConsoleSink.cpp
   CSVSink.cpp
   DataSinkRegistry.cpp

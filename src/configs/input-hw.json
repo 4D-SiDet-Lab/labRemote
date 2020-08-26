@@ -11,7 +11,7 @@
             "sinktype": "CSVSink",
             "directory": "myOutputData"
         },
-    "db": {
+	"db": {
             "sinktype": "InfluxDBSink",
             "host": "127.0.0.1",
             "port": 8086,
@@ -21,6 +21,14 @@
 	    "precision": 5
         }
     },
+    "datastreams":{
+	"PowerSupplies":{
+	    "sinks": ["Console", "db"]
+	},
+	"Climate":{
+	    "sinks": ["Console"]
+	},
+    }
     "devices": {
 	"PS" : {
 	    "hw-type": "PS",

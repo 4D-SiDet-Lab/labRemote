@@ -5,6 +5,7 @@
 #include "nlohmann/json.hpp"
 
 #include "IDataSink.h"
+#include "CombinedSink.h"
 #include "ConsoleSink.h"
 #include "CSVSink.h"
 #include "InfluxDBSink.h"
@@ -329,7 +330,10 @@ void register_datasink(py::module& m){
     .def("setField", (void (IDataSink::*)(const std::string&, double)) &IDataSink::setField)
     .def("recordPoint", &IDataSink::recordPoint)
     .def("endMeasurement", &IDataSink::endMeasurement);
- 
+
+  py::class_<CombinedSink, PyDataSink<CombinedSink>, IDataSink, std::shared_ptr<CombinedSink>>(m, "CombinedSink")
+    .def(py::init<const std::string &>())
+    .def("addSink", &CombinedSink::addSink);
   py::class_<ConsoleSink, PyDataSink<ConsoleSink>, IDataSink, std::shared_ptr<ConsoleSink>>(m, "ConsoleSink")
     .def(py::init<const std::string &>());
   py::class_<CSVSink, PyDataSink<CSVSink>, IDataSink, std::shared_ptr<CSVSink>>(m, "CSVSink")
