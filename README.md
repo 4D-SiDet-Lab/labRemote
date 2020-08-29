@@ -7,7 +7,7 @@ the submodules after making a clone of the labRemote repository. You need to
 especially update the submodules if you switch to a different branch (ie: `devel`).
 
 ```shell
-git submodule update --init --recusrive
+git submodule update --init --recursive
 ```
 
 ## Commiting code
