@@ -34,6 +34,15 @@ class ConsoleSink : public IDataSink
 public:
   ConsoleSink(const std::string& name);
 
+  //! \brief Reads the output configuration from a JSON object.
+  /**
+   * See an example in `src/configs/input-hw.json`.
+   *
+   * Valid keys:
+   *  - `column_witdth`: Width of each column in characters
+   *
+   * * \param config JSON configuration
+   */
   virtual void setConfiguration(const nlohmann::json& config);
   virtual void init();
 
