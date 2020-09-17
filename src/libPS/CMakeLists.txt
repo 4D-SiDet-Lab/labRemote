@@ -9,6 +9,7 @@ target_sources(PS
   AgilentE364xAPs.cpp
   AgilentE3631APs.cpp
   AgilentE3634APs.cpp
+  AgilentE3648APs.cpp
   DT54xxPs.cpp  
   SorensenPs.cpp
   RigolDP832.cpp
