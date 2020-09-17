@@ -9,6 +9,7 @@
 #include "AgilentE3631APs.h"
 #include "AgilentE364xAPs.h"
 #include "AgilentE3634APs.h"
+#include "AgilentE3648APs.h"
 
 #include "Bk16XXPs.h"
 #include "DT54xxPs.h"
@@ -360,6 +361,9 @@ void register_ps(py::module& m){
     .def(py::init<const std::string &>());
 
   py::class_<AgilentE3634APs, AgilentPs, std::shared_ptr<AgilentE3634APs>>(m, "AgilentE3634APs")
+    .def(py::init<const std::string &>());
+
+  py::class_<AgilentE3648APs, AgilentPs, std::shared_ptr<AgilentE3648APs>>(m, "AgilentE3648APs")
     .def(py::init<const std::string &>());
 
   py::class_<Bk16XXPs, PyPS<Bk16XXPs>, IPowerSupply, std::shared_ptr<Bk16XXPs>>(m, "Bk16XXPs")
