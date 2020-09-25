@@ -17,8 +17,10 @@ target_sources(PS
   Keithley24XX.cpp
   Keithley22XX.cpp
   RS_HMPXXXX.cpp
-  TTIMX180TPPs.cpp
-  TTITSX1820PPs.cpp
+  TTIPs.cpp
+  TTIXXXTPPs.cpp
+  TTIXXXDPPs.cpp
+  TTIXXXSPPs.cpp
   Bk16XXPs.cpp
 
   )
