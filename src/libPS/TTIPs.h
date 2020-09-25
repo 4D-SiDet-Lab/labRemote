@@ -1,12 +1,5 @@
-#ifndef TTITSX1820PPS_H
-#define TTITSX1820PPS_H
-
-// ####################
-// TTi Power supply
-// Author: Neha Santpur
-// Date: Sep 2018
-// Notes: Assuming Prologix GPIB to USB
-// ###################
+#ifndef TTIPS_H
+#define TTIPS_H
 
 #include <chrono>
 #include <memory>
@@ -16,20 +9,16 @@
 
 #include "SerialCom.h"
 
-/** \brief TTi TSX1820P
+/** \brief TTi PSUs
  *
- * Implementation for the TTi TSX1820P power supply.
+ * Implementation for TTi power supplies.
  *
- * [Progamming Manual](http://resources.aimtti.com/manuals/TSX-P_Instruction_Manual-Iss16.pdf)
- *
- * Other TTi power supplies might be supported too, but
- * have not been checked.
  */
-class TTITSX1820PPs : public IPowerSupply
+class TTIPs : public IPowerSupply
 {
 public:
-  TTITSX1820PPs(const std::string& name);
-  ~TTITSX1820PPs() =default;
+  TTIPs(const std::string& name, std::vector<std::string> models={}, unsigned nChannels=0);
+  ~TTIPs() =default;
 
   /** \name Communication
    * @{
@@ -74,6 +63,9 @@ public:
   virtual double measureVoltage(unsigned channel = 0);
 
   /** @} */
+
+ private: 
+  uint m_nchan;
 };
 
 #endif

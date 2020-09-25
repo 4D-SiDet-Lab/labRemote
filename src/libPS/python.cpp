@@ -9,7 +9,6 @@
 #include "AgilentE3631APs.h"
 #include "AgilentE364xAPs.h"
 #include "AgilentE3634APs.h"
-#include "AgilentE36300APs.h"
 
 #include "Bk16XXPs.h"
 #include "DT54xxPs.h"
@@ -19,8 +18,9 @@
 #include "RS_HMPXXXX.h"
 #include "RigolDP832.h"
 #include "SorensenPs.h"
-#include "TTIMX180TPPs.h"
-#include "TTITSX1820PPs.h"
+#include "TTIXXXSPPs.h"
+#include "TTIXXXDPPs.h"
+#include "TTIXXXTPPs.h"
 
 namespace py = pybind11;
 namespace nl = nlohmann;
@@ -363,9 +363,6 @@ void register_ps(py::module& m){
   py::class_<AgilentE3634APs, AgilentPs, std::shared_ptr<AgilentE3634APs>>(m, "AgilentE3634APs")
     .def(py::init<const std::string &>());
 
-  py::class_<AgilentE36300APs, AgilentPs, std::shared_ptr<AgilentE36300APs>>(m, "AgilentE36300APs")
-    .def(py::init<const std::string &>());
-
   py::class_<Bk16XXPs, PyPS<Bk16XXPs>, IPowerSupply, std::shared_ptr<Bk16XXPs>>(m, "Bk16XXPs")
     .def(py::init<const std::string &>());
 
@@ -410,10 +407,13 @@ void register_ps(py::module& m){
     .def(py::init<const std::string &>());
 
 
-  py::class_<TTIMX180TPPs, PyPS<TTIMX180TPPs>, IPowerSupply, std::shared_ptr<TTIMX180TPPs>>(m, "TTIMX180TPPs")
+  py::class_<TTIXXXTPPs, PyPS<TTIXXXTPPs>, IPowerSupply, std::shared_ptr<TTIXXXTPPs>>(m, "TTIXXXTPPs")
     .def(py::init<const std::string &>());
 
-  py::class_<TTITSX1820PPs, PyPS<TTITSX1820PPs>, IPowerSupply, std::shared_ptr<TTITSX1820PPs>>(m, "TTITSX1820PPs")
+  py::class_<TTIXXXDPPs, PyPS<TTIXXXDPPs>, IPowerSupply, std::shared_ptr<TTIXXXDPPs>>(m, "TTIXXXDPPs")
+    .def(py::init<const std::string &>());
+
+  py::class_<TTIXXXSPPs, PyPS<TTIXXXSPPs>, IPowerSupply, std::shared_ptr<TTIXXXSPPs>>(m, "TTIXXXSPPs")
     .def(py::init<const std::string &>());
 
   py::class_<PowerSupplyChannel, std::shared_ptr<PowerSupplyChannel>>(m, "PowerSupplyChannel")
