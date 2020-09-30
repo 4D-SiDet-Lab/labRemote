@@ -59,18 +59,24 @@ class MPSSEChip
         * \param protocol Serial communication protocol required (see `Protocol`).
         * \param speed Clock rate for the synchronous communication (see `Speed`).
         * \param endianness Whether the devices expects MSB or LSB first in data transmission (see `Endianness`).
-        * \param vendor_id USB device vendor ID of the device to open serial communication with.
-        * \param product_id USB device product ID of the device to open serial communication with.
+        * \param vendor_id USB device vendor ID of the device to open communication with.
+        * \param product_id USB device product ID of the device to open communication with.
+	* \param description Product description used to identify device to open communication with (leave blank for none).
+	* \param serial Serial number used to identify device to open communication with (leave blank for none).
         *
         * The default behavior, with `vendor_id` and `product_id` both equal to `-1` tells the constructor
         * to attempt communication with the first FTDI USB device found. If both `vendor_id` and
         * `product_id` are non-negative, then the `MPSSEChip` constructor will attempt to
         * establish communication with the FTDI USB device with the given `vendor_id` and `product_id`.
+	*
+	* The product description and serial number can be used in a manner similar to the vendor and product ID's, with empty
+	* string disabling their check.
+	*
         * Running `lsusb` at the command line lists the possible USB devices on your machine (along with their
         * vendor and product IDs).
         */
         MPSSEChip(Protocol protocol, Speed speed, Endianness endianness,
-                    int vendor_id = -1, int product_id = -1);
+                    int vendor_id = -1, int product_id = -1, const std::string& description = "", const std::string& serial = "");
 
         //! \brief `MPSSEChip` destructor, closes the `mpsse_context` and USB device.
         ~MPSSEChip();

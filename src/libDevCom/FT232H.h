@@ -18,11 +18,18 @@
 
 #include "MPSSEChip.h"
 
+//! \brief MPSSE control of the FT232H chip
+/**
+ * [Specificatons](https://www.ftdichip.com/Support/Documents/DataSheets/ICs/DS_FT232H.pdf)
+ *
+ * Vendor ID: 0x0403
+ * Product ID: 0x6014
+ */
 class FT232H : public MPSSEChip
 {
     public:
         FT232H(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed, MPSSEChip::Endianness endianness,
-            int vendor_id = 0x0403, int product_id = 0x6014);
+            const std::string& description = "", const std::string& serial = "");
 
     private:
 
