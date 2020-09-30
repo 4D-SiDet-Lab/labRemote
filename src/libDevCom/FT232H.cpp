@@ -4,6 +4,6 @@
 #include "Logger.h"
 
 FT232H::FT232H(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed, MPSSEChip::Endianness endianness,
-            int vendor_id, int product_id) :
-    MPSSEChip(protocol, speed, endianness, vendor_id, product_id)
+            const std::string& description, const std::string& serial) :
+    MPSSEChip(protocol, speed, endianness, 0x0403, 0x6014, description, serial)
 {}

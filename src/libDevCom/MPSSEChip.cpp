@@ -15,7 +15,7 @@ extern "C" {
 #include <tuple> // std::get<>
 
 MPSSEChip::MPSSEChip(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed, MPSSEChip::Endianness endianness,
-        int vendor_id, int product_id)
+        int vendor_id, int product_id, const std::string& description, const std::string& serial)
 {
     logger(logDEBUG) << "Initializing MPSSEChip with (protocol, speed, endianness)=("
                         << protocol2str(protocol)
@@ -67,12 +67,12 @@ MPSSEChip::MPSSEChip(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed, MPSSE
         }
         logger(logDEBUG) << "Opening FTDI device at 0x" << std::hex << vendor_id << ":0x" << product_id;
 
-        // opens the specific USB device with VID = vendor_id and PID = product_id
+        // opens the specific USB device with VID = vendor_id and PID = product_id and serial number = serial
         // NOTE: we specify IFACE_A since on FT232H there is only one interface,
         //       but on other FTDI MPPSE may have several
         // Open(...) is defined in libmpsse
         if((m_mpsse = Open(vendor_id, product_id, mode, static_cast<int>(speed),
-                    end, IFACE_A, NULL, NULL)) == NULL || !m_mpsse->open)
+                    end, IFACE_A, (!description.empty())?description.c_str():NULL, (!serial.empty())?serial.c_str():NULL )) == NULL || !m_mpsse->open)
             throw ComIOException("Failed to open MPSSE device");
     }
     else

@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <math.h>
 
+#include "FT232H.h"
 #include "I2CFTDICom.h"
 #include "Logger.h"
 #include "SHT85.h"
@@ -14,7 +15,8 @@
 int main(int argc, char*argv[])
 {
 #ifdef FTDI
-  std::shared_ptr<I2CCom> i2c=std::make_shared<I2CFTDICom>(0x44);
+  std::shared_ptr<MPSSEChip> ftdi=std::make_shared<FT232H>(MPSSEChip::Protocol::I2C, MPSSEChip::Speed::ONE_HUNDRED_KHZ, MPSSEChip::Endianness::MSBFirst);
+  std::shared_ptr<I2CCom> i2c=std::make_shared<I2CFTDICom>(ftdi, 0x44);
 #else
   std::shared_ptr<TextSerialCom> TC(new TextSerialCom("/dev/ttyACM0", B9600));
   TC->setTermination("\r\n");
