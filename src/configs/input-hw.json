@@ -27,8 +27,8 @@
 	},
 	"Climate":{
 	    "sinks": ["Console"]
-	},
-    }
+	}
+    },
     "devices": {
 	"PS" : {
 	    "hw-type": "PS",

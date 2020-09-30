@@ -90,6 +90,14 @@ build:
     - cmake3 ..
     - make
 
+validate_json:
+  image: centos:7
+  stage: build
+  before_script:
+    - yum -y install yajl
+  script:
+    - json_verify  < src/configs/input-hw.json
+
 package_image:
   stage: package
   image:
