@@ -19,8 +19,16 @@ CSVSink::CSVSink(const std::string& name)
 
 void CSVSink::setConfiguration(const nlohmann::json& config)
 {
+  // check if directory is specified 
+  auto iter = config.find("directory");
+  if (iter == config.end())
+    {
+      throw std::runtime_error("Need to specify directory for CSV sink");
+    }
+
   for (const auto &kv : config.items())
     {
+
       if(kv.key()=="directory")
         {
           m_directory=kv.value();

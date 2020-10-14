@@ -24,7 +24,7 @@ public:
   //! \brief Configure file sink based on JSON object
   /**
    * Valid keys:
-   *  - `directory`: output directory where files are saved
+   *  - directory: output directory where files are saved (required)
    *
    * \param config JSON configuration
    */
