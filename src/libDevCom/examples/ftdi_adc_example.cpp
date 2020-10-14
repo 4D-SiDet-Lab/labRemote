@@ -12,7 +12,7 @@
 
 int main(int argc, char* argv[])
 {
-#ifndef FTDI
+#ifndef FTDI_ENABLED
     std::cerr << "FTDI support is not enabled." << std::endl;
     return 1;
 #else

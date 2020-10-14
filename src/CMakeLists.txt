@@ -25,15 +25,24 @@ endif()
 find_package( libftdi1 )
 
 # Find libmpsse
-find_package ( libmpsse )
+find_package( libmpsse )
+
+# Find lusb-1.0
+find_package( libusb-1.0 )
 
 if ( (${LIBFTDI1_FOUND}) AND (${LIBMPSSE_FOUND}) )
   message("Enabling FTDI and MPSSE support")
   set(ENABLE_FTDI 1)
+  add_definitions(-DFTDI_ENABLED)
 else()
   message("Disabling FTDI code due to missing libftdi1 or libmpsse")
   message(" libftdi1 = ${LIBFTDI1_FOUND}")
   message(" libmpsse = ${LIBMPSSE_FOUND}")
+endif()
+
+if (${LIBUSB_1_FOUND})
+    set(ENABLE_USB 1)
+    add_definitions(-DLIBUSB_ENABLED)
 endif()
 
 # Find nlohmann json or use integrated one
