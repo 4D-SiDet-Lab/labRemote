@@ -7,6 +7,14 @@ if ( ${ENABLE_FTDI} )
   target_link_libraries(ftdi_setidentity PRIVATE Utils ${LIBFTDI1_LIBRARIES})
 endif()
 
+# ftdi_list
+if ( ${ENABLE_FTDI} )
+  add_executable(ftdi_list)
+  target_sources(ftdi_list PRIVATE ftdi_list.cpp)
+  target_include_directories(ftdi_list PRIVATE ${LIBFTDI1_INCLUDE_DIR})
+  target_link_libraries(ftdi_list PRIVATE Utils ${LIBFTDI1_LIBRARIES} -lusb-1.0)
+endif()
+
 #
 # powersupply
 add_executable(powersupply)

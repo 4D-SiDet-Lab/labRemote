@@ -12,6 +12,8 @@
 #include "Logger.h"
 using json = nlohmann::json;
 
+using json = nlohmann::json;
+
 ////////////////////
 // Configuration
 ////////////////////
