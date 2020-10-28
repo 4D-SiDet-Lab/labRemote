@@ -22,9 +22,11 @@ target_sources(DevCom
   ClimateSensor.cpp
   #BME280.cpp
   HIH6130.cpp
+  HIH4000.cpp
   SHT85.cpp
   Si7021.cpp  
   NTCSensor.cpp
+  PtSensor.cpp
 
   DACDevice.cpp
   DAC5571.cpp
