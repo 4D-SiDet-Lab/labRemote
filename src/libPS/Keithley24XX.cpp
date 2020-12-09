@@ -48,8 +48,8 @@ void Keithley24XX::turnOff(unsigned channel)
 bool Keithley24XX::isOn(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
-  return m_com->sendreceive(":OUTPUT?")=="1";
+  // search for substring in case value is returned with a terminator
+  return m_com->sendreceive(":OUTPUT?").find("1") == 0;
 }
 
 std::string Keithley24XX::identify()

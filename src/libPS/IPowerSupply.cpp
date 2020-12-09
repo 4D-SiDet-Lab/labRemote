@@ -59,6 +59,21 @@ std::vector<std::string> IPowerSupply::getListOfModels()
   return m_models;
 }
 
+void IPowerSupply::turnOnAll()
+{
+  logger(logWARNING) << "turnOnAll() not implemented for this PS.";
+}
+
+void IPowerSupply::turnOffAll()
+{
+  logger(logWARNING) << "turnOffAll() not implemented for this PS.";
+}
+
+bool IPowerSupply::isOn(unsigned channel)
+{
+  logger(logWARNING) << "isOn() not implemented for this PS.";
+}
+
 void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
 {
   logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";

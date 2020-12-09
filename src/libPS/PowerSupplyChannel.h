@@ -67,6 +67,12 @@ public:
    * Warning: Not all power supplies support per-channel on/off control.
    */
   void turnOff();
+  
+  /** Check whether an output channel is enabled. 
+   *
+   * Warning: Not all power supplies support per-channel on/off check.
+   */
+  bool isOn();
 
   /** @} */
 
