@@ -1,4 +1,5 @@
 #include "Wire.h"
+#include "devcomuino.h"
 
 const unsigned int MAXARGS=5;
 const unsigned int MAXBYTES=16;
@@ -91,32 +92,14 @@ void cmdHELP()
 void cmdADC(int channel)
 {
   float V;
-  switch(channel)
-    {
-    case 0:
-      V=analogRead(A0);
-      break;
-    case 1:
-      V=analogRead(A1);
-      break;
-    case 2:
-      V=analogRead(A2);
-      break;
-    case 3:
-      V=analogRead(A3);
-      break;
-    case 4:
-      V=analogRead(A4);
-      break;
-    case 5:
-      V=analogRead(A5);
-      break;
-    default:
-      Serial.println("ERR invalid channel");
-      break;
-  }
 
-  Serial.println(V);
+  if (channel < sizeof(analog_pins)) {
+    V=analogRead(analog_pins[channel]);
+    Serial.println(V);
+  }
+  else {
+    Serial.println("ERR invalid channel");
+  }
 }
 
 //
