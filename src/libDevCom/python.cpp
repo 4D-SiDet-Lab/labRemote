@@ -11,13 +11,17 @@
 #include "I2CCom.h"
 #include "I2CDevCom.h"
 #include "I2CDevComuino.h"
+
+#include "DeviceCalibration.h"
+#include "ADCDevice.h"
+#include "ADCDevComuino.h"
+
 #include "PCA9548ACom.h"
 #ifdef FTDI
   #include "I2CFTDICom.h"
 #endif
 
 #include "TextSerialCom.h"
-#include "I2CCom.h"
 
 namespace py = pybind11;
 
@@ -123,6 +127,14 @@ public:
             float,
             Sensor,
             pressure
+        );
+    }
+    float getRntc(float Vout) {
+        PYBIND11_OVERLOAD(
+            float,
+            Sensor,
+            getRntc,
+            Vout
         );
     }
 };
@@ -356,7 +368,6 @@ public:
     }
 };
 
-
 template <class Com = I2CDevCom> class PyCom : public Com {
 public:
     using Com::Com;
@@ -525,6 +536,106 @@ public:
     }
 };
 
+class PyDeviceCalibration : public DeviceCalibration {
+public:
+    using DeviceCalibration::DeviceCalibration;
+    double calibrate(int32_t counts) override {
+        PYBIND11_OVERLOAD_PURE(
+            double,
+            DeviceCalibration,
+            calibrate,
+            counts
+        );
+    }
+    int32_t uncalibrate(double value) override {
+        PYBIND11_OVERLOAD_PURE(
+            int32_t,
+            DeviceCalibration,
+            uncalibrate,
+            value
+        );
+    }   
+};
+
+template <class ADC = ADCDevice> class PyADC : public ADC {
+public:
+    using ADC::ADC;
+
+    void setCalibration(std::shared_ptr<DeviceCalibration> calibration) {
+        PYBIND11_OVERLOAD(
+            void,
+            ADC,
+            setCalibration,
+            calibration
+        );
+    }
+
+    void setCalibration(uint8_t ch, std::shared_ptr<DeviceCalibration> calibration) {
+        PYBIND11_OVERLOAD(
+            void,
+            ADC,
+            setCalibration,
+            ch,
+            calibration
+        );
+    }
+    
+    double read() {
+        PYBIND11_OVERLOAD(
+            double,
+            ADC,
+            read
+        );
+    }
+    
+    double read(uint8_t ch) {
+        PYBIND11_OVERLOAD(
+            double,
+            ADC,
+            read,
+            ch
+        );
+    }
+    
+    void read(const std::vector<uint8_t>& chs, std::vector<double>& data) {
+        PYBIND11_OVERLOAD(
+            void,
+            ADC,
+            read,
+            chs,
+            data
+        );
+    }
+    
+    int32_t readCount() override {
+        PYBIND11_OVERLOAD_PURE(
+            int32_t,
+            ADC,
+            readCount
+        );
+    }
+    
+    int32_t readCount(uint8_t ch) override {
+        PYBIND11_OVERLOAD_PURE(
+            int32_t,
+            ADC,
+            readCount,
+            ch
+        );
+    }
+
+    void readCount(const std::vector<uint8_t>& chs, std::vector<int32_t>& data) override {
+        PYBIND11_OVERLOAD_PURE(
+            void,
+            ADC,
+            readCount,
+            chs,
+            data
+        );
+    }
+};
+
+
 void register_devcom(py::module& m) {
   py::class_<ClimateSensor, PyClimateSensor, std::shared_ptr<ClimateSensor>>(m, "ClimateSensor")
     .def(py::init<>())
@@ -537,7 +648,8 @@ void register_devcom(py::module& m) {
     .def("dewPoint", &ClimateSensor::dewPoint);
  
   py::class_<NTCSensor, PySensor<NTCSensor>, ClimateSensor, std::shared_ptr<NTCSensor>>(m, "NTCSensor")
-    .def(py::init<uint8_t, std::shared_ptr<TextSerialCom>, float, float, float, float, float>());
+    .def(py::init<uint8_t, std::shared_ptr<ADCDevice>, bool, float, float, float, bool, float>())
+    .def(py::init<uint8_t, std::shared_ptr<ADCDevice>, bool, float, float, float, bool, float, float>());
   
   py::class_<Si7021, PySensor<Si7021>, ClimateSensor, std::shared_ptr<Si7021>>(m, "Si7021")
     .def(py::init<std::shared_ptr<I2CCom>>());
@@ -581,6 +693,28 @@ void register_devcom(py::module& m) {
   
   py::class_<I2CDevComuino, PyCom<I2CDevComuino>, I2CCom, std::shared_ptr<I2CDevComuino>>(m, "I2CDevComuino")
     .def(py::init<uint8_t, std::shared_ptr<TextSerialCom>>());
+
+  py::class_<DeviceCalibration, PyDeviceCalibration, std::shared_ptr<DeviceCalibration>>(m, "DeviceCalibration")
+    .def(py::init<>())
+    .def("calibrate", &DeviceCalibration::calibrate)
+    .def("uncalibrate", &DeviceCalibration::uncalibrate);
+    
+  py::class_<ADCDevice, PyADC<ADCDevice>, std::shared_ptr<ADCDevice>>(m, "ADCDevice")
+    .def(py::init<std::shared_ptr<DeviceCalibration>>())
+    .def("setCalibration", (void (ADCDevice::*)(std::shared_ptr<DeviceCalibration> calibration)) &ADCDevice::setCalibration)
+    .def("setCalibration", (void (ADCDevice::*)(uint8_t ch, std::shared_ptr<DeviceCalibration> calibration)) &ADCDevice::setCalibration)
+    .def("read", (double (ADCDevice::*)()) &ADCDevice::read)
+    .def("read", (double (ADCDevice::*)(uint8_t ch)) &ADCDevice::read)
+    .def("read", (void (ADCDevice::*)(const std::vector<uint8_t>& chs, std::vector<double>& data)) &ADCDevice::read)
+    .def("readCount", (int32_t (ADCDevice::*)()) &ADCDevice::readCount)
+    .def("readCount", (int32_t (ADCDevice::*)(uint8_t ch)) &ADCDevice::readCount)
+    .def("readCount", (void (ADCDevice::*)(const std::vector<uint8_t>& chs, std::vector<int32_t>& data)) &ADCDevice::readCount);
+  
+  py::class_<ADCDevComuino, PyADC<ADCDevComuino>, ADCDevice, std::shared_ptr<ADCDevComuino>>(m, "ADCDevComuino")
+    .def(py::init<double, std::shared_ptr<TextSerialCom>>())
+    .def("readCount", (int32_t (ADCDevComuino::*)()) &ADCDevComuino::readCount)
+    .def("readCount", (int32_t (ADCDevComuino::*)(uint8_t ch)) &ADCDevComuino::readCount)
+    .def("readCount", (void (ADCDevComuino::*)(const std::vector<uint8_t>& chs, std::vector<int32_t>& data)) &ADCDevComuino::readCount);
   
 #ifdef FTDI
   py::class_<I2CFTDICom, PyCom<I2CFTDICom>, I2CCom, std::shared_ptr<I2CFTDICom>>(m, "I2CFTDICom")

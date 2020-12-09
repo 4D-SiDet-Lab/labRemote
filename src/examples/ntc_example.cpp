@@ -1,6 +1,7 @@
 #include "TextSerialCom.h"
 #include "NTCSensor.h"
 #include "Logger.h"
+#include "ADCDevComuino.h"
 #include <iostream>
 #include <getopt.h>
 #include <chrono>
@@ -16,22 +17,25 @@ float voltage=5.0;
 // The pin on the Arduino connected to the NTC
 uint8_t pin=0;
 // The address of the device port connected to the Arduino
-std::string device=""; 
+std::string port=""; 
 // Resistance of resistor in voltage divider
 float Rvdiv=10000.0;
-// The total voltage across the voltage divider
-float V=5.0;
 
 // Information specific to the NTC
 // Part number: 103KT1608
 // See https://www.datasheets360.com/pdf/6686957959228959166
 // ---------------------------------------------------------
 // Reference temperature in Kelvin
-float refTemp=298.15;
+float Tref=298.15;
 // Resistance at reference temperature in ohms
 float Rref=10000.0;
 // B value for NTC in Kelvin
 float Bntc=3435;
+
+// TDKNTCG103JF103FTDS Steinhart-Hart coefficients
+float A = 0.8676453371787721e-3;
+float B = 2.541035850140508e-4;
+float C = 1.868520310774293e-7;
 
 void usage(char *argv[])
 {
@@ -85,7 +89,7 @@ int main(int argc, char* argv[])
         }
 	break;
       case 'a':
-	device = optarg;
+	port = optarg;
 	break;
       case 'r':
 	try
@@ -114,21 +118,26 @@ int main(int argc, char* argv[])
       }
   }
 
-  if(device=="") {
+  if(port=="") {
       std::cerr << "No device port specified for the Arduino. Aborting." <<std::endl;
       usage(argv);
       return 1;
   }
 
-  logger(logDEBUG) << "Device port: " << device;
+  logger(logDEBUG) << "Device port: " << port;
   logger(logDEBUG) << "Pin: " << (int)pin;
 
-  std::shared_ptr<TextSerialCom> com = std::make_shared<TextSerialCom>(device,B9600);
+  std::shared_ptr<TextSerialCom> com = std::make_shared<TextSerialCom>(port,B9600);
   com->setTermination("\r\n");
   com->setTimeout(5);
   com->init();
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+  
+  // create Arduino as ADC device
+  std::shared_ptr<ADCDevice> dev(new ADCDevComuino(voltage,com));
 
-  NTCSensor sensor(pin, com, refTemp, Rref, Bntc, Rvdiv, V);
+  NTCSensor sensor(pin, dev, false, Tref, Rref, Bntc, false, Rvdiv, voltage); // read voltage drop over Rdiv, using beta formula for temperature conversion
+  //NTCSensor sensor(pin, dev, true, A, B, C, true, Rvdiv, voltage); // read voltage drop over NTC, using Steinhart-Hart for temperature conversion
   sensor.init();
 
   while (true)
