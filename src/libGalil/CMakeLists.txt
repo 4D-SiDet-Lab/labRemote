@@ -10,18 +10,14 @@ if ( NOT "${LIBGCLIB_FOUND}" )
 endif()
 
 #
-# Prepare the library  
+# Prepare the library
 add_library(Galil SHARED)
 target_sources(Galil
   PRIVATE
   arrays.cpp
   gclibo.cpp
   )
-if(APPLE)
-  target_link_libraries(Galil /Applications/gclib/dylib/gclib.0.dylib /Applications/gclib/dylib/gclibo.0.dylib)
-else()
-  target_link_libraries(Galil gclib gclibo ${ZLIB_LIBRARIES} )
-endif()
+target_link_libraries(Galil ${LIBGCLIB_LIBRARIES} ${zlib_libraries} )
 
 # Tell rest of labRemote that the library exists
 set(libGalil_FOUND TRUE PARENT_SCOPE)
