@@ -107,11 +107,14 @@ int main(int argc, char** argv)
   std::shared_ptr<ADCDevice> dev(new ADCDevComuino(1.,sc));
 
   // create NTC
-  std::shared_ptr<NTCSensor> ntc(new NTCSensor(1, sc, 298.15, 10e3, 3435.0, 18e3, 5.0));
+  std::shared_ptr<NTCSensor> ntc(new NTCSensor(1, dev, 298.15, 10e3, 3435.0, 18e3));
+  ntc->init();
   // create Pt1000
   std::shared_ptr<PtSensor> pt(new PtSensor(0, dev, 1.e3, 3.9083e-3, -5.775e-7, 970.0));
+  pt->init();
   // create HIH4000
   std::shared_ptr<HIH4000> hum(new HIH4000(2, dev, std::static_pointer_cast<ClimateSensor>(pt)));
+  hum->init();
 
   // Create sink
   DataSinkConf ds;
