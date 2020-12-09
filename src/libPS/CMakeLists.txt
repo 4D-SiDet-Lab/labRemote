@@ -11,12 +11,13 @@ target_sources(PS
   AgilentE3631APs.cpp
   AgilentE3634APs.cpp
   AgilentE36300APs.cpp
-  DT54xxPs.cpp  
+  DT54xxPs.cpp
   SorensenPs.cpp
   RigolDP832.cpp
   Keithley24XX.cpp
   Keithley22XX.cpp
-  RS_HMPXXXX.cpp
+  RS_HMP4040.cpp
+  RS_HMP2020.cpp
   TTIPs.cpp
   TTIXXXTPPs.cpp
   TTIXXXDPPs.cpp

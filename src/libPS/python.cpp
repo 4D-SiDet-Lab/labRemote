@@ -15,7 +15,8 @@
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
 #include "PowerSupplyChannel.h"
-#include "RS_HMPXXXX.h"
+#include "RS_HMP4040.h"
+#include "RS_HMP2020.h"
 #include "RigolDP832.h"
 #include "SorensenPs.h"
 #include "TTIXXXSPPs.h"
@@ -395,7 +396,10 @@ void register_ps(py::module& m){
     .def(py::init<const std::string &>());
 
 
-  py::class_<RS_HMPXXXX, SCPIPs, std::shared_ptr<RS_HMPXXXX>>(m, "RS_HMPXXXX")
+  py::class_<RS_HMP4040, SCPIPs, std::shared_ptr<RS_HMP4040>>(m, "RS_HMP4040")
+    .def(py::init<const std::string &>());
+
+  py::class_<RS_HMP2020, SCPIPs, std::shared_ptr<RS_HMP2020>>(m, "RS_HMP2020")
     .def(py::init<const std::string &>());
 
 
