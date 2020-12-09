@@ -81,11 +81,33 @@ public:
         channel
       );
     }
+    void turnOnAll() override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        turnOnAll,
+      );
+    }
     void turnOff(unsigned channel = 0) override {
       PYBIND11_OVERLOAD_PURE(
         void,
         IPowerSupply,
         turnOff,
+        channel
+      );
+    }
+    void turnOffAll() override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        turnOffAll,
+      );
+    }
+    bool isOn(unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        bool,
+        IPowerSupply,
+        isOn,
         channel
       );
     }
@@ -320,7 +342,11 @@ void register_ps(py::module& m){
     .def("identify", &IPowerSupply::identify)
     .def("turnOn", &IPowerSupply::turnOn,
          py::arg("channel") = 0)
+    .def("turnOnAll", &IPowerSupply::turnOnAll)
     .def("turnOff", &IPowerSupply::turnOff,
+         py::arg("channel") = 0)
+    .def("turnOffAll", &IPowerSupply::turnOffAll)
+    .def("isOn", &IPowerSupply::isOn,
          py::arg("channel") = 0)
     .def("setCurrentLevel", &IPowerSupply::setCurrentLevel,
          py::arg("current"), py::arg("channel") = 0)
@@ -392,28 +418,31 @@ void register_ps(py::module& m){
     .def(py::init<const std::string &>());
 
   py::class_<Keithley24XX, PyPS<Keithley24XX>, IPowerSupply, std::shared_ptr<Keithley24XX>>(m, "Keithley24XX")
-    .def(py::init<const std::string &>());
-
+    .def(py::init<const std::string &>())
+    .def("isOn", &Keithley24XX::isOn);
 
   py::class_<RS_HMPXXXX, SCPIPs, std::shared_ptr<RS_HMPXXXX>>(m, "RS_HMPXXXX")
     .def(py::init<const std::string &>());
 
-
   py::class_<RigolDP832, SCPIPs, std::shared_ptr<RigolDP832>>(m, "RigolDP832")
     .def(py::init<const std::string &>());
-
 
   py::class_<SorensenPs, PyPS<SorensenPs>, IPowerSupply, std::shared_ptr<SorensenPs>>(m, "SorensenPs")
     .def(py::init<const std::string &>());
 
+  py::class_<TTIPs, PyPS<TTIPs>, IPowerSupply, std::shared_ptr<TTIPs>>(m, "TTIPs")
+    .def(py::init<const std::string &>())
+    .def("turnOnAll", &TTIPs::turnOnAll)
+    .def("turnOffAll", &TTIPs::turnOffAll)
+    .def("isOn", &TTIPs::isOn);
 
-  py::class_<TTIXXXTPPs, PyPS<TTIXXXTPPs>, IPowerSupply, std::shared_ptr<TTIXXXTPPs>>(m, "TTIXXXTPPs")
+  py::class_<TTIXXXTPPs, PyPS<TTIXXXTPPs>, TTIPs, std::shared_ptr<TTIXXXTPPs>>(m, "TTIXXXTPPs")
     .def(py::init<const std::string &>());
 
-  py::class_<TTIXXXDPPs, PyPS<TTIXXXDPPs>, IPowerSupply, std::shared_ptr<TTIXXXDPPs>>(m, "TTIXXXDPPs")
+  py::class_<TTIXXXDPPs, PyPS<TTIXXXDPPs>, TTIPs, std::shared_ptr<TTIXXXDPPs>>(m, "TTIXXXDPPs")
     .def(py::init<const std::string &>());
 
-  py::class_<TTIXXXSPPs, PyPS<TTIXXXSPPs>, IPowerSupply, std::shared_ptr<TTIXXXSPPs>>(m, "TTIXXXSPPs")
+  py::class_<TTIXXXSPPs, PyPS<TTIXXXSPPs>, TTIPs, std::shared_ptr<TTIXXXSPPs>>(m, "TTIXXXSPPs")
     .def(py::init<const std::string &>());
 
   py::class_<PowerSupplyChannel, std::shared_ptr<PowerSupplyChannel>>(m, "PowerSupplyChannel")
@@ -425,6 +454,7 @@ void register_ps(py::module& m){
     .def("program", &PowerSupplyChannel::program)
     .def("turnOn", &PowerSupplyChannel::turnOn)
     .def("turnOff", &PowerSupplyChannel::turnOff)
+    .def("isOn", &PowerSupplyChannel::isOn)
     .def("setCurrentLevel", &PowerSupplyChannel::setCurrentLevel)
     .def("getCurrentLevel", &PowerSupplyChannel::getCurrentLevel)
     .def("setCurrentProtect", &PowerSupplyChannel::setCurrentProtect)

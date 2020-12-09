@@ -42,12 +42,30 @@ void TTIPs::turnOn(unsigned channel)
   m_com->send("OP"+std::to_string(channel)+" 1");
 }
 
+void TTIPs::turnOnAll()
+{
+  m_com->send("OPALL 1");
+}
+
 void TTIPs::turnOff(unsigned channel)
 {
   if(channel<1 || channel > m_nchan)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
   m_com->send("OP"+std::to_string(channel)+" 0");
+}
+
+void TTIPs::turnOffAll()
+{
+  m_com->send("OPALL 0");
+}
+
+bool TTIPs::isOn(unsigned channel)
+{
+  if(channel<1 || channel > m_nchan)
+    throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+  // search for substring because value is returned with a <RESPONSE MESSAGE TERMINATOR>
+  return m_com->sendreceive("OP" + std::to_string(channel) + "?").find("1") == 0;
 }
 
 void TTIPs::setCurrentLevel(double cur, unsigned channel)

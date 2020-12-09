@@ -111,10 +111,22 @@ public:
    */
   virtual void turnOn(unsigned channel = 0) = 0;
 
+  /** Turn on all channels of the power supply. 
+   */
+  virtual void turnOnAll();
+
   /** \brief Turn off power supply
    * @param channel channel, if any
    */
   virtual void turnOff(unsigned channel = 0) = 0;
+
+  /** Turn off all channels of the power supply. 
+   */
+  virtual void turnOffAll();
+  
+  /** Check whether an output channel is enabled. 
+   */
+  virtual bool isOn(unsigned channel = 0);
 
   /** @} */
   
