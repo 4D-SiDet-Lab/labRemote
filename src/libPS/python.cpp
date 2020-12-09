@@ -4,6 +4,7 @@
 #include <pybind11/stl.h>
 
 #include "IPowerSupply.h"
+#include "PowerSupplyRegistry.h"
 #include "SCPIPs.h"
 #include "AgilentPs.h"
 #include "AgilentE3631APs.h"
@@ -433,4 +434,6 @@ void register_ps(py::module& m){
     .def("getVoltageLevel", &PowerSupplyChannel::getVoltageLevel)
     .def("setVoltageProtect", &PowerSupplyChannel::setVoltageProtect)
     .def("measureVoltage", &PowerSupplyChannel::measureVoltage);
+
+  m.def("listPowerSupply", &EquipRegistry::listPowerSupply);
 }

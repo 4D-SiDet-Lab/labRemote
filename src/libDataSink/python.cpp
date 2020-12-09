@@ -5,6 +5,7 @@
 #include "nlohmann/json.hpp"
 
 #include "IDataSink.h"
+#include "DataSinkRegistry.h"
 #include "CombinedSink.h"
 #include "ConsoleSink.h"
 #include "CSVSink.h"
@@ -341,4 +342,6 @@ void register_datasink(py::module& m){
   py::class_<InfluxDBSink, PyDataSink<InfluxDBSink>, IDataSink, std::shared_ptr<InfluxDBSink>>(m, "InfluxDBSink")
     .def(py::init<const std::string &>())
     .def("setPrecision", &InfluxDBSink::setPrecision);
+
+  m.def("listDataSink", &EquipRegistry::listDataSink);
 }
