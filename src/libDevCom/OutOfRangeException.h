@@ -5,7 +5,7 @@
 
 #include "ComException.h"
 
-class OutOfRangeException : ComException
+class OutOfRangeException : public ComException
 {
 public:
   OutOfRangeException(uint32_t ch, uint32_t minCh, uint32_t maxCh);
