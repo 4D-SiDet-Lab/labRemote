@@ -2,10 +2,15 @@
 
 #include <cmath>
 #include <fstream>
+#include <stdexcept>
 
 FileCalibration::FileCalibration(const std::string& path)
 {
   std::ifstream fh(path);
+  if(!fh.good()) {
+    throw std::runtime_error("Provided file (" + path + ") is bad, it could not be found or opened");
+  }
+
   // Read header
   std::string dummy;
   std::getline(fh, dummy);
