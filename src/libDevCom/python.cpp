@@ -3,6 +3,7 @@
 
 #include "ClimateSensor.h"
 #include "NTCSensor.h"
+#include "HTS221.h"
 #include "Si7021.h"
 #include "SHT85.h"
 #include "HIH6130.h"
@@ -647,13 +648,15 @@ void register_devcom(py::module& m) {
     .def("pressure", &ClimateSensor::pressure)
     .def("dewPoint", &ClimateSensor::dewPoint);
  
-  py::class_<NTCSensor, PySensor<NTCSensor>, ClimateSensor, std::shared_ptr<NTCSensor>>(m, "NTCSensor")
-    .def(py::init<uint8_t, std::shared_ptr<ADCDevice>, bool, float, float, float, bool, float>())
-    .def(py::init<uint8_t, std::shared_ptr<ADCDevice>, bool, float, float, float, bool, float, float>());
-  
+  py::class_<NTCSensor, PySensor<NTCSensor>, ClimateSensor, std::shared_ptr<NTCSensor>>(m, "NTCSensor");
+
+  py::class_<HTS221, PySensor_w_status<HTS221>, ClimateSensor, std::shared_ptr<HTS221>>(m, "HTS221")
+    .def(py::init<std::shared_ptr<I2CCom>>())
+    .def("status", &HTS221::status);
+
   py::class_<Si7021, PySensor<Si7021>, ClimateSensor, std::shared_ptr<Si7021>>(m, "Si7021")
     .def(py::init<std::shared_ptr<I2CCom>>());
-  
+
   py::class_<SHT85, PySensor_w_status<SHT85>, ClimateSensor, std::shared_ptr<SHT85>>(m, "SHT85")
     .def(py::init<std::shared_ptr<I2CCom>>())
     .def("status", &SHT85::status);
