@@ -1,5 +1,5 @@
-#ifndef RS_HMPXXXX_H
-#define RS_HMPXXXX_H
+#ifndef RS_HMP4040_H
+#define RS_HMP4040_H
 
 #include <chrono>
 #include <memory>
@@ -17,11 +17,11 @@
  * Others in the HMP series (HMP2020, HMP2030, HMP4030 and HMP4040) might
  * be also supported, but have not been tested.
  */
-class RS_HMPXXXX : public SCPIPs
+class RS_HMP4040 : public SCPIPs
 {
 public:
-  RS_HMPXXXX(const std::string& name);
-  ~RS_HMPXXXX() =default;
+  RS_HMP4040(const std::string& name);
+  ~RS_HMP4040() =default;
 
 };
 
