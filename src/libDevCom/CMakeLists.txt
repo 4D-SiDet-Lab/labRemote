@@ -19,6 +19,8 @@ target_sources(DevCom
   ChecksumException.cpp
   OutOfRangeException.cpp
 
+  CalibratedDevice.cpp
+
   ClimateSensor.cpp
   #BME280.cpp
   HIH6130.cpp
@@ -48,6 +50,9 @@ target_sources(DevCom
 
   MuxDevice.cpp
   PGA11x.cpp
+
+  Potentiometer.cpp
+  AD5245.cpp
 
   AMAC.cpp
 

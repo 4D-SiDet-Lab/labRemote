@@ -5,7 +5,7 @@
 
 #include "ComException.h"
 
-class NotSupportedException : ComException
+class NotSupportedException : public ComException
 {
 public:
   NotSupportedException(const std::string& msg);
