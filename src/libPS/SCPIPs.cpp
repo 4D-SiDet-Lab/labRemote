@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Logger.h"
+#include "StringUtils.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
@@ -110,6 +111,7 @@ void SCPIPs::send(const std::string& cmd)
 {
   m_com->send(cmd);
   std::string opcreply=m_com->sendreceive("*OPC?");
+  utils::rtrim(opcreply);
   if(opcreply!="1")
     throw std::runtime_error("SCPI command not completed");
 }
