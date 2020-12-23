@@ -6,13 +6,13 @@
 #include <cmath>
 
 MCP3425::MCP3425(Resolution bit_res, ConversionMode conv_mode, Gain gain, std::shared_ptr<I2CCom> com)
-  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,gain),
+  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,static_cast<int>(gain)),
 						  (uint16_t)pow(2,bit_res - 1))),
     m_resolution(bit_res), m_conv_mode(conv_mode), m_gain(gain), m_com(com)
 { }
 
 MCP3425::MCP3425(std::shared_ptr<I2CCom> com)
-  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,Gain::x1),
+  : ADCDevice(std::make_shared<LinearCalibration>(2.048/pow(2,static_cast<int>(Gain::x1)),
 						    (uint16_t)pow(2,Resolution::bit16 - 1))),
     m_resolution(Resolution::bit16), m_conv_mode(ConversionMode::Shot), m_gain(Gain::x1), m_com(com)
 { }

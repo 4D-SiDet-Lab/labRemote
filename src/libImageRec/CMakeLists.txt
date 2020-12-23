@@ -20,9 +20,9 @@ if ( ${OpenCV_FOUND} AND ${OpenCV_xfeatures2d_FOUND} )
   # Tell rest of labRemote that the library exists
   set(libImageRec_FOUND TRUE)
 else()
-  message("Disabling libImageRec due to missing dependencies")
-  message(" OpenCV = ${OpenCV_FOUND}")
-  message(" OpenCV-xfeatures2d = ${OpenCV_xfeatures2d_FOUND}")
+  message(STATUS "Disabling libImageRec due to missing dependencies:")
+  message(STATUS "  OpenCV_FOUND = ${OpenCV_FOUND}")
+  message(STATUS "  OpenCV-xfeatures2d = ${OpenCV_xfeatures2d_FOUND}")
 
   set(libImageRec_FOUND FALSE)
 endif()

@@ -79,7 +79,7 @@ void SPIDevCom::write_block(const std::vector<uint8_t>& data)
   msgs[0].len = data.size();
 
   if (ioctl(m_fh, SPI_IOC_MESSAGE(1), &msgs) < 0)
-    throw ComIOException(std::string("SPIDevCom write_reg32 failed: ")+std::strerror(errno));
+    throw ComIOException(std::string("SPIDevCom write_block failed: ")+std::strerror(errno));
 }
 
 uint32_t SPIDevCom::read_reg32(uint32_t address)
@@ -149,5 +149,5 @@ void SPIDevCom::read_block(std::vector<uint8_t>& data)
   msgs[0].len = data.size();
 
   if (ioctl(m_fh, SPI_IOC_MESSAGE(1), &msgs) < 0)
-    throw ComIOException(std::string("SPIDevCom read_reg16 failed: ")+std::strerror(errno));
+    throw ComIOException(std::string("SPIDevCom read_block failed: ")+std::strerror(errno));
 }

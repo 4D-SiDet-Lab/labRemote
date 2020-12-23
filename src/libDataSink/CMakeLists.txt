@@ -20,7 +20,7 @@ if( ${INFLUXDBCPP_FOUND} )
     )
   target_include_directories (DataSink PRIVATE ${INFLUXDBCPP_INCLUDE_DIR})
 else()
-  message("skipping InfluxDBSink due to missing influxdb-cpp")
+  message(STATUS "Skipping InfluxDBSink due to missing influxdb-cpp")
 endif()
 
 set_target_properties(DataSink PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
