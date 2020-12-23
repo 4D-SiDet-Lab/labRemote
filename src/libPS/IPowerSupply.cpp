@@ -72,6 +72,7 @@ void IPowerSupply::turnOffAll()
 bool IPowerSupply::isOn(unsigned channel)
 {
   logger(logWARNING) << "isOn() not implemented for this PS.";
+  return false;
 }
 
 void IPowerSupply::setCurrentProtect(double cur, unsigned channel)

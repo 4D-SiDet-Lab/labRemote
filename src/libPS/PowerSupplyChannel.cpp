@@ -54,7 +54,7 @@ void PowerSupplyChannel::turnOff()
 { m_ps->turnOff(m_channel); }
 
 bool PowerSupplyChannel::isOn()
-{ m_ps->isOn(m_channel); }
+{ return m_ps->isOn(m_channel); }
 
 void PowerSupplyChannel::setCurrentLevel(double cur)
 { m_ps->setCurrentLevel(cur, m_channel); }  
