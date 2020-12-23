@@ -11,6 +11,7 @@
 #include "FT232H.h"
 #include "I2CFTDICom.h"
 #endif
+#include "Logger.h"
 
 #include "HIH6130.h"
 
@@ -18,7 +19,7 @@
 
 int main(int argc, char* argv[]) {
 #ifndef FTDI
-  std::cerr << "FTDI support not enabled." << std::endl;
+  logger(logERROR) << "FTDI support not enabled.";
   return -1;
 #else 
   // Initialize I2C (for DAC comm)
@@ -38,7 +39,7 @@ int main(int argc, char* argv[]) {
       tempsensor.read();
 
       // Save the data
-      std::cout << time << "\t" << tempsensor.status() << "\t" << tempsensor.humidity() << "\t" << tempsensor.temperature() << std::endl;
+      logger(logINFO) << time << "\t" << tempsensor.status() << "\t" << tempsensor.humidity() << "\t" << tempsensor.temperature();
     }
 
 #endif

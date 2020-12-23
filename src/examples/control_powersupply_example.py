@@ -1,50 +1,80 @@
-import labRemote
-import argparse
+from labRemote import ps, ec
+
+from argparse import ArgumentParser
+from pathlib import Path
+import sys
 import logging
-
 logging.basicConfig()
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("control_powersupply_example")
 
-def main(configFile, channelName):
-    logger.debug(f"Settings:\nConfig file: {configFile}\nPS channel: {channelName}")
-    hw = labRemote.ec.EquipConf()
-    hw.setHardwareConfig(configFile)
+def control_powersupply_example(config_file, channel_name) :
 
-    logger.debug("Configuring power-supply.")
-    PS = hw.getPowerSupplyChannel(channelName)
+    ##
+    ## print the user input
+    ##
+    logger.info("Settings:")
+    logger.info(f" Configuration file : {config_file}")
+    logger.info(f" Channel name       : {channel_name}")
 
-    logger.debug("Program power-supply.")
-    PS.program()
+    ##
+    ## setup the hw
+    ##
+    equip_config = ec.EquipConf()
+    try :
+        equip_config.setHardwareConfig(config_file)
+    except :
+        logger.error("Unable to load hardware configuration")
+        sys.exit(1)
 
-    logger.debug("Sending command to power-supply.")
-    logger.info("Program")
-    PS.program()
-    logger.info("Turn ON")
-    PS.turnOn()
-    logger.info(f"Voltage: {PS.measureVoltage()}\nCurrent: {PS.measureCurrent()}")
+    ##
+    ## get the requested power supply channel
+    ##
+    ps_channel = hw.getPowerSupplyChannel(channel_name)
+    if ps_channel is None :
+        logger.error(f"Unable to get power supply channel \"{channel_name}\"")
+        sys.exit(1)
 
-    Agilent = PS.getPowerSupply()
-    if not isinstance(Agilent, labRemote.ps.AgilentPs):
-        logger.warning("The power supply is not an Agilent, can't execute the required action")
-    else:
-        logger.info("Switch off beeping for Agilent PS")
-        Agilent.beepOff()
+    ##
+    ## do some programming control and measurement actions
+    ##
+    logger.info(f"Program channel \"{channel_name}\"")
+    ps_channel.program()
 
-    logger.info("Turn OFF")
-    PS.turnOff()
+    logger.info(f"Turn on channel \"{channel_name}\"")
+    ps_channel.turnOn()
 
-    logger.info("All done")
-    return 0
+    logger.info(f"Channel \"{channel_name}\" measurements:")
+    logger.info(f"  Voltage: {ps_channel.measureVoltage()}")
+    logger.info(f"  Current: {ps_channel.measureCurrent()}")
+
+    ##
+    ## Agilent-specific stuff
+    ##
+    agilent = ps_channel.getPowerSupply()
+    if not isinstance(agilent, ps.AgilentPs) :
+        logger.warning("The power supply is not an Agilent power supply")
+    else :
+        logger.info("Switch off beeping for Agilent powersupply")
+        agilent.beepOff()
+
+    logger.info(f"Turning of channel \"{channel_name}\"")
+    ps_channel.turnOff()
+
+    logger.info("Done!")
 
 if __name__ == "__main__":
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument('configfile', type=str)
-    parser.add_argument('channelname', type=str)
-    parser.add_argument('-d','--debug', help='Enable more verbose printout, use multiple for increased debug level', action='store_true')
+    parser = ArgumentParser(description = "Powersupply control example")
+    parser.add_argument("config-file", type = str,
+        help = "labRemote JSON configuration file for the power supply device"
+    )
+    parser.add_argument("channel-name", type = str,
+        help = "Powersupply channel to control"
+    )
     args = parser.parse_args()
 
-    if args.debug:
-      logger.setLevel(logging.DEBUG)
-
-    main(args.configfile, args.channelname)
+    config = Path(args.config_file)
+    if not config.exists() or not config.is_file() :
+        logger.error(f"Provided configuration file \"{args.config_file}\" could not be found")
+        sys.exit(1)
+    control_powersupply_example(args.config_file, args.channel_name)

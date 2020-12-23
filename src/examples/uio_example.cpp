@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "UIOCom.h"
+#include "Logger.h"
 #include "ComIOException.h"
 
 void print_help()
@@ -81,12 +82,12 @@ int main(int argc, char* argv[])
 	  unsigned int address=std::stoul(argv[optind+1], nullptr, 0);
 
 	  unsigned int read=uio->read_reg32(address);
-	  std::cout << "0x" << std::hex << std::setw(8) << std::setfill('0') << read << std::endl;
+	  logger(logINFO) << "0x" << std::hex << std::setw(8) << std::setfill('0') << read;
 	}
     } 
   catch(const ComIOException& e)
     {
-      std::cout << "ERROR: " << e.what() << std::endl;
+      logger(logERROR) << "ComIOException: " << e.what();
     }
   return 0;
 }

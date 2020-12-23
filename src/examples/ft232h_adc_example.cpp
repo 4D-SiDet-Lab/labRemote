@@ -1,19 +1,19 @@
 //std/stl
-#include <iostream>
 #include <memory> // shared_ptr, unique_ptr
 #include <stdint.h>
 
 //labremote
+#include "Logger.h"
 #include "AD799X.h"
-#ifdef FTDI
+#ifdef ENABLE_FTDI
 #include "FT232H.h"
 #include "I2CFTDICom.h"
 #endif
 
 int main(int argc, char* argv[])
 {
-#ifndef FTDI_ENABLED
-    std::cerr << "FTDI support is not enabled." << std::endl;
+#ifndef ENABLE_FTDI
+    logger(logERROR) << "FTDI support is not enabled.";
     return 1;
 #else
 
@@ -25,11 +25,11 @@ int main(int argc, char* argv[])
         ft232 = std::make_shared<FT232H>(MPSSEChip::Protocol::I2C
                                         ,MPSSEChip::Speed::FOUR_HUNDRED_KHZ
                                         ,MPSSEChip::Endianness::MSBFirst);
-        std::cout << "Iniialized MPSSE: " << ft232->to_string() << std::endl;
+        logger(logINFO) << "Initialized MPSSE: " << ft232->to_string();
     }
     catch(std::exception& e)
     {
-        std::cout << "Failed to initialize MPSSE: " << e.what() << std::endl;
+        logger(logERROR) << "Failed to initialized MPSSE: " << e.what();
         return 1;
     }
 
@@ -44,12 +44,12 @@ int main(int argc, char* argv[])
     uint8_t vddd_chan = 0; // Channel 0 on ADC0 samples VDDD
     uint8_t ntc_chan = 6; // Channel 6 on ADC1 amples the NTC
 
-    std::cout << "------------------" << std::endl;
+    logger(logINFO) << "------------------";
     for(size_t i = 0; i < 10; i++)
     {
-        std::cout << "[" << i << "] VDD = " << adc0->read(vddd_chan) << ", NTC = " << adc1->read(ntc_chan) <<  std::endl;
+        logger(logINFO) << "[" << i << "] VDD = " << adc0->read(vddd_chan) << ", NTC = " << adc1->read(ntc_chan);
     }
-    std::cout << "------------------" << std::endl;
+    logger(logINFO) << "------------------";
 
     return 0;
 #endif // FTDI

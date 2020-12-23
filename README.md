@@ -13,6 +13,9 @@
  * [Contributing to labRemote](#contributing-to-labremote)
  * [Creating New labRemote Based Projects](#creating-new-projects)
  * [Python Bindings](#python-bindings)
+   * [Requirements for Python Bindings](#requirements-for-python-bindings)
+   * [Installation with pip](#installation-with-pip)
+   * [How to use the Python bindings](#how-to-use-the-python-bindings)
 
 <!---------------------------------------------------------------------------->
 <!---------------------------------------------------------------------------->
@@ -126,27 +129,60 @@ An example `labRemote-app` is provided for by [ExampleLabRemoteProject](https://
 <!---------------------------------------------------------------------------->
 # Python Bindings
 
-`python` bindings to the `labRemote` target can be enabled by setting a flag during
-the `cmake` compilation steps.
+Python bindings to the `labRemote` target can be enabled either by setting a flag
+during the [cmake compilation step](#compiling-labremote) or via `pip`.
 
-Note that `python` version 3 is required for these bindings, and you are required
-to have the `python` development packages installed on your system.
+## Requirements for Python Bindings
 
-To install `labRemote` with the `python` bindings enabled follow these steps:
+A `python` version `>=3.6` is required in order to build the `python` bindings for `labRemote`. Ensure that
+you have the needed `python` source files and development packages installed on your system.
 
+On `CentOS` this can be achieved with:
 ```shell
-yum install python3-devel # if needed on your system
-cd /path/to/labRemote
-mkdir build
-cd build
-cmake3 -DUSE_PYTHON=on ..
-make -j4
-export PYTHONPATH=/path/to/labRemote/build/lib:$PYTHONPATH
-python3 -c "import _labRemote as labRemote" # this should succeed if everything compiled OK
+yum install python3-devel
+```
+More information on how to install `python` can be found [here](https://github.com/dantrim/danny_installs_python).
+
+## Installation with `pip`
+
+You can build the `labRemote` `python` bindings using `pip`. There are two ways you can do this:
+  - [Method Number One](#method-number-one): requires that you first [clone the `labRemote` repository as usual](#getting-the-code)
+  - [Method Number Two](#method-number-two): does not require that you manually clone `labRemote`
+  
+The two methods are outlined below.
+
+### Method Number One
+This method assumes that you have [cloned the `labRemote` repository](#getting-the-code) and is the method
+to use if you need to have the `labRemote` `C++` source code and/or utilities available in addition to using
+the `python` bindings. For example, if you are a developer you should follow this method.
+
+The method is outlined here:
+```shell
+cd /path/to/labRemote 
+python3 -m venv myenv
+source myenv/bin/activate # start the virtual environment
+{myenv} python -m pip install -U pip
+{myenv} python -m pip install .
+{myenv} python -c "import labRemote"
+```
+Note that you are not absolutely required to follow the [usual CMake build procedure](#compiling-labremote) in order
+for the steps above to succeed: the necessary build for the `labRemote` module occurs during the `pip install .` step.
+Of course, if you wish to use the `C++` utilities you will still need to [compile labRemote as usual](#compiling-labremote)
+even after following the above steps.
+
+
+### Method Number Two
+
+This method does not require that you have cloned the `labRemote` repository beforehand, and is as follows:
+```shell
+python3 -m venv myenv
+source myenv/bin/activate # start the virtual environment
+{myenv} python -m pip install -U pip
+{myenv} python -m pip install git+https://gitlab.cern.ch/berkeleylab/labRemote.git@devel
+{myenv} python -c "import labRemote"
 ```
 
-Alternatively, one can choose to install the `labRemote` `python` bindings via `pip`:
-```shell
-yum install python3-devel # if needed on your system
-python3 -m pip install git+https://gitlab.cern.ch/berkeleylab/labRemote.git@devel
-```
+## How to use the `python` bindings
+
+Examples of how to use the `labRemote` `python` bindings are provided in the [examples](src/examples) directory,
+where you will find `python` versions of existing `C++` `labRemote` examples.
