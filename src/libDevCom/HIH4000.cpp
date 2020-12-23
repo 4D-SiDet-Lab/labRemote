@@ -4,8 +4,13 @@
 
 #include <cmath>
 
-HIH4000::HIH4000(uint8_t chan, std::shared_ptr<ADCDevice> dev, std::shared_ptr<ClimateSensor> tempSens)
-  : m_adcdev(dev), m_tempSens(tempSens), m_chan(chan)
+
+HIH4000::HIH4000(uint8_t chan, std::shared_ptr<ADCDevice> dev, std::shared_ptr<ClimateSensor> tempSens, float Vsup)
+  : m_adcdev(dev), m_tempSens(tempSens), m_chan(chan), m_Vsup(Vsup), m_calib(false)
+{ }
+
+HIH4000::HIH4000(uint8_t chan, std::shared_ptr<ADCDevice> dev, std::shared_ptr<ClimateSensor> tempSens, float offset, float slope)
+  : m_adcdev(dev), m_tempSens(tempSens), m_chan(chan), m_offset(offset), m_slope(slope), m_calib(true)
 { }
 
 HIH4000::~HIH4000()
@@ -23,11 +28,15 @@ void HIH4000::read()
   m_temperature=m_tempSens->temperature();
   m_humidity = 0.;
   const uint navg = 5;
+  // output voltage
   for(uint i=0;i<navg;i++)
     m_humidity += (float)m_adcdev->read(m_chan);
   m_humidity/=(float)navg;
-  // temperature correction
-  m_humidity=(m_humidity-0.16)/0.0062/(1.0546-0.00216*m_temperature);
+  // sensor humidity
+  if (m_calib) m_humidity = (m_humidity - m_offset)/m_slope;
+  else m_humidity = (m_humidity/m_Vsup-0.16)/0.0062;  
+   // temperature correction
+  m_humidity=m_humidity/(1.0546-0.00216*m_temperature);
 }
 
 float HIH4000::temperature() const
