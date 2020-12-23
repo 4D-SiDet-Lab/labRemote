@@ -2,8 +2,7 @@ find_package( libgclib QUIET)
 find_package( ZLIB )
 
 if ( NOT "${LIBGCLIB_FOUND}" )
-  message("Disabling libGalil due to missing dependencies")
-  message(" libgclib = ${LIBGCLIB_FOUND}")
+  message(STATUS "Disabling libGalil due to missing dependencies (LIBGCLIB_FOUND = ${LIBGCLIB_FOUND})")
 
   set(libGalil_FOUND FALSE PARENT_SCOPE)
   return()

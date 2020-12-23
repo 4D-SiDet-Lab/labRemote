@@ -3,8 +3,7 @@
 find_package(libpico)
 
 if ( NOT "${LIBPICO_FOUND}" )
-  message("Disabling libScope due to missing libpico")
-  message(" libpico = ${LIBPICO_FOUND}")
+  message(STATUS "Disabling libScope due to missing libpico (LIBPICO_FOUND = ${LIBPICO_FOUND})")
   set(libScope_FOUND FALSE PARENT_SCOPE)
   return()
 endif()
