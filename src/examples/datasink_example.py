@@ -1,27 +1,62 @@
 from labRemote import ec
-import datetime, argparse
 
-def main(configFile, sinkName):
-    #Create sink
-    ds=ec.DataSinkConf()
-    ds.setHardwareConfig(configFile)
-    sink = ds.getDataSink(sinkName);
+from datetime import datetime
+from argparse import ArgumentParser
+import sys
+from pathlib import Path
+
+import logging
+logging.basicConfig()
+logger = logging.getLogger("datasink_example")
+
+def datasink_example(config_file, stream_name) :
+
+    ##
+    ## Create the datastream
+    ##
+    ds = ec.DataSinkConf()
+    try :
+        ds.setHardwareConfig(config_file)
+    except :
+        logger.error("Failed to load datastream configuration")
+        sys.exit(1)
+    if ds is None :
+        logger.error("Failed to load datastream configuration (it is None)")
+        sys.exit(1)
+
+    stream = ds.getDataStream(stream_name)
+    if stream is None :
+        logger.error(f"Requested stream \"{stream_name}\" not found")
+        sys.exit(1)
     
-    sink.startMeasurement("climate", datetime.datetime.now())
-    sink.setField("temperature", 48623)
-    sink.recordPoint()
-    sink.endMeasurement()
+    ##
+    ## record some measurements
+    ##
+    stream.startMeasurement("climate", datetime.now())
+    stream.setField("temperature", 48623)
+    stream.recordPoint()
+    stream.endMeasurement()
     
-    sink.setTag("location","fridge")
-    sink.startMeasurement("climate", datetime.datetime.now())
-    sink.setField("temperature", -23453.1)
-    sink.recordPoint()
-    sink.endMeasurement()
+    stream.setTag("location","fridge")
+    stream.startMeasurement("climate", datetime.now())
+    stream.setField("temperature", -23453.1)
+    stream.recordPoint()
+    stream.endMeasurement()
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument('configFile', type=str)
-    parser.add_argument('sinkName', type=str)
+
+    parser = ArgumentParser(description = "Example of how to use DataSinks and DataStreams")
+    parser.add_argument("config-file", type = str,
+        help = "labRemote JSON configuration file for datasink and datastream object(s)"
+    )
+    parser.add_argument("stream-name", type = str,
+        help = "Name of the datastream to use"
+    )
     args = parser.parse_args()
-    
-    main(args.configFile, args.sinkName)
+
+    config_path = Path(args.config_file)
+    if not config_path.exists() or not config_path.is_file() :
+        logger.error(f"Provided configuration file \"{args.config_file}\" could not be found")
+        sys.exit(1)
+
+    datasink_example(args.config_file, args.stream_name)

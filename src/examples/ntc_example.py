@@ -1,55 +1,75 @@
-from _labRemote import devcom, com
-import time, argparse
+from labRemote import devcom, com
+
+import time
+from argparse import ArgumentParser
+import sys
+
+import logging
+logging.basicConfig()
+logger = logging.getLogger("ntc_example")
 
 # Voltage powering the NTC
-voltage=5.0
+NTC_VOLTAGE = 5.0
 # Resistance of resistor in voltage divider
-Rvdiv=10000.0
+R_VOLTAGE_DIVIDER = 10000.0 # ohms
+# The total voltage across the voltage divider
+VOLTAGE_DIVIDER_REF = 5.0 # volts
 
 # Information specific to the NTC
 # Part number: 103KT1608
 # See https://www.datasheets360.com/pdf/6686957959228959166
 # ---------------------------------------------------------
 # Reference temperature in Kelvin
-refTemp=298.15
+NTC_REF_TEMP = 298.15
 # Resistance at reference temperature in ohms
-Rref=10000.0
+NTC_R_REF = 10000.0 # ohms
 # B value for NTC in Kelvin
-Bntc=3435
+NTC_BETA = 3435
 
-# TDKNTCG103JF103FTDS Steinhart-Hart coefficients
-A = 0.8676453371787721e-3
-B = 2.541035850140508e-4
-C = 1.868520310774293e-7
+def ntc_example(device, pin) :
 
-def main(port, pin):
-    c = com.TextSerialCom(port,9600)
-    c.setTermination("\r\n")
-    c.setTimeout(5)
-    c.init()
-    time.sleep(1) # need to nap, otherwise communication error
-    
-    arduino = devcom.ADCDevComuino(voltage, c)
+    ##
+    ## initialize the communication line
+    ##
+    try :
+        serial = com.TextSerialCom(device, 9600)
+    except :
+        logger.error(f"Unable to initialize serial communication with device at port \"{device}\"")
+        sys.exit(1)
+    if serial is None :
+        logger.error(f"Returned communication device is None")
+        sys.exit(1)
+    serial.setTermination("\r\n")
+    serial.setTimeout(5)
+    serial.init()
 
-    sensor = devcom.NTCSensor(pin, arduino, False, refTemp, Rref, Bntc, False, Rvdiv, voltage) # read voltage drop over Rdiv, using beta formula for temperature conversion
-    # sensor = devcom.NTCSensor(pin, arduino, True, A, B, C, True, Rvdiv, voltage) # read voltage drop over NTC, using Steinhart-Hart for temperature conversion
+    ##
+    ## initialize the NTCSensor object
+    ##
+    sensor = devcom.NTCSensor(pin, serial, NTC_REF_TEMP, NTC_R_REF, NTC_BETA, R_VOLTAGE_DIVIDER, VOLTAGE_DIVIDER_REF)
     sensor.init()
 
+    ##
+    ## perform measurements continuously
+    ##
     while True:
+        time.sleep(1)
         try:
             sensor.read();
-        except RuntimeError as e:
-            print("Error: "+str(e)+". Continuing")
-            time.sleep(1)
+        except RuntimeError as err:
+            logger.error(f"Sensor read error: {err}, continuing...")
             continue
-        temp=sensor.temperature()
-        print("Temperature: "+str(temp)+" C")
-        time.sleep(1)
+        temp = sensor.temperature()
+        logger.info(f"Temperature measurement: {temp} C")
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument('deviceport', type=str)
-    parser.add_argument('pin', type=int)
-    args = parser.parse_args()
 
-    main(args.deviceport, args.pin)
+    parser = ArgumentParser(description = "Example for how to use the NTCSensor class")
+    parser.add_argument("device-port", type = str,
+        help = "Port at which the device is connected (e.g. /dev/ttyAMC0)"
+    )
+    parser.add_argument("pin", type = str,
+        help = "Pin on the sensor to sample from"
+    )
+    args = parser.parse_args()
+    ntc_example(args.device_port, args.pin)
