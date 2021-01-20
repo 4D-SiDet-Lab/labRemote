@@ -134,6 +134,18 @@ public:
    * @{
    */
 
+  /** \brief Ramp current of PS
+   *
+   * Slowly changes the current level every second in discrete 
+   * `rate` steps until `cur` is reached. The number of steps
+   * is determined by initial current measurement.
+   *
+   * @param cur current [A]
+   * @param rate absolute rate of current change [A/s]
+   * @param channel channel (if any)
+   */
+  virtual void rampCurrentLevel(double cur, double rate, unsigned channel = 0 );
+
   /** \brief Set current of PS
    * @param cur current [A]
    * @param channel channel (if any)
@@ -168,6 +180,18 @@ public:
   /** \name Voltage Control and Measurement
    * @{
    */
+
+  /** \brief Ramp voltage of PS
+   *
+   * Slowly changes the voltage level every second in discrete
+   * `rate` steps until `volt` is reached. The number of steps
+   * is determined by initial voltage measurement.
+   *
+   * @param volt taget voltage [V]
+   * @param rate absolute rate of voltage change [V/s]
+   * @param channel channel (if any)
+   */
+  virtual void rampVoltageLevel(double cur, double rate, unsigned channel = 0);
   
   /** \brief Set voltage of PS
    * @param volt voltage [V]

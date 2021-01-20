@@ -80,6 +80,17 @@ public:
    * @{
    */
 
+  /** \brief Ramp current of PS
+   *
+   * Slowly changes the current level via every second at `rate`
+   * until `cur` is reached. The number of steps is determined
+   * by initial current measurement.
+   *
+   * @param cur current [A]
+   * @param rate absolute rate of current change [A/s]
+   */
+  void rampCurrentLevel(double cur, double rate);
+
   /** Set current of PS
    * @param cur current [A]
    */
@@ -111,6 +122,17 @@ public:
    * @{
    */
 
+  /** \brief Ramp voltage of PS
+   *
+   * Slowly changes the voltage level via every second at `rate`
+   * until `volt` is reached. The number of steps is determined
+   * by initial voltage measurement.
+   *
+   * @param volt voltage [V]
+   * @param rate absolute rate of voltage change [V/s]
+   */
+  void rampVoltageLevel(double volt, double rate);
+
   /** Set voltage of PS       
    * @param volt voltage [V]
    */
@@ -121,8 +143,8 @@ public:
    */
   double getVoltageLevel();
   
-  /** Set current protection [optional]
-   * @param volt maximum current [A]
+  /** Set voltage protection [optional]
+   * @param volt maximum voltage [V]
    */
   void setVoltageProtect(double volt);  
 

@@ -115,6 +115,16 @@ public:
         channel
       );
     }
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampCurrentLevel,
+        cur,
+	rate,
+        channel
+      );
+    }
     void setCurrentLevel(double cur, unsigned channel = 0) override {
       PYBIND11_OVERLOAD_PURE(
         void,
@@ -154,6 +164,16 @@ public:
         double,
         IPowerSupply,
         measureCurrent,
+        channel
+      );
+    }
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampVoltageLevel,
+        volt,
+	rate,
         channel
       );
     }
@@ -245,6 +265,16 @@ public:
         channel
       );
     }
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampCurrentLevel,
+        cur,
+	rate,
+        channel
+      );
+    }
     void setCurrentLevel(double cur, unsigned channel = 0) override {
       PYBIND11_OVERLOAD(
         void,
@@ -284,6 +314,16 @@ public:
         double,
         PSBase,
         measureCurrent,
+        channel
+      );
+    }
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampVoltageLevel,
+        volt,
+	rate,
         channel
       );
     }
@@ -352,6 +392,8 @@ void register_ps(py::module& m){
     .def("turnOffAll", &IPowerSupply::turnOffAll)
     .def("isOn", &IPowerSupply::isOn,
          py::arg("channel") = 0)
+    .def("rampCurrentLevel", &IPowerSupply::rampCurrentLevel,
+         py::arg("current"), py::arg("rate"), py::arg("channel") = 0)
     .def("setCurrentLevel", &IPowerSupply::setCurrentLevel,
          py::arg("current"), py::arg("channel") = 0)
     .def("getCurrentLevel", &IPowerSupply::getCurrentLevel,
@@ -362,6 +404,8 @@ void register_ps(py::module& m){
          py::arg("channel") = 0)
     .def("measureCurrent", &IPowerSupply::measureCurrent,
          py::arg("channel") = 0)
+    .def("rampVoltageLevel", &IPowerSupply::rampVoltageLevel,
+         py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0)
     .def("setVoltageLevel", &IPowerSupply::setVoltageLevel,
          py::arg("voltage"), py::arg("channel") = 0)
     .def("getVoltageLevel", &IPowerSupply::getVoltageLevel,
@@ -478,10 +522,12 @@ void register_ps(py::module& m){
     .def("turnOn", &PowerSupplyChannel::turnOn)
     .def("turnOff", &PowerSupplyChannel::turnOff)
     .def("isOn", &PowerSupplyChannel::isOn)
+    .def("rampCurrentLevel", &PowerSupplyChannel::rampCurrentLevel)
     .def("setCurrentLevel", &PowerSupplyChannel::setCurrentLevel)
     .def("getCurrentLevel", &PowerSupplyChannel::getCurrentLevel)
     .def("setCurrentProtect", &PowerSupplyChannel::setCurrentProtect)
     .def("measureCurrent", &PowerSupplyChannel::measureCurrent)
+    .def("rampVoltageLevel", &PowerSupplyChannel::rampVoltageLevel)
     .def("setVoltageLevel", &PowerSupplyChannel::setVoltageLevel)
     .def("getVoltageLevel", &PowerSupplyChannel::getVoltageLevel)
     .def("setVoltageProtect", &PowerSupplyChannel::setVoltageProtect)
