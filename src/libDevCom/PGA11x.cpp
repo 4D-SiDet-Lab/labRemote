@@ -1,4 +1,6 @@
 #include "PGA11x.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(PGA11x, MuxDevice)
 
 PGA11x::PGA11x(std::shared_ptr<SPICom> com)
   : m_com(com)

@@ -1,4 +1,6 @@
 #include "Si7021.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(Si7021, ClimateSensor)
 #include "Logger.h"
 
 #include <unistd.h>

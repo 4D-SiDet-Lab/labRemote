@@ -1,5 +1,8 @@
 #include "AMAC.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(AMAC, AMAC)
+
 AMAC::AMAC(std::shared_ptr<I2CCom> i2c)
   : m_i2c(i2c)
 { }

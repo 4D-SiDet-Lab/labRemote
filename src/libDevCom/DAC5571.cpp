@@ -3,6 +3,9 @@
 #include "LinearCalibration.h"
 #include "NotSupportedException.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(DAC5571, DACDevice)
+
 DAC5571::DAC5571(float reference, std::shared_ptr<I2CCom> com)
   : DACDevice(std::make_shared<LinearCalibration>(reference, 0xFF)), m_com(com)
 { }

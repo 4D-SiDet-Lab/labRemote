@@ -5,6 +5,9 @@
 #include "NotSupportedException.h"
 #include "OutOfRangeException.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(AD56X9, DACDevice)
+
 const std::map<AD56X9::Model, AD56X9ModelInfo> AD56X9::ModelInfo =
   {
    {AD56X9::Model::AD5629, AD56X9ModelInfo({.MaxValue=0xFFF }) },

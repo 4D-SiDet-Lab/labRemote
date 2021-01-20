@@ -2,6 +2,9 @@
 
 #include "LinearCalibration.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(ADCDevComuino, ADCDevice)
+
 ADCDevComuino::ADCDevComuino(double reference, std::shared_ptr<TextSerialCom> com)
   : ADCDevice(std::make_shared<LinearCalibration>(reference,1024)), m_com(com)
 { }

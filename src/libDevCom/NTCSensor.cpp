@@ -1,4 +1,6 @@
 #include "NTCSensor.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(NTCSensor, ClimateSensor)
 
 #include "NotSupportedException.h"
 

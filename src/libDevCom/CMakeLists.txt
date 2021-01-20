@@ -8,6 +8,7 @@ set(LINUX_SPECIFIC_SOURCES SPIDevCom.cpp I2CDevCom.cpp)
 
 target_sources(DevCom
   PRIVATE
+  DeviceComRegistry.cpp
   DeviceCom.cpp
   UIOCom.cpp
 

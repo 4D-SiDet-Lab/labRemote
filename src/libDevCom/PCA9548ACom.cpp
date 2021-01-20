@@ -1,4 +1,6 @@
 #include "PCA9548ACom.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(PCA9548A, I2CCom)
 
 #include "ComIOException.h"
 

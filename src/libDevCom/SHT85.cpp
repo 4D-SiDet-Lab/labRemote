@@ -1,4 +1,6 @@
 #include "SHT85.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(SHT85, ClimateSensor)
 
 #include <unistd.h>
 #include <math.h>

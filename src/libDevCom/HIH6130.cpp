@@ -1,4 +1,6 @@
 #include "HIH6130.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(HIH6130, ClimateSensor)
 
 #include <unistd.h>
 #include <math.h>
