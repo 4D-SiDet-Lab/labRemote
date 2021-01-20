@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -30,15 +31,17 @@ void usage(char *argv[])
 {
   std::cerr << "Usage: " << argv[0] << " [options] command [parameters]" << std::endl;
   std::cerr << "List of possible COMMAND:" << std::endl;
-  std::cerr << "  set-current -- I [V] Set current I [A] with maximum voltage V [V]" << std::endl;
-  std::cerr << "  get-current          Get set current level [A]" << std::endl;
-  std::cerr << "  meas-current         Get reading of current [A]" << std::endl;
-  std::cerr << "  set-voltage -- V [I] Set voltage V [V] with maximum current I [A]" << std::endl;
-  std::cerr << "  get-voltage          Get set voltage level [V]" << std::endl;
-  std::cerr << "  meas-voltage         Get reading of voltage [V]" << std::endl;
-  std::cerr << "  program [on]         Execute the program block and optionally turn on the power supply" << std::endl;
-  std::cerr << "  power-on [V I]       Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
-  std::cerr << "  power-off            Power OFF PS" << std::endl;
+  std::cerr << "  set-current -- I [V]   Set current I [A] with maximum voltage V [V]" << std::endl;
+  std::cerr << "  ramp-current -- I rate Ramp voltage I [A] at rate [A/s]" << std::endl;
+  std::cerr << "  get-current            Get set current level [A]" << std::endl;
+  std::cerr << "  meas-current           Get reading of current [A]" << std::endl;
+  std::cerr << "  set-voltage -- V [I]   Set voltage V [V] with maximum current I [A]" << std::endl;
+  std::cerr << "  ramp-voltage -- V rate Ramp voltage V [V] at rate [V/s]" << std::endl;
+  std::cerr << "  get-voltage            Get set voltage level [V]" << std::endl;
+  std::cerr << "  meas-voltage           Get reading of voltage [V]" << std::endl;
+  std::cerr << "  program [on]           Execute the program block and optionally turn on the power supply" << std::endl;
+  std::cerr << "  power-on [V I]         Power ON PS, optionally setting voltage to V in Volts and current to I in Ampere" << std::endl;
+  std::cerr << "  power-off              Power OFF PS" << std::endl;
   std::cerr << std::endl;
   std::cerr << "List of options:" << std::endl;
   std::cerr << " -n, --name PS     Name of the power supply from equipment list (default: " << name << ")" << std::endl;  
@@ -186,6 +189,18 @@ int main(int argc, char*argv[])
 	  PS->setVoltageProtect(std::stod(params[1]));
 	}
     }  
+  else if (command == "ramp-current")
+    {
+      if (params.size() != 2)
+	{
+	  logger(logERROR) << "Invalid number of parameters to ramp-current command.";
+	  logger(logERROR) << "";
+	  usage(argv);
+	  return 1;
+	}
+      logger(logDEBUG) << "Ramp current to "<< params[0] << " A at rate " << params[1] << " A/s";
+      PS->rampCurrentLevel(std::stod(params[0]), std::stod(params[1]));
+    }
   else if (command == "get-current")
     {
       if (logIt::loglevel >= logDEBUG) std::cout << "Current: ";
@@ -216,6 +231,18 @@ int main(int argc, char*argv[])
 	  logger(logDEBUG) << "Set maximum current to "<< params[1];
 	  PS->setCurrentProtect(std::stod(params[1]));
 	}
+    }
+  else if (command == "ramp-voltage")
+    {
+      if (params.size() != 2)
+	{
+	  logger(logERROR) << "Invalid number of parameters to ramp-voltage command.";
+	  logger(logERROR) << "";
+	  usage(argv);
+	  return 1;
+	}
+      logger(logDEBUG) << "Ramp voltage to "<< params[0] << " V at rate " << params[1] << " V/s";
+      PS->rampVoltageLevel(std::stod(params[0]), std::stod(params[1]));
     }
   else if (command == "get-voltage")
     {
