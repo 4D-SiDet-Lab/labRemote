@@ -13,6 +13,8 @@
 
 #include "Bk16XXPs.h"
 #include "DT54xxPs.h"
+#include "DT5471NPs.h"
+#include "DT5472NPs.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
 #include "PowerSupplyChannel.h"
@@ -397,8 +399,11 @@ void register_ps(py::module& m){
   py::class_<DT54xxPs, PyPS<DT54xxPs>, IPowerSupply, std::shared_ptr<DT54xxPs>> py_DT54xxPs(m, "DT54xxPs");
 
   py_DT54xxPs
-    .def(py::init<const std::string &>())
-    .def("status", &DT54xxPs::status);
+    .def(py::init<const std::string&, const std::vector<std::string>&, DT54xxPs::Polarity, double >())
+    .def("status", &DT54xxPs::status)
+    .def("polarity", &DT54xxPs::polarity)
+    .def("setIMonRange", &DT54xxPs::setIMonRange)
+    .def("getIMonRange", &DT54xxPs::getIMonRange);
 
   py::enum_<DT54xxPs::Status>(py_DT54xxPs, "Status")
     .value("On", DT54xxPs::Status::On)
@@ -415,6 +420,19 @@ void register_ps(py::module& m){
     .value("Interlock", DT54xxPs::Status::Interlock)
     .value("CalError", DT54xxPs::Status::CalError);
 
+  py::enum_<DT54xxPs::Polarity>(py_DT54xxPs, "Polarity")
+    .value("Positive", DT54xxPs::Polarity::Positive)
+    .value("Negative", DT54xxPs::Polarity::Negative);
+
+  py::enum_<DT54xxPs::IMonRange>(py_DT54xxPs, "IMonRange")
+    .value("High", DT54xxPs::IMonRange::High)
+    .value("Low" , DT54xxPs::IMonRange::Low );
+
+  py::class_<DT5471NPs, DT54xxPs, std::shared_ptr<DT5471NPs>>(m, "DT5471NPs")
+    .def(py::init<const std::string &>());
+
+  py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
+    .def(py::init<const std::string &>());
 
   py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply, std::shared_ptr<Keithley22XX>>(m, "Keithley22XX")
     .def(py::init<const std::string &>());
