@@ -1,6 +1,8 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "DeviceComRegistry.h"
+
 #include "ClimateSensor.h"
 #include "NTCSensor.h"
 #include "HTS221.h"
@@ -1375,5 +1377,5 @@ void register_devcom(py::module& m) {
   py::class_<MCP4801, DACDevice, PyDACDev<MCP4801>>(m, "MCP4801")
     .def(py::init<std::shared_ptr<SPICom>>());
 
-
+  m.def("listDevCom", &DeviceComRegistry::listDevCom);
 }

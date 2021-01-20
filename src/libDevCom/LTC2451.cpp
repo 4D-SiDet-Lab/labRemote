@@ -1,4 +1,6 @@
 #include "LTC2451.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(LTC2451, ADCDevice)
 
 #include "LinearCalibration.h"
 

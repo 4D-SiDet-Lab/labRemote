@@ -1,4 +1,6 @@
 #include "MCP4801.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(MCP4801, DACDevice)
 
 #include "LinearCalibration.h"
 

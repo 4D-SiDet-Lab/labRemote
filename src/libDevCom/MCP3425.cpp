@@ -1,4 +1,6 @@
 #include "MCP3425.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(MCP3425, ADCDevice)
 
 #include "LinearCalibration.h"
 #include "OutOfRangeException.h"

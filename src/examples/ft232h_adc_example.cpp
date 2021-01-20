@@ -10,6 +10,8 @@
 #include "I2CFTDICom.h"
 #endif
 
+#include "DeviceComRegistry.h"
+
 int main(int argc, char* argv[])
 {
 #ifndef ENABLE_FTDI

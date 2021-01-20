@@ -1,4 +1,6 @@
 #include "PtSensor.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(PtSensor, ClimateSensor)
 
 #include "NotSupportedException.h"
 

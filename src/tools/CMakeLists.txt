@@ -28,6 +28,12 @@ target_sources(listSupportedPS PRIVATE listSupportedPS.cpp)
 target_link_libraries(listSupportedPS PRIVATE Utils PS EquipConf)
 
 #
+# listSupportedDevices
+add_executable(listSupportedDevices)
+target_sources(listSupportedDevices PRIVATE listSupportedDevices.cpp)
+target_link_libraries(listSupportedDevices PRIVATE Utils DevCom)
+
+#
 # ps_monitor
 add_executable(ps_monitor)
 target_sources(ps_monitor PRIVATE ps_monitor.cpp)

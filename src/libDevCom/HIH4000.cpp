@@ -1,4 +1,6 @@
 #include "HIH4000.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(HIH4000, ClimateSensor)
 
 #include "NotSupportedException.h"
 

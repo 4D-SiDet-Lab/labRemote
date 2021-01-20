@@ -1,4 +1,6 @@
 #include "MCP23017.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(MCP23017, IOExpander)
 
 #include <iostream>
 #include <iomanip>

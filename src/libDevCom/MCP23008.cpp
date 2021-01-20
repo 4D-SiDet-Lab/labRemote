@@ -1,4 +1,6 @@
 #include "MCP23008.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(MCP23008, IOExpander)
 
 MCP23008::MCP23008(std::shared_ptr<I2CCom> com)
   : IOExpander(), m_com(com)
