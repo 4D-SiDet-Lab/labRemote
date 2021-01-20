@@ -12,6 +12,8 @@ target_sources(PS
   AgilentE3634APs.cpp
   AgilentE36300APs.cpp
   DT54xxPs.cpp
+  DT5471NPs.cpp
+  DT5472NPs.cpp
   SorensenPs.cpp
   RigolDP832.cpp
   Keithley24XX.cpp

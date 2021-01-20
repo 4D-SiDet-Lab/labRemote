@@ -11,8 +11,8 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(DT54xxPs)
 
-DT54xxPs::DT54xxPs(const std::string& name) :
-IPowerSupply(name, {"DT5472"})
+DT54xxPs::DT54xxPs(const std::string& name, const std::vector<std::string>& models, Polarity output, double imaxl)
+: IPowerSupply(name, models), m_output(output), m_imaxl(imaxl)
 { }
 
 void DT54xxPs::reset()
@@ -37,18 +37,21 @@ bool DT54xxPs::ping()
   return !result.empty();
 }
 
+void DT54xxPs::checkCompatibilityList()
+{
+  IPowerSupply::checkCompatibilityList();
+
+  Polarity pol=polarity();
+  if(pol!=m_output)
+    throw std::runtime_error("Wrong polarity detected");
+}
+
 void DT54xxPs::turnOn(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET","ON");
-
-  while(status(channel)&Status::RampingUp)
-    {
-      double volt=measureVoltage(channel);
-      logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping up: " << volt << "V";
-      std::this_thread::sleep_for(std::chrono::seconds(1));
-    }
+  waitRamp();
 }
 
 void DT54xxPs::turnOff(unsigned channel)
@@ -56,79 +59,88 @@ void DT54xxPs::turnOff(unsigned channel)
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   command("SET","OFF");
-
-  while(status(channel)&Status::RampingDown)
-    {
-      double volt=measureVoltage(channel);
-      logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping down: " << volt << "V";
-      std::this_thread::sleep_for(std::chrono::seconds(1));
-    }
+  waitRamp();
 }
 
 void DT54xxPs::setCurrentLevel(double cur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  cur=checkPolarity(cur);
+
+  // Set the optimal range for the requested maximum current
+  if(cur<m_imaxl) // set low range for small currents
+    setIMonRange(IMonRange::Low , channel);
+  else // use high range for large currents
+    setIMonRange(IMonRange::High, channel);
+
+  // Set the maximum current
   command("SET", "ISET", std::to_string(cur*1e6));
 }
 
 double DT54xxPs::getCurrentLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-  return std::stod(command("MON","ISET"))/1e6;
+
+  return convertPolarity(std::stod(command("MON","ISET"))/1e6);
 }
 
 void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-  setCurrentLevel(maxcur, channel);
+
+  setCurrentLevel(convertPolarity(maxcur), channel);
 }
 
 double DT54xxPs::getCurrentProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  return getCurrentLevel(channel);
+  return std::fabs(getCurrentLevel(channel));
 }
 
 double DT54xxPs::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  return std::stod(command("MON","IMON"))/1e6;
+  return convertPolarity(std::stod(command("MON","IMON"))/1e6);
 }
 
 void DT54xxPs::setVoltageLevel(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  command("SET", "VSET", std::to_string(volt));
+
+  command("SET", "VSET", std::to_string(checkPolarity(volt)));
+  waitRamp();
 }
 
 double DT54xxPs::getVoltageLevel(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  return std::stod(command("MON","VSET"));
+  return convertPolarity(std::stod(command("MON","VSET")));
 }
 
 void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel)
 {
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  setVoltageLevel(maxvolt, channel);
-
+  setVoltageLevel(convertPolarity(maxvolt), channel);
 }
 
 double DT54xxPs::getVoltageProtect(unsigned channel)
 {
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
-  return getVoltageLevel(channel);
+  return std::fabs(getVoltageLevel(channel));
 }
 
 double DT54xxPs::measureVoltage(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-  return std::stod(command("MON","VMON"));
+
+  return convertPolarity(std::stod(command("MON","VMON")));
 }
 
 uint16_t DT54xxPs::status(unsigned channel)
@@ -136,6 +148,41 @@ uint16_t DT54xxPs::status(unsigned channel)
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
   return std::stoi(command("MON","STAT"))&0xFFFF;
+}
+
+DT54xxPs::Polarity DT54xxPs::polarity(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  std::string polstr=command("MON","POLARITY");
+  if(polstr=="-") return Polarity::Negative;
+  else return Polarity::Positive;
+}
+
+void DT54xxPs::setIMonRange(IMonRange range, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  command("SET", "IMRANGE", (range==IMonRange::Low)?"LOW":"HIGH");
+}
+
+DT54xxPs::IMonRange DT54xxPs::getIMonRange(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  return (command("MON", "IMRANGE")=="LOW") ? IMonRange::Low : IMonRange::High;
+}
+
+void DT54xxPs::waitRamp(unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  do
+    {
+      std::this_thread::sleep_for(std::chrono::seconds(1));
+      logger(logDEBUG) << __PRETTY_FUNCTION__ << " -> ramping: " << measureVoltage(channel) << "V";
+    }
+  while( status(channel)&(Status::RampingUp|Status::RampingDown) );
 }
 
 std::string DT54xxPs::command(const std::string& cmd, const std::string& par, const std::string& value)
@@ -173,11 +220,25 @@ std::string DT54xxPs::command(const std::string& cmd, const std::string& par, co
     }
 
   if(cmdvalue.empty())
-    throw "DT54xx: No CMD in return statement :(";
+    throw std::runtime_error("DT54xx: No CMD in return statement :(");
 
   if(cmdvalue=="ERR")
-    throw "DT54xx:: CMD shows an error :(";
+    throw std::runtime_error("DT54xx: CMD shows an error :(");
 
   return retvalue;
 }
 
+double DT54xxPs::checkPolarity(double input)
+{ 
+  if(m_output==Polarity::Negative && input>0)
+    throw std::runtime_error("Specified positive output value for a power supply that only supports negative output.");
+  if(m_output==Polarity::Positive && input<0)
+    throw std::runtime_error("Specified negative output value for a power supply that only supports positive output.");
+
+  return std::fabs(input);
+}
+
+double DT54xxPs::convertPolarity(double value)
+{
+  return (m_output==Polarity::Negative)? -value : value ;
+}
