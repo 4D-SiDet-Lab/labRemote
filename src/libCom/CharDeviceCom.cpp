@@ -1,5 +1,7 @@
 #include "CharDeviceCom.h"
+
 #include "Logger.h"
+#include "ScopeLock.h"
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -36,9 +38,8 @@ void CharDeviceCom::init()
 
 void CharDeviceCom::send(const std::string& buf)
 {
-  lock();
+  ScopeLock lock(this);
   int n_write = ::write(m_dev, buf.c_str(), buf.size());
-  unlock();
 
   if(n_write<0)
     throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
@@ -46,9 +47,8 @@ void CharDeviceCom::send(const std::string& buf)
 
 void CharDeviceCom::send(char *buf, size_t length)
 {
-  lock();
+  ScopeLock lock(this);
   int n_write = ::write(m_dev, buf, length);
-  unlock();
 
   if(n_write<0)
     throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
@@ -56,9 +56,8 @@ void CharDeviceCom::send(char *buf, size_t length)
 
 std::string CharDeviceCom::receive()
 {
-  lock();
+  ScopeLock lock(this);
   int n_read = ::read(m_dev, m_tmpbuf, MAX_READ);
-  unlock();
 
   if(n_read>=0)
     return std::string(m_tmpbuf, n_read);
@@ -68,9 +67,8 @@ std::string CharDeviceCom::receive()
 
 uint32_t CharDeviceCom::receive(char *buf, size_t length)
 {
-  lock();
+  ScopeLock lock(this);
   int n_read = ::read(m_dev, buf, length);
-  unlock();
 
   if(n_read<0)
     throw std::runtime_error("Error reading from "+m_port+": "+std::strerror(errno));
@@ -80,20 +78,20 @@ uint32_t CharDeviceCom::receive(char *buf, size_t length)
 
 std::string CharDeviceCom::sendreceive(const std::string& cmd)
 {
-  lock();
+  ScopeLock lock(this);
+
   send(cmd);
   std::string ret=receive();
-  unlock();
 
   return ret;
 }
 
 void CharDeviceCom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength)
 {
-  lock();
+  ScopeLock lock(this);
+
   send(wbuf, wlength);
   receive (rbuf, rlength);
-  unlock();
 }
 
 void CharDeviceCom::lock()
@@ -121,7 +119,5 @@ void CharDeviceCom::setConfiguration(const nlohmann::json& config)
 	}
     }
 }
-
-  
 
 

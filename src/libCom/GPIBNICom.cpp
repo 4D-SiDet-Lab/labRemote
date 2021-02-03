@@ -1,4 +1,5 @@
-#include <GPIBNICom.h>
+#include "GPIBNICom.h"
+
 #include <gpib/ib.h>
 #include <string>
 #include <fstream>
@@ -8,6 +9,7 @@
 #include <unistd.h>
 
 #include "Logger.h"
+#include "ScopeLock.h"
 
 //Register com
 #include "ComRegistry.h"
@@ -63,9 +65,9 @@ void GPIBNICom::setConfiguration(const nlohmann::json& config) {
 void GPIBNICom::send(char *buf, size_t length) {
   if(!m_good) throw std::runtime_error("GPIBNICom::send(char*,size_t) : device in bad state!");
 
-  lock();
+  ScopeLock lock(this);
   ibwrt(m_device, buf, length);
-  unlock();
+
   if (ibsta & ERR) {
     logger(logERROR) << "ERROR from ibwrt: ";
     procGPIBErr();
@@ -78,6 +80,7 @@ void GPIBNICom::send(const std::string& buf) {
   send(mybuf, buf.length());
   delete[] mybuf;
 }
+
 std::string GPIBNICom::receive() {
   std::string retstr="";
   int rdc=255;
@@ -88,12 +91,13 @@ std::string GPIBNICom::receive() {
   }
   return retstr;
 }
+
 uint32_t GPIBNICom::receive(char *buf, size_t length) {
   if(!m_good) throw std::runtime_error("GPIBNICom::receive(char*,size_t) : device in bad state!");
 
-  lock();
+  ScopeLock lock(this);
   ibrd(m_device, buf, length);// returns error code, not no. char's
-  unlock();
+
   int retval = strlen(buf);
   // remove trailing '\n'
   for(int i=0;i<=retval;i++){
@@ -111,17 +115,16 @@ uint32_t GPIBNICom::receive(char *buf, size_t length) {
   return retval;
 }
 std::string GPIBNICom::sendreceive(const std::string& cmd) {
-  lock();
+  ScopeLock lock(this);
+
   send(cmd);
-  std::string retstr = receive();
-  unlock();
-  return retstr;
+  return receive();
 }
 void GPIBNICom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength) {
-  lock();
+  ScopeLock lock(this);
+
   send(wbuf, wlength);
   receive (rbuf, rlength);
-  unlock();
 }
 void GPIBNICom::procGPIBErr(){
     if (iberr == EDVR) logger(logERROR) << " EDVR <Driver Error>" ;
