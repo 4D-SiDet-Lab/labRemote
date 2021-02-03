@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Logger.h"
+#include "ScopeLock.h"
 #include "StringUtils.h"
 
 //Register power supply
@@ -109,13 +110,13 @@ double SCPIPs::measureVoltage(unsigned channel)
 
 void SCPIPs::send(const std::string& cmd)
 {
-  m_com->lock();
+  ScopeLock lock(m_com);
+
   m_com->send(cmd);
   std::string opcreply=m_com->sendreceive("*OPC?");
   utils::rtrim(opcreply);
   if(opcreply!="1")
     throw std::runtime_error("SCPI command not completed");
-  m_com->unlock();
 }
 
 void SCPIPs::send(const std::string& cmd, unsigned channel)

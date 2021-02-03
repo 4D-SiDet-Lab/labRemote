@@ -1,5 +1,7 @@
 #include "GPIBSerialCom.h"
+
 #include "Logger.h"
+#include "ScopeLock.h"
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -50,10 +52,10 @@ void GPIBSerialCom::setConfiguration(const nlohmann::json& config)
 
 void GPIBSerialCom::send(const std::string& buf)
 {
-  lock();
+  ScopeLock lock(this);
+
   TextSerialCom::send("++addr " + std::to_string(m_gpib_addr));
   TextSerialCom::send(buf);
-  unlock();
 }
 
 void GPIBSerialCom::send(char *buf, size_t length)
@@ -63,7 +65,7 @@ void GPIBSerialCom::send(char *buf, size_t length)
 
 std::string GPIBSerialCom::receive()
 {
-  lock();
+  ScopeLock lock(this);
 
   if(m_read_tmo_ms>0)
     TextSerialCom::send("++read_tmo_ms "+std::to_string(m_read_tmo_ms));
@@ -82,6 +84,7 @@ std::string GPIBSerialCom::receive()
 
 uint32_t GPIBSerialCom::receive(char *buf, size_t length)
 {
+  ScopeLock lock(this);
   TextSerialCom::send("++read eoi");
 
   return TextSerialCom::receive(buf, length);

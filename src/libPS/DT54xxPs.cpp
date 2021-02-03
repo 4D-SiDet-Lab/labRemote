@@ -1,11 +1,12 @@
 #include "DT54xxPs.h"
 
+#include "Logger.h"
+#include "ScopeLock.h"
 #include "TextSerialCom.h"
 
 #include <algorithm>
 #include <thread>
 
-#include "Logger.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
@@ -50,6 +51,7 @@ void DT54xxPs::turnOn(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  ScopeLock lock(m_com);
   command("SET","ON");
   waitRamp();
 }
@@ -58,6 +60,7 @@ void DT54xxPs::turnOff(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  ScopeLock lock(m_com);  
   command("SET","OFF");
   waitRamp();
 }

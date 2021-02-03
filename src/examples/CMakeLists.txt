@@ -6,6 +6,11 @@ add_executable(control_powersupply_example)
 target_sources(control_powersupply_example PRIVATE control_powersupply_example.cpp)
 target_link_libraries(control_powersupply_example PRIVATE Utils PS EquipConf)
 
+# spam powersupply
+add_executable(spam_powersupply)
+target_sources(spam_powersupply PRIVATE spam_powersupply.cpp)
+target_link_libraries(spam_powersupply PRIVATE Utils PS EquipConf)
+
 # fluke
 add_executable(fluke_example)
 target_sources(fluke_example PRIVATE fluke_example.cpp)

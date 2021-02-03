@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Logger.h"
+#include "ScopeLock.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
@@ -39,6 +40,7 @@ void Keithley22XX::turnOn(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send("CHAN:OUTP 1");
 }
@@ -48,6 +50,7 @@ void Keithley22XX::turnOff(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);  
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send("CHAN:OUTP 0");
 }
@@ -64,6 +67,7 @@ void Keithley22XX::setCurrentLevel(double cur, unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send(":SOURCE:FUNC CURR");
   m_com->send(":SOURCE:CURR " + std::to_string(cur));
@@ -74,6 +78,7 @@ double Keithley22XX::getCurrentLevel(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   return std::stod(m_com->sendreceive(":SOURCE:CURR?"));
 }
@@ -83,6 +88,7 @@ void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
 }
@@ -92,6 +98,7 @@ double Keithley22XX::getCurrentProtect(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   return std::stod(m_com->sendreceive(":SENSE:CURR:PROTECTION?"));
 }
@@ -103,7 +110,8 @@ double Keithley22XX::measureCurrent(unsigned channel)
 
   if(!isOn(channel))
     return 0.;
-  
+
+  ScopeLock lock(m_com);
   m_com->send(":FORMAT:ELEMENTS CURR");
   m_com->send("INST CH" + std::to_string(channel));
   
@@ -115,6 +123,7 @@ void Keithley22XX::setVoltageLevel(double volt, unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send(":SOURCE:FUNC VOLT");
   m_com->send(":SOURCE:VOLT " + std::to_string(volt));
@@ -125,6 +134,7 @@ double Keithley22XX::getVoltageLevel(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   return std::stod(m_com->sendreceive(":SOURCE:VOLT?"));
 }
@@ -134,6 +144,7 @@ void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   m_com->send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
 }
@@ -143,6 +154,7 @@ double Keithley22XX::getVoltageProtect(unsigned channel)
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
 
+  ScopeLock lock(m_com);
   m_com->send("INST CH" + std::to_string(channel));
   return std::stod(m_com->sendreceive(":SENSE:VOLT:PROTECTION?"));
 }
@@ -151,6 +163,8 @@ double Keithley22XX::measureVoltage(unsigned channel)
 {
   if(channel!=1 && channel!=2 && channel!=3)
     throw std::runtime_error("Invalid channel: "+std::to_string(channel));
+
+  ScopeLock lock(m_com);
 
   if(!isOn(channel))
     return 0.;

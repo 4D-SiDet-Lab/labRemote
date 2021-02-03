@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Logger.h"
+#include "ScopeLock.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
@@ -62,6 +63,7 @@ void Keithley24XX::setCurrentLevel(double cur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  ScopeLock lock(m_com);
   m_com->send(":SOURCE:FUNC CURR");
   m_com->send(":SOURCE:CURR " + to_string_with_precision(cur));  
 }
@@ -91,6 +93,8 @@ double Keithley24XX::measureCurrent(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  ScopeLock lock(m_com);
+
   if(!isOn(channel))
     return 0.;
 
@@ -102,6 +106,7 @@ void Keithley24XX::setVoltageLevel(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  ScopeLock lock(m_com);
   m_com->send(":SOURCE:FUNC VOLT");
   m_com->send(":SOURCE:VOLT " + to_string_with_precision(volt));
 }
@@ -130,6 +135,8 @@ double Keithley24XX::getVoltageProtect(unsigned channel)
 double Keithley24XX::measureVoltage(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  ScopeLock lock(m_com);
 
   if(!isOn(channel))
     return 0.;

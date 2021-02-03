@@ -1,5 +1,7 @@
 #include "TextSerialCom.h"
+
 #include "Logger.h"
+#include "ScopeLock.h"
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -53,7 +55,8 @@ void TextSerialCom::send(char *buf, size_t length)
 
 std::string TextSerialCom::receive()
 {
-  lock();
+  ScopeLock lock(this);
+
   std::string buf;
   std::string newbuf;
   do
@@ -64,7 +67,6 @@ std::string TextSerialCom::receive()
       buf+=newbuf;
     }
   while(buf.size()<m_termination.size() || buf.substr(buf.size()-m_termination.size())!=m_termination);
-  unlock();
 
   // rstrip termination
   buf=buf.substr(0,buf.size()-m_termination.size());
@@ -76,7 +78,8 @@ std::string TextSerialCom::receive()
 
 uint32_t TextSerialCom::receive(char *buf, size_t length)
 {
-  lock();
+  ScopeLock lock(this);
+
   uint32_t n_read=0;
   uint32_t tmp_n_read=0;
   do
@@ -87,7 +90,6 @@ uint32_t TextSerialCom::receive(char *buf, size_t length)
       n_read+=tmp_n_read;
     }
   while(n_read<m_termination.size() || strncmp(buf+n_read-m_termination.size(), m_termination.c_str(), m_termination.size())!=0);
-  unlock();
 
   // rstrip new lines from end
   n_read-=m_termination.size();
