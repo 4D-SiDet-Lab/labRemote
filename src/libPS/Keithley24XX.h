@@ -51,6 +51,15 @@ public:
    * @{
    */
 
+  //! @brief Set current range
+  /**
+   * Set the range of the Keithely current output using
+   * the `:SOURCE:CURR:RANGE` command.
+   *
+   * @param cur maximum expected current [A]
+   * @param channel channel (if any)
+   */
+  virtual void   setCurrentRange(double cur, unsigned channel = 0);
   virtual void   setCurrentLevel(double cur, unsigned channel = 0);
   virtual double getCurrentLevel(unsigned channel = 0);
   virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
@@ -63,6 +72,15 @@ public:
    * @{
    */
 
+  //! @brief Set voltage range
+  /**
+   * Set the range of the Keithely current output using
+   * the `:SOURCE:VOLT:RANGE` command.
+   *
+   * @param cur maximum expected voltage [V]
+   * @param channel channel (if any)
+   */
+  virtual void   setVoltageRange(double volt, unsigned channel = 0);
   virtual void   setVoltageLevel(double volt, unsigned channel = 0);
   virtual double getVoltageLevel(unsigned channel = 0);
   virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
