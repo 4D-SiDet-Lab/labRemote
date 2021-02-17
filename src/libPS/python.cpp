@@ -483,7 +483,8 @@ void register_ps(py::module& m){
 
   py::class_<Keithley24XX, PyPS<Keithley24XX>, IPowerSupply, std::shared_ptr<Keithley24XX>>(m, "Keithley24XX")
     .def(py::init<const std::string &>())
-    .def("isOn", &Keithley24XX::isOn);
+    .def("setCurrentRange", &Keithley24XX::setCurrentRange)
+    .def("setVoltageRange", &Keithley24XX::setVoltageRange);
 
   py::class_<RS_HMP4040, SCPIPs, std::shared_ptr<RS_HMP4040>>(m, "RS_HMP4040")
     .def(py::init<const std::string &>());
@@ -498,10 +499,7 @@ void register_ps(py::module& m){
     .def(py::init<const std::string &>());
 
   py::class_<TTIPs, PyPS<TTIPs>, IPowerSupply, std::shared_ptr<TTIPs>>(m, "TTIPs")
-    .def(py::init<const std::string &>())
-    .def("turnOnAll", &TTIPs::turnOnAll)
-    .def("turnOffAll", &TTIPs::turnOffAll)
-    .def("isOn", &TTIPs::isOn);
+    .def(py::init<const std::string &>());
 
   py::class_<TTIXXXTPPs, PyPS<TTIXXXTPPs>, TTIPs, std::shared_ptr<TTIXXXTPPs>>(m, "TTIXXXTPPs")
     .def(py::init<const std::string &>());

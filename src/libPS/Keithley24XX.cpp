@@ -59,6 +59,13 @@ std::string Keithley24XX::identify()
   return idn;
 }
 
+void Keithley24XX::setCurrentRange(double cur, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  m_com->send(":SOURCE:CURR:RANGE " + to_string_with_precision(cur));  
+}
+
 void Keithley24XX::setCurrentLevel(double cur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
@@ -79,6 +86,7 @@ void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  m_com->send(":SENSE:CURR:RANGE " + std::to_string(maxcur));
   m_com->send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
 }
 
@@ -102,6 +110,13 @@ double Keithley24XX::measureCurrent(unsigned channel)
   return std::stod(m_com->sendreceive(":READ?"));
 }
 
+void Keithley24XX::setVoltageRange(double volt, unsigned channel)
+{
+  if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+
+  m_com->send(":SOURCE:VOLT:RANGE " + to_string_with_precision(volt));
+}
+
 void Keithley24XX::setVoltageLevel(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
@@ -122,6 +137,7 @@ void Keithley24XX::setVoltageProtect(double maxvolt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
 
+  m_com->send(":SENSE:VOLT:RANGE " + std::to_string(maxvolt));
   m_com->send(":SENSE:VOLT:PROTECTION " + std::to_string(maxvolt));
 }
 
