@@ -111,16 +111,40 @@ public:
    */
   virtual void turnOn(unsigned channel = 0) = 0;
 
+  /** Turn on all channels of the power supply. 
+   */
+  virtual void turnOnAll();
+
   /** \brief Turn off power supply
    * @param channel channel, if any
    */
   virtual void turnOff(unsigned channel = 0) = 0;
+
+  /** Turn off all channels of the power supply. 
+   */
+  virtual void turnOffAll();
+  
+  /** Check whether an output channel is enabled. 
+   */
+  virtual bool isOn(unsigned channel = 0);
 
   /** @} */
   
   /** \name Current Control and Measurement
    * @{
    */
+
+  /** \brief Ramp current of PS
+   *
+   * Slowly changes the current level every second in discrete 
+   * `rate` steps until `cur` is reached. The number of steps
+   * is determined by initial current measurement.
+   *
+   * @param cur current [A]
+   * @param rate absolute rate of current change [A/s]
+   * @param channel channel (if any)
+   */
+  virtual void rampCurrentLevel(double cur, double rate, unsigned channel = 0 );
 
   /** \brief Set current of PS
    * @param cur current [A]
@@ -156,6 +180,18 @@ public:
   /** \name Voltage Control and Measurement
    * @{
    */
+
+  /** \brief Ramp voltage of PS
+   *
+   * Slowly changes the voltage level every second in discrete
+   * `rate` steps until `volt` is reached. The number of steps
+   * is determined by initial voltage measurement.
+   *
+   * @param volt taget voltage [V]
+   * @param rate absolute rate of voltage change [V/s]
+   * @param channel channel (if any)
+   */
+  virtual void rampVoltageLevel(double cur, double rate, unsigned channel = 0);
   
   /** \brief Set voltage of PS
    * @param volt voltage [V]

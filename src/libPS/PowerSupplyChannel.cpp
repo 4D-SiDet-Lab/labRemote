@@ -53,6 +53,12 @@ void PowerSupplyChannel::turnOn()
 void PowerSupplyChannel::turnOff()
 { m_ps->turnOff(m_channel); }
 
+bool PowerSupplyChannel::isOn()
+{ return m_ps->isOn(m_channel); }
+
+void PowerSupplyChannel::rampCurrentLevel(double cur, double rate)
+{ m_ps->rampCurrentLevel(cur, rate, m_channel); }  
+
 void PowerSupplyChannel::setCurrentLevel(double cur)
 { m_ps->setCurrentLevel(cur, m_channel); }  
 
@@ -62,8 +68,14 @@ double PowerSupplyChannel::getCurrentLevel()
 void PowerSupplyChannel::setCurrentProtect(double cur)
 { m_ps->setCurrentProtect(cur, m_channel); }
 
+double PowerSupplyChannel::getCurrentProtect()
+{ return m_ps->getCurrentProtect(m_channel); }
+
 double PowerSupplyChannel::measureCurrent()
 { return m_ps->measureCurrent(m_channel); }
+
+void PowerSupplyChannel::rampVoltageLevel(double volt, double rate)
+{ m_ps->rampVoltageLevel(volt, rate, m_channel); }  
  
 void PowerSupplyChannel::setVoltageLevel(double volt)
 { m_ps->setVoltageLevel(volt, m_channel); }
@@ -73,6 +85,9 @@ double PowerSupplyChannel::getVoltageLevel()
 
 void PowerSupplyChannel::setVoltageProtect(double volt)
 { m_ps->setVoltageProtect(volt, m_channel); }
+
+double PowerSupplyChannel::getVoltageProtect()
+{ return m_ps->getVoltageProtect(m_channel); }
 
 double PowerSupplyChannel::measureVoltage()
 { return m_ps->measureVoltage(m_channel); }

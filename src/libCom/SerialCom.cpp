@@ -1,5 +1,7 @@
 #include "SerialCom.h"
+
 #include "Logger.h"
+#include "ScopeLock.h"
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -51,6 +53,45 @@ SerialCom::SerialCom()
 SerialCom::~SerialCom()
 { if(m_dev!=0) close(m_dev); }
 
+void SerialCom::setTimeout(float timeout)
+{
+  m_timeout=timeout;
+
+  //
+  // Also update the device
+  if(m_dev!=0)
+    {
+      ScopeLock lock(this);
+
+      if (tcgetattr(m_dev, &m_tty))
+	throw std::runtime_error("SerialCom::config -> Could not get tty attributes!");
+
+      m_tty.c_cc[VMIN ] = 0;
+      m_tty.c_cc[VTIME] = static_cast<uint32_t>(m_timeout/10+0.5);
+
+      if (tcsetattr(m_dev, TCSANOW, &m_tty))
+	throw std::runtime_error("SerialCom::config -> Could not set tty attributes!");
+    }
+}
+
+float SerialCom::getTimeout()
+{
+  if(m_dev==0)
+    {
+      return m_timeout;
+    }
+  else
+    {
+      ScopeLock lock(this);
+
+      if (tcgetattr(m_dev, &m_tty))
+	throw std::runtime_error("SerialCom::config -> Could not get tty attributes!");
+
+      return m_tty.c_cc[VTIME]*10;
+    }
+}
+
+
 void SerialCom::init()
 {
   if(is_open()) return;
@@ -77,8 +118,9 @@ void SerialCom::config()
   logger(logDEBUG3) << "  Enable hardware flow control: " << m_flowControl;
   logger(logDEBUG3) << "  Character size: " << m_charsize;
 
+  ScopeLock lock(this);
   if (tcgetattr(m_dev, &m_tty))
-    std::runtime_error("SerialCom::config -> Could not get tty attributes!");
+    throw std::runtime_error("SerialCom::config -> Could not get tty attributes!");
 
   m_tty_old = m_tty;
 
@@ -107,6 +149,10 @@ void SerialCom::config()
   cfmakeraw(&m_tty);
   m_tty.c_lflag &= ~(ICANON|ECHO);	// Non-canonical mode, no echo
 
+  // Timeout
+  m_tty.c_cc[VMIN ] = 0;
+  m_tty.c_cc[VTIME] = static_cast<uint32_t>(m_timeout*10+0.5);
+
   tcflush(m_dev, TCIFLUSH);		// Empty buffers
 
   if (tcsetattr(m_dev, TCSANOW, &m_tty))
@@ -128,9 +174,8 @@ void SerialCom::setDTR(bool on)
 
 void SerialCom::send(const std::string& buf)
 {
-  lock();
+  ScopeLock lock(this);
   int n_write = ::write(m_dev, buf.c_str(), buf.size());
-  unlock();
 
   if(n_write<0)
     throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
@@ -138,9 +183,8 @@ void SerialCom::send(const std::string& buf)
 
 void SerialCom::send(char *buf, size_t length)
 {
-  lock();
+  ScopeLock lock(this);
   int n_write = ::write(m_dev, buf, length);
-  unlock();
 
   if(n_write<0)
     throw std::runtime_error("Error writing to "+m_port+": "+std::strerror(errno));
@@ -148,9 +192,8 @@ void SerialCom::send(char *buf, size_t length)
 
 std::string SerialCom::receive()
 {
-  lock();
+  ScopeLock lock(this);
   int n_read = ::read(m_dev, m_tmpbuf, MAX_READ);
-  unlock();
 
   if(n_read>=0)
     return std::string(m_tmpbuf, n_read);
@@ -160,9 +203,8 @@ std::string SerialCom::receive()
 
 uint32_t SerialCom::receive(char *buf, size_t length)
 {
-  lock();
+  ScopeLock lock(this);
   int n_read = ::read(m_dev, buf, length);
-  unlock();
 
   if(n_read<0)
     throw std::runtime_error("Error reading from "+m_port+": "+std::strerror(errno));
@@ -172,20 +214,20 @@ uint32_t SerialCom::receive(char *buf, size_t length)
 
 std::string SerialCom::sendreceive(const std::string& cmd)
 {
-  lock();
+  ScopeLock lock(this);
+
   send(cmd);
   std::string ret=receive();
-  unlock();
 
   return ret;
 }
 
 void SerialCom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength)
 {
-  lock();
+  ScopeLock lock(this);
+
   send(wbuf, wlength);
   receive (rbuf, rlength);
-  unlock();
 }
 
 void SerialCom::lock()
@@ -237,6 +279,10 @@ void SerialCom::setConfiguration(const nlohmann::json& config)
 	  else
 	    throw std::runtime_error("SerialCom::setConfiguration saw invalid charsize value "+kv.value().get<std::string>());
 	}      
+      else if(kv.key()=="timeout")
+	{
+	  m_timeout=kv.value();
+	}
     }
 }
 

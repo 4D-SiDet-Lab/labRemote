@@ -1,4 +1,6 @@
 #include "MAX11619.h"
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(MAX11619, ADCDevice)
 
 #include "LinearCalibration.h"
 

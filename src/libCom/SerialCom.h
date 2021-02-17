@@ -11,6 +11,15 @@
  * Implementation of block serial communication with POSIX
  * receive/send calls.
  *
+ * # Timeout
+ * A timeout is implemented to prevent reading from a serial device
+ * getting stuck when no data is available. The timeout is defined
+ * as the amount of time to wait between bytes being received.
+ *
+ * Reading zero bytes is valid and does not return an error.
+ *
+ * On Linux, this is done using the VMIN/VTIME parameters. This means
+ * that the timeout setting is rounded to the nearest tenth of a second.
  */
 class SerialCom : public ICom
 {
@@ -45,10 +54,25 @@ public:
    *  - `twoStopBits`: Use two stop bits instead of one (default: `false`)
    *  - `flowControl`: Enable hardware flow control (default: `false`)
    *  - `charsize`: Size of a character (default: `"C8"`)
+   *  - `timeout`: Timeout in seconds (default: `1` second)
    *
    * \param config JSON configuration
    */
   virtual void setConfiguration(const nlohmann::json& config);
+
+  /** \brief Set timeout
+   *
+   * If serial port is open, the timeout is updated.
+   *
+   * \param timeout Timeout in seconds
+   */
+  void setTimeout(float timeout);
+
+  /** \brief Retrieve current timeout
+   *
+   * \return Timeout in seconds
+   */
+  float getTimeout();
 
   /** Send data to device
    *
@@ -69,6 +93,9 @@ public:
 
   /** Read data from device
    *
+   * Returns any characters available in the buffer, waiting up
+   * to `timeout` if no data is available.
+   *
    * Throw `std::runtime_error` on error.
    *
    * \return Received data
@@ -76,6 +103,9 @@ public:
   virtual std::string receive();
 
   /** Read data from device
+   *
+   * Returns any characters available in the buffer, waiting up
+   * to `timeout` if no data is available.
    *
    * Throw `std::runtime_error` on error.
    *
@@ -162,6 +192,9 @@ private:
 
   // Size of a character
   CharSize m_charsize=CharSize::CharSize8;
+
+  // Timeout
+  float m_timeout=1;
 
   /** @} */
 

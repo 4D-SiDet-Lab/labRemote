@@ -6,6 +6,10 @@
 #include <string>
 #include <vector>
 
+/**
+ * All classes that inherit from this class have Python bindings
+ */
+
 class I2CCom : public DeviceCom
 {
 public:

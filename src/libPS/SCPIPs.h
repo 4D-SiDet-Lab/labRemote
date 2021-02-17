@@ -91,6 +91,55 @@ public:
 
   /** @} */
 
+protected:
+  //\brief Send power supply command and wait for operation complete.
+  /**
+   * Sends `cmd` to the power supply followed up `*OPC?`. Then blocks until
+   * a response is received. This prevents the program from terminating 
+   * before the program is processed.
+   *
+   * An error is thrown if no response to `*OPC?` is seen.
+   *
+   * \param cmd Power supply command to transmit.
+   */
+  void send(const std::string& cmd);
+
+  //! \brief Add channel set to power supply send
+  /**
+   * Sends `":INST:NSEL "+channel` before the actual command. This is
+   * done without injecting `*OPC?`.
+   *
+   * The rest is achieved using `SCIPPs::send(constd std::string& cmd)`.
+   *
+   * \param cmd Power supply command to transmit.
+   * \param channel Target channel
+   */
+  void send(const std::string& cmd, unsigned channel);
+
+  //\brief Send power supply command and return response.
+  /**
+   * Wrapper around `ICom::sendreceive`.
+   *
+   * \param cmd Power supply command to transmit.
+   *
+   * \return Parameter response.
+   */
+  std::string sendreceive(const std::string& cmd);
+
+  //! \brief Add channel set to power supply sendreceive
+  /**
+   * Sends `":INST:NSEL "+channel` before the actual command. This is
+   * done without injecting `*OPC?`.
+   *
+   * The rest is achieved using `SCIPPs::sendreceive(constd std::string& cmd)`.
+   *
+   * \param cmd Power supply command to transmit.
+   * \param channel Target channel
+   *
+   * \return Response for `cmd`
+   */
+  std::string sendreceive(const std::string& cmd, unsigned channel);
+
 private:
   /** PS limitations @{ */
 

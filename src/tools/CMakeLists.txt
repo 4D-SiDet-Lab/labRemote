@@ -1,16 +1,53 @@
-# add executables
-file(GLOB tools [a-zA-Z]*.cpp)
+#
+# ftdi_setidentity
+if ( ${ENABLE_FTDI} )
+  add_executable(ftdi_setidentity)
+  target_sources(ftdi_setidentity PRIVATE ftdi_setidentity.cpp)
+  target_include_directories(ftdi_setidentity PRIVATE ${LIBFTDI1_INCLUDE_DIR} )
+  target_link_libraries(ftdi_setidentity PRIVATE Utils ${LIBFTDI1_LIBRARIES})
+endif()
 
-foreach(target ${tools})
-  get_filename_component(execname ${target} NAME_WE)
-  get_filename_component(srcfile ${target} NAME)
+# ftdi_list
+if ( ${ENABLE_FTDI} )
+  add_executable(ftdi_list)
+  target_sources(ftdi_list PRIVATE ftdi_list.cpp)
+  target_include_directories(ftdi_list PRIVATE ${LIBFTDI1_INCLUDE_DIR})
+  target_link_libraries(ftdi_list PRIVATE Utils ${LIBFTDI1_LIBRARIES} -lusb-1.0)
+endif()
 
-  add_executable(${execname})
-  target_sources(${execname} PRIVATE ${srcfile})
-  target_link_libraries(${execname} PRIVATE Com PS Meter Arduino Load DevCom Utils EquipConf)
+#
+# powersupply
+add_executable(powersupply)
+target_sources(powersupply PRIVATE powersupply.cpp)
+target_link_libraries(powersupply PRIVATE Utils Com PS EquipConf)
 
-  if( ${libScope_FOUND} )
-    target_link_libraries(${execname} PRIVATE Scope)
-    target_compile_definitions(${execname} PRIVATE SCOPE=1)
-  endif()
-endforeach()
+#
+# listSupportedPS
+add_executable(listSupportedPS)
+target_sources(listSupportedPS PRIVATE listSupportedPS.cpp)
+target_link_libraries(listSupportedPS PRIVATE Utils PS EquipConf)
+
+#
+# listSupportedDevices
+add_executable(listSupportedDevices)
+target_sources(listSupportedDevices PRIVATE listSupportedDevices.cpp)
+target_link_libraries(listSupportedDevices PRIVATE Utils DevCom)
+
+#
+# ps_monitor
+add_executable(ps_monitor)
+target_sources(ps_monitor PRIVATE ps_monitor.cpp)
+target_link_libraries(ps_monitor PRIVATE Utils PS EquipConf)
+
+#
+# gpibscan
+add_executable(gpibscan)
+target_sources(gpibscan PRIVATE gpibscan.cpp)
+target_link_libraries(gpibscan PRIVATE Utils Com)
+
+# use linux gpib class if package is installed
+if ( ${ENABLE_GPIB} )
+  message("gpibscan: enabling linux-GPIB code")
+  target_compile_definitions(gpibscan PRIVATE LINUXGPIB=1)
+  target_link_libraries (gpibscan PRIVATE ${LIBGPIB_LIBRARIES} )
+endif()

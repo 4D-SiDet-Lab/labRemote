@@ -1,7 +1,10 @@
 #include "IPowerSupply.h"
 
+#include <chrono>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
+
 #include "Logger.h"
 
 IPowerSupply::IPowerSupply(const std::string& name, std::vector<std::string> models)
@@ -59,6 +62,43 @@ std::vector<std::string> IPowerSupply::getListOfModels()
   return m_models;
 }
 
+void IPowerSupply::turnOnAll()
+{
+  logger(logWARNING) << "turnOnAll() not implemented for this PS.";
+}
+
+void IPowerSupply::turnOffAll()
+{
+  logger(logWARNING) << "turnOffAll() not implemented for this PS.";
+}
+
+bool IPowerSupply::isOn(unsigned channel)
+{
+  logger(logWARNING) << "isOn() not implemented for this PS.";
+  return false;
+}
+
+void IPowerSupply::rampCurrentLevel(double curr, double rate, unsigned channel)
+{
+  if(rate<0)
+    throw std::runtime_error("rampCurrentLevel: ramp rate must be positive");
+
+  // Get starting point and direction
+  double currentCurrent=measureCurrent(channel);
+  double dir=(currentCurrent<curr)?+1:-1; // Direction of ramp
+
+  // Ramp until you get as close as possible to desired current with
+  // discrete `ramp` steps
+  uint32_t nsteps=std::floor(std::fabs(curr-currentCurrent)/rate);
+  for(uint32_t i=1;i<nsteps;i++)
+    {
+      setCurrentLevel(currentCurrent+i*dir*rate, channel);
+      std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+  // Set final current. The final step size should be less than rate
+  setCurrentLevel(curr,channel);
+}
+
 void IPowerSupply::setCurrentProtect(double cur, unsigned channel)
 {
   logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";
@@ -68,6 +108,27 @@ double IPowerSupply::getCurrentProtect(unsigned channel)
 {
   logger(logWARNING) << "getCurrentProtect() not implemented for this PS.";
   return 0;
+}
+
+void IPowerSupply::rampVoltageLevel(double volt, double rate, unsigned channel)
+{
+  if(rate<0)
+    throw std::runtime_error("rampVoltageLevel: ramp rate must be positive");
+
+  // Get starting point and direction
+  double currentVoltage=measureVoltage(channel);
+  double dir=(currentVoltage<volt)?+1:-1; // Direction of ramp
+
+  // Ramp until you get as close as possible to desired voltage with
+  // discrete `ramp` steps
+  uint32_t nsteps=std::floor(std::fabs(volt-currentVoltage)/rate);
+  for(uint32_t i=1;i<nsteps;i++)
+    {
+      setVoltageLevel(currentVoltage+i*dir*rate, channel);
+      std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+  // Set final voltage. The final step size should be less than rate
+  setVoltageLevel(volt, channel);
 }
 
 void IPowerSupply::setVoltageProtect(double volt, unsigned channel)

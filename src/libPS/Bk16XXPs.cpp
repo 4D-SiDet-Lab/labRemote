@@ -4,6 +4,7 @@
 #include <thread>
 
 #include "Logger.h"
+#include "ScopeLock.h"
 
 //Register power supply
 #include "PowerSupplyRegistry.h"
@@ -166,6 +167,8 @@ double Bk16XXPs::measureVoltage(unsigned channel)
 
 std::vector<std::string> Bk16XXPs::command(const std::string& cmd)
 {
+  ScopeLock lock(m_com);
+
   m_com->send(cmd);
   std::vector<std::string> ret;
 

@@ -1,10 +1,9 @@
 #
 # Find libpico
-find_package(Pico)
+find_package(libpico)
 
 if ( NOT "${LIBPICO_FOUND}" )
-  message("Disabling libScope due to missing libpico")
-  message(" libpico = ${LIBPICO_FOUND}")
+  message(STATUS "Disabling libScope due to missing libpico (LIBPICO_FOUND = ${LIBPICO_FOUND})")
   set(libScope_FOUND FALSE PARENT_SCOPE)
   return()
 endif()
@@ -23,3 +22,6 @@ target_link_libraries(Scope PRIVATE Com Utils ${LIBPICO_LIBRARIES})
 
 # Tell rest of labRemote that the library exists
 set(libScope_FOUND TRUE PARENT_SCOPE)
+
+set_target_properties(Scope PROPERTIES VERSION ${labRemote_VERSION_MAJOR}.${labRemote_VERSION_MINOR})
+install(TARGETS Scope)

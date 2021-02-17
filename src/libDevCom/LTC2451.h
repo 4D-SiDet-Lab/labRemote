@@ -28,6 +28,13 @@ public:
   void setSpeed(Speed speed);
 private:
   std::shared_ptr<I2CCom> m_com;
+
+  //! \brief wait until conversion finishes
+  /**
+   * Implemented as a 1/30Hz+15ms sleep to handle the
+   * longest period a conversion can take.
+   */
+  void wait_for_finish();
 };
 
 #endif // LTC2451_H

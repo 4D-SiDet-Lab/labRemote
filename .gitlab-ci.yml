@@ -40,8 +40,30 @@ build-bare-python:
     - cd build
     - cmake3 -DUSE_PYTHON=on ..
     - make
-    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import labRemote"
-    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote"
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testChiller = labRemote.chiller.PolySciLM();"
+
+
+build-pip-install:
+  extends: .base
+  stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - yum -y install python3-devel
+    - python3 -m venv myenv
+    - source myenv/bin/activate
+    - pip install -U pip
+    - pip install .
+    - python3 -c "import labRemote"
+    - python3 -c "import labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
+    - python3 -c "import labRemote; testChiller = labRemote.chiller.PolySciLM();"
+    - python3 -c "import labRemote.com"
+    - python3 -c "import labRemote.ps"
+    - python3 -c "import labRemote.ec"
+    - python3 -c "from labRemote.com import GPIBSerialCom"
+
 
 build:
   extends: .base
@@ -67,6 +89,14 @@ build:
     - cd build
     - cmake3 ..
     - make
+
+validate_json:
+  image: centos:7
+  stage: build
+  before_script:
+    - yum -y install yajl
+  script:
+    - json_verify  < src/configs/input-hw.json
 
 package_image:
   stage: package

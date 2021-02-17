@@ -4,6 +4,9 @@
 
 #include "NotSupportedException.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(AD799X, ADCDevice)
+
 const std::map<AD799X::Model, AD799XModelInfo> AD799X::ModelInfo =
   {
    {AD799X::Model::AD7993, AD799XModelInfo({.NumChannels=4, .MaxValue=0x3FF}) },

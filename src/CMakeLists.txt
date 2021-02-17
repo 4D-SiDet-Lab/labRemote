@@ -4,7 +4,7 @@ if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
   if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 4.8)
     message(FATAL_ERROR "GCC version must be at least 4.8!")
   endif()
-elseif ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+elseif ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
   if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 3.2)
     message(FATAL_ERROR "Clang version must be at least 3.2!")
   endif()
@@ -21,18 +21,28 @@ endif()
 #
 # Check dependencies
 
-# Find libFTDI1
-find_package ( LibFTDI1 )
+# Find libftdi1
+find_package( libftdi1 )
 
 # Find libmpsse
-find_package ( libmpsse )
+find_package( libmpsse )
 
-if ( (${LIBFTDI_FOUND}) AND (${LIBMPSSE_FOUND}) )
+# Find lusb-1.0
+find_package( libusb-1.0 )
+
+if ( (${LIBFTDI1_FOUND}) AND (${LIBMPSSE_FOUND}) )
+  message(STATUS "Enabling FTDI and MPSSE support")
   set(ENABLE_FTDI 1)
+  add_definitions(-DENABLE_FTDI)
 else()
-  message("Disabling FTDI code due to missing libftdi1 or libmpsse")
-  message(" libftdi1 = ${LIBFTDI_FOUND}")
-  message(" libmpsse = ${LIBMPSSE_FOUND}")
+  message(STATUS "Disabling FTDI code due to missing libftdi1 or libmpsse:")
+  message(STATUS "  LIBFTDI1_FOUND = ${LIBFTDI1_FOUND}")
+  message(STATUS "  LIBMPSSE_FOUND = ${LIBMPSSE_FOUND}")
+endif()
+
+if (${LIBUSB_1_FOUND})
+    set(ENABLE_USB 1)
+    add_definitions(-DLIBUSB_ENABLED)
 endif()
 
 # Find nlohmann json or use integrated one
@@ -40,10 +50,26 @@ if (USE_EXTERNAL_JSON)
   find_package(nlohmann_json 3.2.0 REQUIRED)
   set(JSON_LIBS "nlohmann_json")
 else()
-  message("Using internal JSON library")
+  message(STATUS "Using internal JSON library")
   set(JSON_BuildTests OFF CACHE INTERNAL "")
-  add_subdirectory(exts/nlohmann_json)
+  set(JSON_Install OFF CACHE INTERNAL "")
+  add_subdirectory(exts/nlohmann_json EXCLUDE_FROM_ALL)
   set(JSON_LIBS "nlohmann_json::nlohmann_json")
+endif()
+
+# Find influxdb-cpp or use integrated one
+if (NOT USE_EXTERNAL_INFLUXDBCPP)
+  SET(INFLUXDBCPP_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/exts/influxdb-cpp)
+endif()
+find_package(influxdbcpp)
+
+# Find libgpib
+find_package ( libgpib )
+
+if ( (${LIBGPIB_FOUND}) )
+  set(ENABLE_GPIB 1)
+else()
+  message(STATUS "Disabling linux-GPIB code due to missing libgpib (LIBGPIB_FOUND = ${LIBGPIB_FOUND})")
 endif()
 
 #
@@ -60,8 +86,9 @@ add_subdirectory(libWaferProb)
 add_subdirectory(libScope)
 add_subdirectory(libWaveFormGen)
 add_subdirectory(libUtils)
-add_subdirectory(libArduino)
 add_subdirectory(libEquipConf)
+add_subdirectory(libDataSink)
+add_subdirectory(libChiller)
 
 #
 # Add binaries
@@ -71,14 +98,22 @@ add_subdirectory(tools)
 if (USE_PYTHON)
   find_package(pybind11 QUIET)
   if(pybind11_FOUND)
-    message("Using external pybind11")
+    message(STATUS "Using external pybind11")
   else()
-    message("Using internal pybind11")
-    add_subdirectory(exts/pybind11)
-    add_subdirectory(exts/pybind11_json)
+    message(STATUS "Using internal pybind11")
+    add_subdirectory(exts/pybind11 EXCLUDE_FROM_ALL)
   endif()
+
+  find_package(pybind11_json QUIET)
+  if(pybind11_json_FOUND)
+    message(STATUS "Using external pybind11_json")
+  else()
+    message(STATUS "Using internal pybind11_json")
+    add_subdirectory(exts/pybind11_json EXCLUDE_FROM_ALL)
+  endif()
+
   # Add python lib
-  message("Building labRemote python module")
+  message(STATUS "Building labRemote python module")
   add_subdirectory(labRemote)
 
   set(PP [=[\$$PYTHONPATH]=])

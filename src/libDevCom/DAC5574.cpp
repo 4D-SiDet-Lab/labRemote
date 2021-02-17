@@ -2,6 +2,9 @@
 
 #include "LinearCalibration.h"
 
+#include "DeviceComRegistry.h"
+REGISTER_DEVCOM(DAC5574, DACDevice)
+
 #include <iostream>
 #include <iomanip>
 

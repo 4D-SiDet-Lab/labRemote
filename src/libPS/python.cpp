@@ -4,6 +4,7 @@
 #include <pybind11/stl.h>
 
 #include "IPowerSupply.h"
+#include "PowerSupplyRegistry.h"
 #include "SCPIPs.h"
 #include "AgilentPs.h"
 #include "AgilentE3631APs.h"
@@ -13,14 +14,18 @@
 
 #include "Bk16XXPs.h"
 #include "DT54xxPs.h"
+#include "DT5471NPs.h"
+#include "DT5472NPs.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
 #include "PowerSupplyChannel.h"
-#include "RS_HMPXXXX.h"
+#include "RS_HMP4040.h"
+#include "RS_HMP2020.h"
 #include "RigolDP832.h"
 #include "SorensenPs.h"
-#include "TTIMX180TPPs.h"
-#include "TTITSX1820PPs.h"
+#include "TTIXXXSPPs.h"
+#include "TTIXXXDPPs.h"
+#include "TTIXXXTPPs.h"
 
 namespace py = pybind11;
 namespace nl = nlohmann;
@@ -81,11 +86,43 @@ public:
         channel
       );
     }
+    void turnOnAll() override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        turnOnAll,
+      );
+    }
     void turnOff(unsigned channel = 0) override {
       PYBIND11_OVERLOAD_PURE(
         void,
         IPowerSupply,
         turnOff,
+        channel
+      );
+    }
+    void turnOffAll() override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        turnOffAll,
+      );
+    }
+    bool isOn(unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        bool,
+        IPowerSupply,
+        isOn,
+        channel
+      );
+    }
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampCurrentLevel,
+        cur,
+	rate,
         channel
       );
     }
@@ -128,6 +165,16 @@ public:
         double,
         IPowerSupply,
         measureCurrent,
+        channel
+      );
+    }
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampVoltageLevel,
+        volt,
+	rate,
         channel
       );
     }
@@ -219,6 +266,16 @@ public:
         channel
       );
     }
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampCurrentLevel,
+        cur,
+	rate,
+        channel
+      );
+    }
     void setCurrentLevel(double cur, unsigned channel = 0) override {
       PYBIND11_OVERLOAD(
         void,
@@ -258,6 +315,16 @@ public:
         double,
         PSBase,
         measureCurrent,
+        channel
+      );
+    }
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0) override {
+      PYBIND11_OVERLOAD_PURE(
+        void,
+        IPowerSupply,
+        rampVoltageLevel,
+        volt,
+	rate,
         channel
       );
     }
@@ -320,8 +387,14 @@ void register_ps(py::module& m){
     .def("identify", &IPowerSupply::identify)
     .def("turnOn", &IPowerSupply::turnOn,
          py::arg("channel") = 0)
+    .def("turnOnAll", &IPowerSupply::turnOnAll)
     .def("turnOff", &IPowerSupply::turnOff,
          py::arg("channel") = 0)
+    .def("turnOffAll", &IPowerSupply::turnOffAll)
+    .def("isOn", &IPowerSupply::isOn,
+         py::arg("channel") = 0)
+    .def("rampCurrentLevel", &IPowerSupply::rampCurrentLevel,
+         py::arg("current"), py::arg("rate"), py::arg("channel") = 0)
     .def("setCurrentLevel", &IPowerSupply::setCurrentLevel,
          py::arg("current"), py::arg("channel") = 0)
     .def("getCurrentLevel", &IPowerSupply::getCurrentLevel,
@@ -332,6 +405,8 @@ void register_ps(py::module& m){
          py::arg("channel") = 0)
     .def("measureCurrent", &IPowerSupply::measureCurrent,
          py::arg("channel") = 0)
+    .def("rampVoltageLevel", &IPowerSupply::rampVoltageLevel,
+         py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0)
     .def("setVoltageLevel", &IPowerSupply::setVoltageLevel,
          py::arg("voltage"), py::arg("channel") = 0)
     .def("getVoltageLevel", &IPowerSupply::getVoltageLevel,
@@ -372,8 +447,11 @@ void register_ps(py::module& m){
   py::class_<DT54xxPs, PyPS<DT54xxPs>, IPowerSupply, std::shared_ptr<DT54xxPs>> py_DT54xxPs(m, "DT54xxPs");
 
   py_DT54xxPs
-    .def(py::init<const std::string &>())
-    .def("status", &DT54xxPs::status);
+    .def(py::init<const std::string&, const std::vector<std::string>&, DT54xxPs::Polarity, double >())
+    .def("status", &DT54xxPs::status)
+    .def("polarity", &DT54xxPs::polarity)
+    .def("setIMonRange", &DT54xxPs::setIMonRange)
+    .def("getIMonRange", &DT54xxPs::getIMonRange);
 
   py::enum_<DT54xxPs::Status>(py_DT54xxPs, "Status")
     .value("On", DT54xxPs::Status::On)
@@ -390,30 +468,52 @@ void register_ps(py::module& m){
     .value("Interlock", DT54xxPs::Status::Interlock)
     .value("CalError", DT54xxPs::Status::CalError);
 
+  py::enum_<DT54xxPs::Polarity>(py_DT54xxPs, "Polarity")
+    .value("Positive", DT54xxPs::Polarity::Positive)
+    .value("Negative", DT54xxPs::Polarity::Negative);
+
+  py::enum_<DT54xxPs::IMonRange>(py_DT54xxPs, "IMonRange")
+    .value("High", DT54xxPs::IMonRange::High)
+    .value("Low" , DT54xxPs::IMonRange::Low );
+
+  py::class_<DT5471NPs, DT54xxPs, std::shared_ptr<DT5471NPs>>(m, "DT5471NPs")
+    .def(py::init<const std::string &>());
+
+  py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
+    .def(py::init<const std::string &>());
 
   py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply, std::shared_ptr<Keithley22XX>>(m, "Keithley22XX")
     .def(py::init<const std::string &>());
 
   py::class_<Keithley24XX, PyPS<Keithley24XX>, IPowerSupply, std::shared_ptr<Keithley24XX>>(m, "Keithley24XX")
+    .def(py::init<const std::string &>())
+    .def("isOn", &Keithley24XX::isOn);
+
+  py::class_<RS_HMP4040, SCPIPs, std::shared_ptr<RS_HMP4040>>(m, "RS_HMP4040")
     .def(py::init<const std::string &>());
 
-
-  py::class_<RS_HMPXXXX, SCPIPs, std::shared_ptr<RS_HMPXXXX>>(m, "RS_HMPXXXX")
+  py::class_<RS_HMP2020, SCPIPs, std::shared_ptr<RS_HMP2020>>(m, "RS_HMP2020")
     .def(py::init<const std::string &>());
-
 
   py::class_<RigolDP832, SCPIPs, std::shared_ptr<RigolDP832>>(m, "RigolDP832")
     .def(py::init<const std::string &>());
 
-
   py::class_<SorensenPs, PyPS<SorensenPs>, IPowerSupply, std::shared_ptr<SorensenPs>>(m, "SorensenPs")
     .def(py::init<const std::string &>());
 
+  py::class_<TTIPs, PyPS<TTIPs>, IPowerSupply, std::shared_ptr<TTIPs>>(m, "TTIPs")
+    .def(py::init<const std::string &>())
+    .def("turnOnAll", &TTIPs::turnOnAll)
+    .def("turnOffAll", &TTIPs::turnOffAll)
+    .def("isOn", &TTIPs::isOn);
 
-  py::class_<TTIMX180TPPs, PyPS<TTIMX180TPPs>, IPowerSupply, std::shared_ptr<TTIMX180TPPs>>(m, "TTIMX180TPPs")
+  py::class_<TTIXXXTPPs, PyPS<TTIXXXTPPs>, TTIPs, std::shared_ptr<TTIXXXTPPs>>(m, "TTIXXXTPPs")
     .def(py::init<const std::string &>());
 
-  py::class_<TTITSX1820PPs, PyPS<TTITSX1820PPs>, IPowerSupply, std::shared_ptr<TTITSX1820PPs>>(m, "TTITSX1820PPs")
+  py::class_<TTIXXXDPPs, PyPS<TTIXXXDPPs>, TTIPs, std::shared_ptr<TTIXXXDPPs>>(m, "TTIXXXDPPs")
+    .def(py::init<const std::string &>());
+
+  py::class_<TTIXXXSPPs, PyPS<TTIXXXSPPs>, TTIPs, std::shared_ptr<TTIXXXSPPs>>(m, "TTIXXXSPPs")
     .def(py::init<const std::string &>());
 
   py::class_<PowerSupplyChannel, std::shared_ptr<PowerSupplyChannel>>(m, "PowerSupplyChannel")
@@ -425,12 +525,17 @@ void register_ps(py::module& m){
     .def("program", &PowerSupplyChannel::program)
     .def("turnOn", &PowerSupplyChannel::turnOn)
     .def("turnOff", &PowerSupplyChannel::turnOff)
+    .def("isOn", &PowerSupplyChannel::isOn)
+    .def("rampCurrentLevel", &PowerSupplyChannel::rampCurrentLevel)
     .def("setCurrentLevel", &PowerSupplyChannel::setCurrentLevel)
     .def("getCurrentLevel", &PowerSupplyChannel::getCurrentLevel)
     .def("setCurrentProtect", &PowerSupplyChannel::setCurrentProtect)
     .def("measureCurrent", &PowerSupplyChannel::measureCurrent)
+    .def("rampVoltageLevel", &PowerSupplyChannel::rampVoltageLevel)
     .def("setVoltageLevel", &PowerSupplyChannel::setVoltageLevel)
     .def("getVoltageLevel", &PowerSupplyChannel::getVoltageLevel)
     .def("setVoltageProtect", &PowerSupplyChannel::setVoltageProtect)
     .def("measureVoltage", &PowerSupplyChannel::measureVoltage);
+
+  m.def("listPowerSupply", &EquipRegistry::listPowerSupply);
 }

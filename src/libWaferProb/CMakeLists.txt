@@ -1,6 +1,5 @@
 if ( NOT "${libGalil_FOUND}" )
-  message("Disabling libWaferProb due to missing dependencies")
-  message(" libGalil = ${libGalil_FOUND}")
+  message(STATUS "Disabling libWaferProb due to missing dependencies (libGalil_FOUND = ${libGalil_FOUND})")
 
   set(libWaferProb_FOUND FALSE PARENT_SCOPE)
   return()

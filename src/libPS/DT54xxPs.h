@@ -8,12 +8,24 @@
 
 #include "IPowerSupply.h"
 
-/** \brief CAEN DT54xx
- * CAEN DT54xx USB High Voltage Power Supplies
+//! \brief Base implementation for the CAEN DT54xx power supplies
+/**
+ * CAEN DT54xx USB High Voltage Power Supplies.
  *
  * [Programming Manual](https://www.caen.it/products/dt5472/)
  *
- * Assumes direct USB connection.
+ * This class implements the command set from the programming manual. It
+ * contains a few configurable checks (ie: polarity) that are specific to
+ * a given variation of the DT54xx power supplies. There are sub-classes
+ * that correctly configure the checks. It is recommended that the user
+ * only uses those (ie: `DT54xxNPs` for the negative output variation).
+ *
+ * The implementation also performs auto-ranging for the current monitor. See
+ * the `setCurrentProtect` method for how this is achieved.
+ *
+ * *Warning:* The DT54xx power supplies are quite slow when updating the
+ * monitoring information. Tests show that monitoring information is updated
+ * roughly every 1s.
  */
 class DT54xxPs : public IPowerSupply
 {
@@ -39,7 +51,32 @@ public:
       CalError   =(1<<13)  // 1 : Calibration Error
     };
 
-  DT54xxPs(const std::string& name);
+  /**
+   * Polarity of the power supply output
+   */
+  enum Polarity
+    {
+      Positive,
+      Negative
+    };
+
+  /**
+   * Range of the current monitor
+   */
+  enum IMonRange
+    {
+      High,
+      Low
+    };
+
+  //! \brief Constructor that configures checks for a specific collection of models
+  /**
+   * @param name `IPowerSupply` instance name
+   * @param models List of supported model names (see `IPowerSupply::checkCompatibilityList`)
+   * @param output The output voltage is negative
+   * @param imaxl Maximum current [A] for low IMon range
+   */
+  DT54xxPs(const std::string& name, const std::vector<std::string>& models={}, Polarity output=Polarity::Positive, double imaxl=105e-6);
   ~DT54xxPs() =default;
 
   /** \name Communication
@@ -49,6 +86,12 @@ public:
   virtual bool ping();
 
   virtual std::string identify();
+
+  /**
+   * In addition to the standard model check from `IPowerSupply`, this also
+   * checks that the `output` setting is correct.
+   */
+  virtual void checkCompatibilityList();
 
   /** @} */
 
@@ -79,11 +122,31 @@ public:
    * @{
    */
 
-  virtual void   setCurrentLevel(double cur, unsigned channel = 0);
-  virtual double getCurrentLevel(unsigned channel = 0);
-  virtual void   setCurrentProtect(double maxcur , unsigned channel = 0);
-  virtual double getCurrentProtect(unsigned channel = 0);  
-  virtual double measureCurrent(unsigned channel = 0);
+  /**
+   * Calls `setCurrentProtect` with `cur` as the maximum level.
+   */
+  virtual void   setCurrentLevel(double cur, unsigned channel = 1);
+  virtual double getCurrentLevel(unsigned channel = 1);
+
+  //! \brief Set current protection
+  /**
+   * The current monitor range is also automatically set to match up
+   * with the maximum current (`maxcur`). If `maxcur` is below the maximum
+   * of the low IMon range (`imaxl`, see constructor), then low Imon range
+   * is used. Otherwise the high IMon range is used.
+   *
+   * @param maxcur maximum current (absolute value) [A]
+   * @param channel channel (if any)
+   */
+  virtual void   setCurrentProtect(double maxcur , unsigned channel = 1);
+
+  //! \brief Get current protection
+  /**
+   * @param channel channel (if any)
+   * @return maximum current (absolute value) [A]
+   */
+  virtual double getCurrentProtect(unsigned channel = 1);  
+  virtual double measureCurrent(unsigned channel = 1);
 
   /** @} */
 
@@ -91,11 +154,33 @@ public:
    * @{
    */
 
-  virtual void   setVoltageLevel(double volt, unsigned channel = 0);
-  virtual double getVoltageLevel(unsigned channel = 0);
-  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 0 );
-  virtual double getVoltageProtect(unsigned channel = 0);
-  virtual double measureVoltage(unsigned channel = 0);
+  //! \brief Set output voltage level.
+  /**
+   * For the N-type power supplies, the voltage level should be 
+   * specified as negative. This function uses the `output`
+   * property to validate the input.
+   *
+   * @param volt voltage [V]
+   * @param channel channel (if any)
+   */
+  virtual void   setVoltageLevel(double volt, unsigned channel = 1);
+  virtual double getVoltageLevel(unsigned channel = 1);
+
+  //! \brief Set voltage protection
+  /**
+   * @param maxvolt maximum voltage (absolute value) [V]
+   * @param channel channel (if any)
+   */
+  virtual void   setVoltageProtect(double maxvolt , unsigned channel = 1 );
+
+  //! \brief Get voltage protection
+  /**
+   * @param channel channel (if any)
+   * @return maximum voltage (absolute value) [V]
+   */
+  virtual double getVoltageProtect(unsigned channel = 1);
+
+  virtual double measureVoltage(unsigned channel = 1);
 
   /** @} */
 
@@ -111,25 +196,89 @@ public:
    *
    * @return status bits
    */
-  uint16_t status(unsigned channel = 0);
+  uint16_t status(unsigned channel = 1);
+
+  /**
+   * Return the polarity of the power supply.
+   *
+   * @param channel Channel to query
+   *
+   * @return polarity of the channel
+   */
+  Polarity polarity(unsigned channel = 1);
+
+  /**
+   * Set the current monitoring range
+   *
+   * @param range to set
+   */
+  void setIMonRange(IMonRange range = Low, unsigned channel = 1);
+
+  /**
+   * Get the current monitoring range
+   *
+   * @return currently set range
+   */
+  IMonRange getIMonRange(unsigned channel = 1);
+
+  //! \brief Wait for voltage ramp to complete
+  /**
+   * Monitors the status of the power supply every
+   * second until the ramp up and down bits are zero.
+   *
+   * The monitoring starts by waiting for 1 second for
+   * the status register to be updated.
+   */
+  void waitRamp(unsigned channel = 1);
 
   /** @} */
 
 private:
+  //! \brief Build a command string and parse the response
   /**
-   * Build a command string and parse the response
-   *
    * Throws an exception if any of the following errors are detected:
    * - no response 
    * - returned CMD value is ERR
    *
-   * \param cmd CMD value
-   * \param par PAR value
-   * \param value VAL value (if empty, not appended)
+   * @param cmd CMD value
+   * @param par PAR value
+   * @param value VAL value (if empty, not appended)
    *
-   * \return The returned VAL value.
+   * @return The returned VAL value.
    */
   std::string command(const std::string& cmd, const std::string& par, const std::string& value="");
+
+  //! \brief Check that the input (voltage or current) has the right sign and convert to absolute
+  /**
+   * A `std::runtime_error` is thrown if a wrong sign is supplied, as determine
+   * by the `m_output` setting.
+   *
+   * The conversion to absolute value is necessary for the power supplies
+   * command protocol.
+   *
+   * @param `input` Input value to check and convert.
+   *
+   * @return Absolute value of `input`
+   */
+  double checkPolarity(double input);
+
+  //! \brief Add correct sign to value measured by power supply
+  /**
+   * Adds the correct sign to a power supply measurement based on the polarity
+   * of the model. Necessary as the communication protocol does not include the
+   * sign.
+   *
+   * @param `value` Measured value as returned by the PS.
+   *
+   * @return `value` with correct sign based on polarity.
+   */
+  double convertPolarity(double value);  
+
+  //! \brief Specify whether power supply outputs a negative voltage (N vs P model)
+  Polarity m_output=Polarity::Positive;
+
+  //! \brief Specify maximum current [A] for low IMon range
+  double m_imaxl=105e-6;
 };
 
 #endif // DT54XXPS_H

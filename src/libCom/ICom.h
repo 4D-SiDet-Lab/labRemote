@@ -4,6 +4,8 @@
 #include <string>
 #include <nlohmann/json.hpp>
 
+#include "ILockable.h"
+
 /** 
  * Interface for generic communication with a hardware device.
  *
@@ -26,15 +28,10 @@
  * multi-process safe and reentrant. That is, no other communication with the
  * device from a different process is allowed until the function completes.
  *
- * To help this, the following interface functions are required:
- *
- * `lock`: Request a lock on the communication hardware
- * `unlock`: Release a lock on the communication hardware
- *
- * The `lock`/`unlock` functions are declared as public to allow for applications to
- * obtain an exclusive lock across multiple consecutive commands.
+ * Applications can request exclusive lock to a communication class via the
+ * `ILockable` interface.
  */
-class ICom
+class ICom : public ILockable
 {
 public:
   ICom();
@@ -122,24 +119,6 @@ public:
    * \return Number of characters received
    */
   virtual void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength) =0;  
-
-  /** Request exlusive access to device.
-   *
-   * If a single hardware bus is used to connect multiple devices,
-   * the access to all of them should be locked to remove changes
-   * of cross-talk.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   */  
-  virtual void lock() =0;
-
-  /** Release exlusive access to device.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   */  
-  virtual void unlock() =0;
 
 protected:
   //! Good if communication is opened and configured correctly
