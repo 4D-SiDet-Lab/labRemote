@@ -40,6 +40,12 @@ target_sources(ps_monitor PRIVATE ps_monitor.cpp)
 target_link_libraries(ps_monitor PRIVATE Utils PS EquipConf)
 
 #
+# arduino_eeprom
+add_executable(arduino_eeprom)
+target_sources(arduino_eeprom PRIVATE arduino_eeprom.cpp)
+target_link_libraries(arduino_eeprom PRIVATE Utils DevCom)
+
+#
 # gpibscan
 add_executable(gpibscan)
 target_sources(gpibscan PRIVATE gpibscan.cpp)
