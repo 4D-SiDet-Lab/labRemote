@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <thread>
+#include <sstream>
+#include <iomanip>
 
 #include "Logger.h"
 #include "ScopeLock.h"
@@ -49,13 +51,11 @@ void Bk16XXPs::turnOff(unsigned channel)
 void Bk16XXPs::setCurrentLevel(double curr, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   curr *= 10;
   int curr_int = (int)curr;
-  if (curr_int < 100)
-    command("CURR0" + std::to_string(curr_int));
-  else
-    command("CURR" + std::to_string(curr_int));
+  std::ostringstream cmd;
+  cmd << "CURR" << std::setfill('0') << std::setw(3) << curr_int;
+  command(cmd.str());
 }
 
 double Bk16XXPs::getCurrentLevel(unsigned channel)
@@ -70,18 +70,14 @@ double Bk16XXPs::getCurrentLevel(unsigned channel)
   return (double)curr / 10.0;
 }
 
-
-
 void Bk16XXPs::setCurrentProtect(double curr, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   curr *= 10;
   int curr_int = (int)curr;
-  if (curr_int < 100)
-    command("SOCP0" + std::to_string(curr_int));
-  else
-    command("SOCP" + std::to_string(curr_int));
+  std::ostringstream cmd;
+  cmd << "SOCP" << std::setfill('0') << std::setw(3) << curr_int;
+  command(cmd.str());
 }
 
 double Bk16XXPs::getCurrentProtect(unsigned channel)
@@ -110,12 +106,12 @@ double Bk16XXPs::measureCurrent(unsigned channel)
 void Bk16XXPs::setVoltageLevel(double volt,unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
+  if (volt < 0.8) throw std::runtime_error("BK16XX power supply cannot set output voltage to less than 0.8V");
   volt *= 10;
   int volt_int = (int)volt;
-  if (volt_int < 100)
-    command("VOLT0" + std::to_string(volt_int));
-  else
-    command("VOLT" + std::to_string(volt_int));
+  std::ostringstream cmd;
+  cmd << "VOLT" << std::setfill('0') << std::setw(3) << volt_int;
+  command(cmd.str());
 }
 
 double Bk16XXPs::getVoltageLevel(unsigned channel)
@@ -133,19 +129,16 @@ double Bk16XXPs::getVoltageLevel(unsigned channel)
 void Bk16XXPs::setVoltageProtect(double volt, unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
   volt *= 10;
   int volt_int = (int)volt;
-  if (volt_int < 100)
-    command("SOVP0" + std::to_string(volt_int));
-  else
-    command("SOVP" + std::to_string(volt_int));
+  std::ostringstream cmd;
+  cmd << "SOVP" << std::setfill('0') << std::setw(3) << volt_int;
+  command(cmd.str());
 }
 
 double Bk16XXPs::getVoltageProtect(unsigned channel)
 {
   if (channel != 1) throw std::runtime_error("Set the channel to 1 for single channel power-supply");
-
 
   const std::vector<std::string>& ret = command("GOVP");
   const std::string& voltage = ret[0];
