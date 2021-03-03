@@ -1,4 +1,5 @@
 #include "Wire.h"
+#include <EEPROM.h>
 #include "devcomuino.h"
 
 const unsigned int MAXARGS=5;
@@ -38,6 +39,35 @@ void runcommand()
           return;
         }
       cmdADC(atoi(argv[1]));
+    }
+    
+  else if(strncmp("EEPROM", argv[0], 6)==0)
+   { // EEPROM commands
+
+       if(strncmp("WRITE", argv[1], 5)==0)
+    	 { 
+      	   if(argc<4)
+      	    {    
+      	       Serial.println("ERR wrong number of arguments to EEPROM WRITE");
+               return;
+      	    }    
+        
+	    int address = atoi(argv[2]);
+	    int value = atoi(argv[3]);
+       	    cmdEEPROMwrite(address, value);
+         }
+
+     	 if(strncmp("READ", argv[1], 4)==0)
+     	 {			     
+	    if(argc<3)
+      	     {
+		Serial.println("ERR wrong number of arguments to EEPROM READ");
+          	return;
+      	     }
+	     int address = atoi(argv[2]);
+       	     cmdEEPROMread(address);
+    	 }
+
     }
   else if(strncmp("I2C", argv[0], 3)==0)
     { // I2C commands
@@ -84,6 +114,8 @@ void cmdHELP()
   Serial.println("\tADC ch - Return ADC reading on channel ch");
   Serial.println("\tI2C WRITE addr byte-string - Write a byte-string using I2C to addr, MSB first");
   Serial.println("\tI2C READ addr nbytes - Read number of bytes from addr");
+  Serial.println("\tEEPROM WRITE addr value - Write a value to a addr in EEPROM");
+  Serial.println("\tEEPROM READ addr - Read number of bytes from addr from EEPROM");
 }
 
 //
@@ -100,6 +132,21 @@ void cmdADC(int channel)
   else {
     Serial.println("ERR invalid channel");
   }
+}
+
+//
+// EEPROM Write
+void cmdEEPROMwrite(int address, int value) 
+{
+  EEPROM.write(address,value);
+}
+
+//
+// EEPROM Read
+void cmdEEPROMread(int address) 
+{
+  int val = EEPROM.read(address);
+  Serial.println(val);
 }
 
 //
