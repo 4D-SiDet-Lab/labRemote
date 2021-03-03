@@ -483,7 +483,9 @@ void register_ps(py::module& m){
 
   py::class_<Keithley24XX, PyPS<Keithley24XX>, IPowerSupply, std::shared_ptr<Keithley24XX>>(m, "Keithley24XX")
     .def(py::init<const std::string &>())
+    .def("autoCurrentRange", &Keithley24XX::autoCurrentRange)
     .def("setCurrentRange", &Keithley24XX::setCurrentRange)
+    .def("autoVoltageRange", &Keithley24XX::autoVoltageRange)
     .def("setVoltageRange", &Keithley24XX::setVoltageRange);
 
   py::class_<RS_HMP4040, SCPIPs, std::shared_ptr<RS_HMP4040>>(m, "RS_HMP4040")
