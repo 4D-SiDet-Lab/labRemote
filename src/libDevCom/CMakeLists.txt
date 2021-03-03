@@ -31,6 +31,7 @@ target_sources(DevCom
   HIH4000.cpp
   HTS221.cpp
   SHT85.cpp
+  HYT271.cpp
   Si7021.cpp  
   NTCSensor.cpp
   PtSensor.cpp

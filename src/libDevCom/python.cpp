@@ -8,6 +8,7 @@
 #include "HTS221.h"
 #include "Si7021.h"
 #include "SHT85.h"
+#include "HYT271.h"
 #include "HIH4000.h"
 #include "HIH6130.h"
 
@@ -1163,6 +1164,10 @@ void register_devcom(py::module& m) {
   py::class_<SHT85, PySensor_w_status<SHT85>, ClimateSensor, std::shared_ptr<SHT85>>(m, "SHT85")
     .def(py::init<std::shared_ptr<I2CCom>>())
     .def("status", &SHT85::status);
+  
+  py::class_<HYT271, PySensor_w_status<HYT271>, ClimateSensor, std::shared_ptr<HYT271>>(m, "HYT271")
+    .def(py::init<std::shared_ptr<I2CCom>>())
+    .def("status", &HYT271::status);
   
   py::class_<HIH4000, PySensor<HIH4000>, ClimateSensor, std::shared_ptr<HIH4000>>(m, "HIH4000")
     .def(py::init<uint8_t, std::shared_ptr<ADCDevice>, std::shared_ptr<ClimateSensor>>())
