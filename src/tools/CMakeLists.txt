@@ -1,4 +1,10 @@
 #
+# check json schema
+add_executable(check_json_schema)
+target_sources(check_json_schema PRIVATE check_json_schema.cpp)
+target_link_libraries(check_json_schema PRIVATE Utils nlohmann_json_schema_validator)
+
+#
 # ftdi_setidentity
 if ( ${ENABLE_FTDI} )
   add_executable(ftdi_setidentity)

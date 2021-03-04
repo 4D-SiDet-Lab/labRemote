@@ -55,6 +55,9 @@ else()
   set(JSON_Install OFF CACHE INTERNAL "")
   add_subdirectory(exts/nlohmann_json EXCLUDE_FROM_ALL)
   set(JSON_LIBS "nlohmann_json::nlohmann_json")
+  set(BUILD_SHARED_LIBS ON) # this must be set since json validator is static by default
+  set(BUILD_TESTS OFF)
+  add_subdirectory(exts/json-schema-validator EXCLUDE_FROM_ALL)
 endif()
 
 # Find influxdb-cpp or use integrated one
@@ -71,6 +74,13 @@ if ( (${LIBGPIB_FOUND}) )
 else()
   message(STATUS "Disabling linux-GPIB code due to missing libgpib (LIBGPIB_FOUND = ${LIBGPIB_FOUND})")
 endif()
+
+#
+# copy resource files to specified location(s) (as is, this needs to be done before the add_subdirectory calls)
+#
+set(LABREMOTE_SCHEMA_FILENAME "labremote_config_schema.json")
+file(COPY schema/${LABREMOTE_SCHEMA_FILENAME} DESTINATION ${CMAKE_BINARY_DIR}/share/schema)
+INSTALL(FILES schema/${LABREMOTE_SCHEMA_FILENAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/share/labRemote/schema)
 
 #
 # Add libraries

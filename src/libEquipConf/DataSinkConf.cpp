@@ -6,13 +6,14 @@
 #include <string>
 
 #include "Logger.h"
-
 #include "DataSinkRegistry.h"
 #include "CombinedSink.h"
+#include "FileUtils.h" // labremote_schema_file
 
-#include "Logger.h"
-
-using json = nlohmann::json;
+// json
+#include <nlohmann/json-schema.hpp>
+using nlohmann::json;
+using nlohmann::json_schema::json_validator;
 
 using json = nlohmann::json;
 
@@ -44,31 +45,63 @@ void DataSinkConf::setHardwareConfig(const std::string& hardwareConfigFile)
     throw std::runtime_error("Provided datasink configuration file \"" + hardwareConfigFile + "\" could not be found or opened");
   }
   i >> m_hardwareConfig;
+
+  // validate the loaded schema
+  json_validator validator;
+  std::string schema_path = utils::labremote_schema_file();
+  if(schema_path != "") {
+    std::ifstream ifs_schema(schema_path, std::ios::in);
+    validator.set_root_schema(json::parse(ifs_schema));
+    try {
+        validator.validate(m_hardwareConfig);
+    } catch (std::exception& e) {
+        logger(logERROR) << "The provided JSON configuration failed the schema check (input file: " << hardwareConfigFile << ")";
+        logger(logERROR) << "Are using an old-style labRemote JSON configuration? If so, try running the following command:";
+        logger(logERROR) << "    python /path/to/labRemote/scripts/update_config.py " << hardwareConfigFile;
+        logger(logERROR) << "The error messsage from the JSON validation was: " << e.what();
+    }
+  } else {
+    logger(logWARNING) << "Could not locate schema definition, cannot validate datasink configuration!";
+  }
 }
 
 void DataSinkConf::setHardwareConfig(const json& hardwareConfig)
 {
   //store JSON config file
   m_hardwareConfig = hardwareConfig;
+
+  // validate the loaded schema
+  json_validator validator;
+  std::string schema_path = utils::labremote_schema_file();
+  if(schema_path != "") {
+    std::ifstream ifs_schema(schema_path, std::ios::in);
+    validator.set_root_schema(json::parse(ifs_schema));
+    try {
+        validator.validate(m_hardwareConfig);
+    } catch (std::exception& e) {
+        logger(logERROR) << "The provided JSON configuration failed the schema check";
+        logger(logERROR) << "Are using an old-style labRemote JSON configuration? If so, try running the following command:";
+        logger(logERROR) << "    python /path/to/labRemote/scripts/update_config.py";
+        logger(logERROR) << "The error messsage from the JSON validation was: " << e.what();
+    }
+  } else {
+    logger(logWARNING) << "Could not locate schema definition, cannot validate datasink configuration!";
+  }
 }
 
 json DataSinkConf::getDataSinkConf(const std::string& label)
 {
-  for (const auto& hw : m_hardwareConfig["datasinks"].items())
-    {
-      //check label 
-      if (hw.key() == label) return hw.value();
-    }
+  for (const auto& datasink : m_hardwareConfig["datasinks"]) {
+    if (datasink["name"] == label) return datasink;
+  }
   return json();
 }
 
 json DataSinkConf::getDataStreamConf(const std::string& label)
 {
-  for (const auto& hw : m_hardwareConfig["datastreams"].items())
-    {
-      //check label 
-      if (hw.key() == label) return hw.value();
-    }
+  for (const auto& datastream : m_hardwareConfig["datastreams"]) {
+    if (datastream["name"] == label) return datastream;
+  }
   return json();
 }
 

@@ -1,0 +1,11 @@
+#include <string>
+
+namespace utils {
+namespace defs {
+
+    const std::string LABREMOTE_SCHEMA_FILENAME = "@LABREMOTE_SCHEMA_FILENAME@";
+    const std::string LABREMOTE_BUILD_DIR = "@CMAKE_BINARY_DIR@";
+    const std::string LABREMOTE_INSTALL_PREFIX = "@CMAKE_INSTALL_PREFIX@";
+
+} // namespace defs
+} // namespace utils
