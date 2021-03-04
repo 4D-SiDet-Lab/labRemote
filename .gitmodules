@@ -10,3 +10,6 @@
 [submodule "src/exts/influxdb-cpp"]
 	path = src/exts/influxdb-cpp
 	url = https://github.com/orca-zhang/influxdb-cpp.git
+[submodule "src/exts/json-schema-validator"]
+	path = src/exts/json-schema-validator
+	url = https://github.com/pboettch/json-schema-validator.git
