@@ -28,6 +28,10 @@
 #define MCP23017_OLATA    0x14
 #define MCP23017_OLATB    0x15
 
+//! 16-Bit I2C I/O Expander with Serial Interface
+/**
+ * [Reference](https://www.microchip.com/wwwproducts/en/mcp23017)
+ */
 class MCP23017 : public IOExpander
 {
 public:

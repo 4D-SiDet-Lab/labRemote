@@ -7,10 +7,7 @@ REGISTER_DEVCOM(MCP23017, IOExpander)
 
 MCP23017::MCP23017(std::shared_ptr<I2CCom> com)
   : IOExpander(), m_com(com)
-{
-  m_com->write_reg8(MCP23017_IPOLA, 0x0); // Do not support inversion
-  m_com->write_reg8(MCP23017_IPOLB, 0x0); // Do not support inversion
-}
+{ }
 
 uint32_t MCP23017::getIO()
 { 
