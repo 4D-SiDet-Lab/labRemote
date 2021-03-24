@@ -12,19 +12,19 @@ void PolySciLM::init() {
 
 void PolySciLM::command(const std::string& cmd) {
     std::string response=m_com->sendreceive(cmd);
-    if(response=="!") return;
-    else if(response=="?") {
-        logger(logDEBUG) << __PRETTY_FUNCTION__ << 
-          "-> Error in chiller on executing command '" << 
-          cmd << "'";
-        throw std::runtime_error("Error in chiller");
+    if(!response.empty()) {
+        if(response[0]=='!') return;
+        else if(response[0]=='?') {
+            logger(logDEBUG) << __PRETTY_FUNCTION__ << 
+              "-> Error in chiller on executing command '" << 
+              cmd << "'";
+            throw std::runtime_error("Error in chiller");
+        }
     }
-    else {
-        logger(logDEBUG) << __PRETTY_FUNCTION__ <<
-          "-> Chiller returned unexpected response to command '" <<
-          cmd << "'";
-        throw std::runtime_error("Unexpected response from chiller");
-    }
+    logger(logDEBUG) << __PRETTY_FUNCTION__ <<
+      "-> Chiller returned unexpected response to command '" <<
+      cmd << "'";
+    throw std::runtime_error("Unexpected response from chiller");
 }
 
 void PolySciLM::turnOn() {
