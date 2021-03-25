@@ -4,64 +4,59 @@
 /*
  * A controller uses different other controllers.
  */
+#include "ControllerBase.h"
+#include "ControllerGalil.h"
+#include "ControllerZaber.h"
 #include "gclib.h"
 
-#include "ControllerBase.h"
-#include "ControllerZaber.h"
-#include "ControllerGalil.h"
+class MotionController : public ControllerBase {
+ private:
+    ControllerZaber*
+        xy_ctrl;  // xy-axis station is controlled by a machine from Zaber
+    ControllerGalil* z_ctrl;  // z-axis controled by a machine from Galil
 
-class MotionController : public ControllerBase{
+ public:
+    MotionController(const char* dn_1);
+    ~MotionController();
 
-	private:
+    int connect();
+    int disconnect();
 
-		ControllerZaber* xy_ctrl; // xy-axis station is controlled by a machine from Zaber
-		ControllerGalil* z_ctrl;    // z-axis controled by a machine from Galil
+    int set_speed(int axis, float sp);
 
-	public:
-		MotionController(const char* dn_1);
-		~MotionController();
+    int mv_abs(int axis, float value);  // move w.r.t home-position
+    int mv_rel(int axis, float value);  // move w.r.t current-position
+    int stop();
 
-		int connect();
-		int disconnect();
+    int get_position(int axis);
+    int get_position();
 
-		int set_speed(int axis, float sp);
+    int get_pos_xy();
+    int get_pos_z();
 
-		int mv_abs(int axis, float value); // move w.r.t home-position
-		int mv_rel(int axis, float value); // move w.r.t current-position
-		int stop();
+    int set_home();
+    int set_center();
 
-		int get_position(int axis);
-		int get_position();
+    int write(const string&) {
+        // sorry I don't know which device cmd writes to...
+        return 0;
+    }
+    int write(int axis, const string& cmd);
 
-		int get_pos_xy();
-		int get_pos_z();
+    int run_cmd(const string& cmd);
 
-		int set_home();
-		int set_center();
+    int xy_park();
+    int xy_unpark();
 
-		int write(const string&){
-			// sorry I don't know which device cmd writes to...
-			return 0;
-		}
-		int write(int axis, const string& cmd);
+    void calibrate_Z() {
+        z_ctrl->find_z_min();
+        // z_ctrl->find_max_min();
+    }
 
-		int run_cmd(const string& cmd);
+    void find_max_min();
+    void find_z_min();
+    void check_z_min();
 
-		int xy_park();
-		int xy_unpark();
-
-		void calibrate_Z(){
-			z_ctrl->find_z_min();
-			//z_ctrl->find_max_min();
-		}
-
-		void find_max_min();
-		void find_z_min();
-		void check_z_min();
-
-		bool is_z_calibrated() {
-			return z_ctrl->is_z_calibrated();
-		}
-
+    bool is_z_calibrated() { return z_ctrl->is_z_calibrated(); }
 };
 #endif

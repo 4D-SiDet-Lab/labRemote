@@ -3,8 +3,8 @@
 
 #include <iostream>
 #include <string>
-#include "ICom.h"
 
+#include "ICom.h"
 
 /* Generic multimeter interface
     a typical workflow:
@@ -16,70 +16,69 @@
     //....
 */
 class IMeter {
-    public:
-       
-        /** Constructor.
-         * @param name: name of the meter
-         * @param models: list of tested models (empty means no check is performed)
-        */
-        IMeter(const std::string& name, std::vector<std::string> models={});
-        
-        void setCom(std::shared_ptr<ICom> com);
+ public:
+    /** Constructor.
+     * @param name: name of the meter
+     * @param models: list of tested models (empty means no check is performed)
+     */
+    IMeter(const std::string& name, std::vector<std::string> models = {});
 
-        /** ping the device
-         * @param dev: index of the device to ping (if there are multiple parts connected)
-         * dev = 0 is for the main meter
-         * dev > 0 is for other parts that's connected to the meter  
-        */ 
-        virtual bool ping(unsigned dev = 0);
+    void setCom(std::shared_ptr<ICom> com);
 
-        virtual void reset() = 0;
+    /** ping the device
+     * @param dev: index of the device to ping (if there are multiple parts
+     * connected) dev = 0 is for the main meter dev > 0 is for other parts
+     * that's connected to the meter
+     */
+    virtual bool ping(unsigned dev = 0);
 
-        /** Check that the device model is supported by checking that
-         * model identifier of the connected meter contains
-         * one of the supported models for that meter
-         * Throws exception if compatibility is not found
-         * If the list of model identifiers is empty, no check is performed
-        */
-        virtual void checkCompatibilityList();
+    virtual void reset() = 0;
 
-        /* Return list of supported models. */
-        virtual std::vector<std::string> getListOfModels();
+    /** Check that the device model is supported by checking that
+     * model identifier of the connected meter contains
+     * one of the supported models for that meter
+     * Throws exception if compatibility is not found
+     * If the list of model identifiers is empty, no check is performed
+     */
+    virtual void checkCompatibilityList();
 
-        /** Returns the model of the meter connected.
-         * Meter classes should return an empty string if this functionality does not exist
-        */
-        virtual std::string identify() = 0;
+    /* Return list of supported models. */
+    virtual std::vector<std::string> getListOfModels();
 
-        /** measure DC voltage (unit: V)
-         * @param channel: channel ID to perform the measurement
-        */
-        virtual double measureDCV(unsigned channel = 0);
+    /** Returns the model of the meter connected.
+     * Meter classes should return an empty string if this functionality does
+     * not exist
+     */
+    virtual std::string identify() = 0;
 
-        /** measure DC current (unit: A)
-         * @param channel: channel ID to perform the measurement
-        */
-        virtual double measureDCI(unsigned channel = 0);
+    /** measure DC voltage (unit: V)
+     * @param channel: channel ID to perform the measurement
+     */
+    virtual double measureDCV(unsigned channel = 0);
 
-        /** measure resistance (unit: Ohm)
-         * @param channel: channel ID to perform the measurement
-         * @param use4w: whether or not use 4-wire method
-        */
-        virtual double measureRES(unsigned channel = 0, bool use4w = false);
+    /** measure DC current (unit: A)
+     * @param channel: channel ID to perform the measurement
+     */
+    virtual double measureDCI(unsigned channel = 0);
 
-        /** measure capacitance (unit: F)
-         * @param channel: channel ID to perform the measurement
-        */
-        virtual double measureCAP(unsigned channel = 0);
+    /** measure resistance (unit: Ohm)
+     * @param channel: channel ID to perform the measurement
+     * @param use4w: whether or not use 4-wire method
+     */
+    virtual double measureRES(unsigned channel = 0, bool use4w = false);
 
-    protected:
+    /** measure capacitance (unit: F)
+     * @param channel: channel ID to perform the measurement
+     */
+    virtual double measureCAP(unsigned channel = 0);
 
-        std::shared_ptr<ICom> m_com = nullptr;
+ protected:
+    std::shared_ptr<ICom> m_com = nullptr;
 
-        /** Store device configuration name */
-        std::string m_name;
+    /** Store device configuration name */
+    std::string m_name;
 
-        std::vector<std::string> m_models;
+    std::vector<std::string> m_models;
 };
 
 #endif

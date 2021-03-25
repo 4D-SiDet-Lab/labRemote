@@ -1,4 +1,3 @@
 #include "DeviceCom.h"
 
-DeviceCom::DeviceCom()
-{ }
+DeviceCom::DeviceCom() {}

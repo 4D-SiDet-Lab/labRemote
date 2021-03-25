@@ -21,17 +21,20 @@ bool path_exists(const std::string& path_name);
  * based on the priority below (in the order that they are checked):
  *
  *  -# User-defined environment variable `LABREMOTE_RESOURCE_DIR`: If the
- *  environment variable `LABREMOTE_RESOURCE_DIR` is defined, the schema file will be
- *  searched for under the path given by `<LABREMOTE_RESOURCE_DIR>/schema/`.
- *  -# User's labRemote build directory (i.e. `CMAKE_BINARY_DIR`): In this case, the
- *  schema will be searched for under `<CMAKE_BINARY_DIR>/share/schema/`.
- *  -# User's labRemote installation prefix path (i.e. `CMAKE_INSTALL_PREFIX`): In
- *  this case, the schema will be searched for under `<CMAKE_INSTALL_PREFIX>/share/labRemote/schema/`.
+ *  environment variable `LABREMOTE_RESOURCE_DIR` is defined, the schema file
+ * will be searched for under the path given by
+ * `<LABREMOTE_RESOURCE_DIR>/schema/`.
+ *  -# User's labRemote build directory (i.e. `CMAKE_BINARY_DIR`): In this case,
+ * the schema will be searched for under `<CMAKE_BINARY_DIR>/share/schema/`.
+ *  -# User's labRemote installation prefix path (i.e. `CMAKE_INSTALL_PREFIX`):
+ * In this case, the schema will be searched for under
+ * `<CMAKE_INSTALL_PREFIX>/share/labRemote/schema/`.
  *
  * \return An `std::string` pointing to the path of the found labRemote schema
- * file. An empty string `""` is returned if the schema file could not be located.
+ * file. An empty string `""` is returned if the schema file could not be
+ * located.
  */
 std::string labremote_schema_file();
-}; // namespace utils
+};  // namespace utils
 
-#endif // LABREMOTE_FILEUTILS_H
+#endif  // LABREMOTE_FILEUTILS_H

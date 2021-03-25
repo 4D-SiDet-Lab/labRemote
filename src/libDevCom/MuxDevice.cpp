@@ -1,4 +1,3 @@
 #include "MuxDevice.h"
 
-MuxDevice::MuxDevice()
-{ }
+MuxDevice::MuxDevice() {}

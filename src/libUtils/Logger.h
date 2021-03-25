@@ -5,7 +5,7 @@
 // Lightweight logger
 // Author: Timon Heim
 // Date: Feb 2017
-// Notes: 
+// Notes:
 // ###################
 
 #include <iostream>
@@ -18,38 +18,46 @@
  * files via the command line
  */
 
-enum loglevel_e
-{logERROR=0, logWARNING=1, logINFO=2, logDEBUG=3, logDEBUG1=4, logDEBUG2=5, logDEBUG3=6, logDEBUG4=7};
+enum loglevel_e {
+    logERROR = 0,
+    logWARNING = 1,
+    logINFO = 2,
+    logDEBUG = 3,
+    logDEBUG1 = 4,
+    logDEBUG2 = 5,
+    logDEBUG3 = 6,
+    logDEBUG4 = 7
+};
 
 /** \brief Pretty formatted line of output
  */
-class logIt
-{
-public:
-  logIt(loglevel_e _loglevel = logERROR);
-  ~logIt();
+class logIt {
+ public:
+    logIt(loglevel_e _loglevel = logERROR);
+    ~logIt();
 
-  template <typename T>
-  logIt & operator<<(T const & value)
-  {
-    _buffer << value;
-    return *this;
-  }
+    template <typename T>
+    logIt& operator<<(T const& value) {
+        _buffer << value;
+        return *this;
+    }
 
-public:
-  static loglevel_e loglevel;
+ public:
+    static loglevel_e loglevel;
 
-  /** \brief increment debug level of global logging up to maxium allowed
-   */
-  static void incrDebug();
+    /** \brief increment debug level of global logging up to maxium allowed
+     */
+    static void incrDebug();
 
-private:
-  std::ostringstream _buffer;
-  static const std::string logString[8];
+ private:
+    std::ostringstream _buffer;
+    static const std::string logString[8];
 };
 
-#define logger(level)				\
-  if (level > logIt::loglevel) ;		\
-  else logIt(level)
+#define logger(level)            \
+    if (level > logIt::loglevel) \
+        ;                        \
+    else                         \
+        logIt(level)
 
 #endif

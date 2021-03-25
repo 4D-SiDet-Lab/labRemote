@@ -21,10 +21,10 @@ PYBIND11_MODULE(_labRemote, m) {
 
     py::module datasink = m.def_submodule("datasink");
     register_datasink(datasink);
-    
+
     py::module devcom = m.def_submodule("devcom");
     register_devcom(devcom);
-    
+
     py::module chiller = m.def_submodule("chiller");
     register_chiller(chiller);
 }
