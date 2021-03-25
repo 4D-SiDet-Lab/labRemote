@@ -16,6 +16,11 @@ add_executable(fluke_example)
 target_sources(fluke_example PRIVATE fluke_example.cpp)
 target_link_libraries(fluke_example PRIVATE Utils Meter Com)
 
+# multimeter
+add_executable(multimeter_example)
+target_sources(multimeter_example PRIVATE multimeter_example.cpp)
+target_link_libraries(multimeter_example PRIVATE Utils Meter Com)
+
 # scope
 if ( ${libScope_FOUND} )
     add_executable(scope_example)
