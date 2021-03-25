@@ -1,10 +1,12 @@
 add_library(Meter SHARED)
 target_sources(Meter
   PRIVATE
+  IMeter.cpp
   Keithley2000.cpp
   Fluke8842.cpp
   HP3478A.cpp
   PM6680.cpp
+  DMM6500.cpp
   )
 target_link_libraries(Meter PRIVATE Com Utils)
 target_include_directories(Meter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
