@@ -1,62 +1,61 @@
 #ifndef HTS221_H
 #define HTS221_H
 
+#include <memory>
+
 #include "ClimateSensor.h"
 #include "I2CCom.h"
-
-#include <memory>
 
 /**
  * The HTS221 climate sensor.
  * [Datasheet](https://www.st.com/resource/en/datasheet/hts221.pdf)
  */
-class HTS221 : public ClimateSensor
-{
-public:
-  HTS221(std::shared_ptr<I2CCom> i2c);
-  virtual ~HTS221() =default;
-  
-  virtual void init();
-  virtual void reset();
-  virtual void read();
+class HTS221 : public ClimateSensor {
+ public:
+    HTS221(std::shared_ptr<I2CCom> i2c);
+    virtual ~HTS221() = default;
 
-  virtual unsigned status() const;
-  virtual float temperature() const;
-  virtual float humidity() const;
-  virtual float pressure() const;
+    virtual void init();
+    virtual void reset();
+    virtual void read();
 
-  //! Set power down bit
-  /**
-   * \param value True(/false) to enable(/disable) power down mode
-   */
-  void powerDown(bool value);
+    virtual unsigned status() const;
+    virtual float temperature() const;
+    virtual float humidity() const;
+    virtual float pressure() const;
 
-  //! Trigger a new measurement when running in one-shot mode.
-  void oneShot();
+    //! Set power down bit
+    /**
+     * \param value True(/false) to enable(/disable) power down mode
+     */
+    void powerDown(bool value);
 
-private:
-  std::shared_ptr<I2CCom> m_i2c;
+    //! Trigger a new measurement when running in one-shot mode.
+    void oneShot();
 
-  //
-  // Calibration information
+ private:
+    std::shared_ptr<I2CCom> m_i2c;
 
-  // Temperature
-  int16_t m_T0_degC;
-  int16_t m_T1_degC;
-  int16_t m_T0_OUT;
-  int16_t m_T1_OUT;
+    //
+    // Calibration information
 
-  // Humidity
-  int16_t m_H0_rH;
-  int16_t m_H1_rH;
-  int16_t m_H0_T0_OUT;
-  int16_t m_H1_T0_OUT;
+    // Temperature
+    int16_t m_T0_degC;
+    int16_t m_T1_degC;
+    int16_t m_T0_OUT;
+    int16_t m_T1_OUT;
 
-  //
-  // Data
-  int m_status;
-  float m_temperature;
-  float m_humidity;
+    // Humidity
+    int16_t m_H0_rH;
+    int16_t m_H1_rH;
+    int16_t m_H0_T0_OUT;
+    int16_t m_H1_T0_OUT;
+
+    //
+    // Data
+    int m_status;
+    float m_temperature;
+    float m_humidity;
 };
 
-#endif // HTS221_H
+#endif  // HTS221_H

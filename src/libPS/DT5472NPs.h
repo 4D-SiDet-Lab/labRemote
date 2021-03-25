@@ -9,12 +9,10 @@
  *
  * Note: This is the negative output voltage variation.
  */
-class DT5472NPs : public DT54xxPs
-{
-public:
-  DT5472NPs(const std::string& name);
-  ~DT5472NPs() =default;
+class DT5472NPs : public DT54xxPs {
+ public:
+    DT5472NPs(const std::string& name);
+    ~DT5472NPs() = default;
 };
 
-#endif // DT5472NPS_H
-
+#endif  // DT5472NPS_H

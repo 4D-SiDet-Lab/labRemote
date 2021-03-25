@@ -1,8 +1,8 @@
 #ifndef FT232H_H
 #define FT232H_H
 
-// these map the GPIO functionality of the ADBUS and ACBUS to the pin numbering scheme used by libmpsse
-// (excludes default SK, D0, DI, CS pins)
+// these map the GPIO functionality of the ADBUS and ACBUS to the pin numbering
+// scheme used by libmpsse (excludes default SK, D0, DI, CS pins)
 #define GPIO_ADBUS_4 0
 #define GPIO_ADBUS_5 1
 #define GPIO_ADBUS_6 2
@@ -25,14 +25,13 @@
  * Vendor ID: 0x0403
  * Product ID: 0x6014
  */
-class FT232H : public MPSSEChip
-{
-    public:
-        FT232H(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed, MPSSEChip::Endianness endianness,
-            const std::string& description = "", const std::string& serial = "");
+class FT232H : public MPSSEChip {
+ public:
+    FT232H(MPSSEChip::Protocol protocol, MPSSEChip::Speed speed,
+           MPSSEChip::Endianness endianness,
+           const std::string& description = "", const std::string& serial = "");
 
-    private:
+ private:
+};  // FT232H
 
-}; // FT232H
-
-#endif // FT232H_H
+#endif  // FT232H_H

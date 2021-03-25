@@ -1,4 +1,5 @@
 #include "Fluke8842.h"
+
 #include "Logger.h"
 
 Fluke8842::Fluke8842(std::string dev, unsigned addr) {
@@ -7,9 +8,7 @@ Fluke8842::Fluke8842(std::string dev, unsigned addr) {
     m_com->send("++auto 0\n\r");
 }
 
-Fluke8842::~Fluke8842() {
-    delete m_com;
-}
+Fluke8842::~Fluke8842() { delete m_com; }
 
 // TODO send/receive should be in prologix class
 void Fluke8842::send(std::string cmd) {
@@ -20,22 +19,19 @@ void Fluke8842::send(std::string cmd) {
     std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
 }
 
-std::string Fluke8842::receive(std::string cmd)
-{
-  m_com->send("++addr " + std::to_string(m_addr) + "\n\r");
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
-  cmd += "\r\n";
-  m_com->send(cmd);
-  m_com->send("++read eoi\n\r");
-  std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
-  std::string buf=m_com->receive();
-  logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-  return buf;
+std::string Fluke8842::receive(std::string cmd) {
+    m_com->send("++addr " + std::to_string(m_addr) + "\n\r");
+    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << cmd;
+    cmd += "\r\n";
+    m_com->send(cmd);
+    m_com->send("++read eoi\n\r");
+    std::this_thread::sleep_for(std::chrono::milliseconds(m_wait));
+    std::string buf = m_com->receive();
+    logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
+    return buf;
 }
 
-void Fluke8842::init() {
-    this->send("*");
-}
+void Fluke8842::init() { this->send("*"); }
 
 void Fluke8842::setSense(enum FlukeMode mode) {
     switch (mode) {
@@ -57,8 +53,4 @@ void Fluke8842::setSense(enum FlukeMode mode) {
     }
 }
 
-std::string Fluke8842::sense() {
-    return this->receive("?").substr(0, 11);
-}
-
-
+std::string Fluke8842::sense() { return this->receive("?").substr(0, 11); }

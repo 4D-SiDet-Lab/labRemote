@@ -13,13 +13,10 @@
  * such as PL330DP.
  *
  */
-class TTIXXXDPPs : public TTIPs
-{
-public:
-  TTIXXXDPPs(const std::string& name);
-  ~TTIXXXDPPs() =default;
-
+class TTIXXXDPPs : public TTIPs {
+ public:
+    TTIXXXDPPs(const std::string& name);
+    ~TTIXXXDPPs() = default;
 };
 
 #endif
-

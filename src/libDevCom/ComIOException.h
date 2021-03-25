@@ -5,15 +5,14 @@
 
 #include "ComException.h"
 
-class ComIOException : public ComException
-{
-public:
-  ComIOException(const std::string& msg);
+class ComIOException : public ComException {
+ public:
+    ComIOException(const std::string& msg);
 
-  virtual const char* what() const throw();
+    virtual const char* what() const throw();
 
-private:
-  std::string m_msg;
+ private:
+    std::string m_msg;
 };
 
-#endif // COMIOEXCEPTION_H
+#endif  // COMIOEXCEPTION_H

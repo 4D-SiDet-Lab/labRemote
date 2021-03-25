@@ -1,177 +1,177 @@
 #ifndef POWERSUPPLYCHANNEL_H
 #define POWERSUPPLYCHANNEL_H
 
-#include <string>
 #include <nlohmann/json.hpp>
+#include <string>
 
 #include "IPowerSupply.h"
 
 /** A single channel of a power supply.
  *
- * Represents a single channel of a physical, potentially multi-channel, 
+ * Represents a single channel of a physical, potentially multi-channel,
  * power supply (IPowerSupply).
- */ 
-class PowerSupplyChannel
-{
-public:
-  /** Create object corresponding to a single channel of a power supply.
-   *
-   * No commands are called here.
-   *
-   * @param name Name of the channel
-   * @param ps Reference to the physical power supply
-   * @param channel Channel number
-   */
-  PowerSupplyChannel(const std::string& name, std::shared_ptr<IPowerSupply> ps, unsigned channel);
+ */
+class PowerSupplyChannel {
+ public:
+    /** Create object corresponding to a single channel of a power supply.
+     *
+     * No commands are called here.
+     *
+     * @param name Name of the channel
+     * @param ps Reference to the physical power supply
+     * @param channel Channel number
+     */
+    PowerSupplyChannel(const std::string& name,
+                       std::shared_ptr<IPowerSupply> ps, unsigned channel);
 
-  /** Get name of channel
-   * @return channel name
-   */
-  std::string getName() const;
+    /** Get name of channel
+     * @return channel name
+     */
+    std::string getName() const;
 
-  /** Get pointer to the underlaying physical power supply
-   * @return power supply pointer
-   */
-  std::shared_ptr<IPowerSupply> getPowerSupply() const;
+    /** Get pointer to the underlaying physical power supply
+     * @return power supply pointer
+     */
+    std::shared_ptr<IPowerSupply> getPowerSupply() const;
 
-  /** Get physical channel in the power supply
-   * @return channel number in the device
-   */
-  unsigned getChannel() const;
-  
-  /** Settings to set on program.
-   *
-   * Commands (keys) map to
-   *  maxvoltage -> setVoltageProtect
-   *  maxcurrent -> setCurrentProtect
-   *  voltage -> setVoltageLevel
-   *  current -> setCurrentLevel
-   */
-  void setProgram(const nlohmann::json& settings);
+    /** Get physical channel in the power supply
+     * @return channel number in the device
+     */
+    unsigned getChannel() const;
 
-  /** Program the device according to the JSON configuration [optional] */
-  void program();
+    /** Settings to set on program.
+     *
+     * Commands (keys) map to
+     *  maxvoltage -> setVoltageProtect
+     *  maxcurrent -> setCurrentProtect
+     *  voltage -> setVoltageLevel
+     *  current -> setCurrentLevel
+     */
+    void setProgram(const nlohmann::json& settings);
 
-  /** \name Power Supply Control
-   * @{
-   */
-  
-  /** Turn on power supply (channel)
-   *
-   * Warning: Not all power supplies support per-channel on/off control.
-   */  
-  void turnOn();
+    /** Program the device according to the JSON configuration [optional] */
+    void program();
 
-  /** Turn off power supply 
-   *
-   * Warning: Not all power supplies support per-channel on/off control.
-   */
-  void turnOff();
-  
-  /** Check whether an output channel is enabled. 
-   *
-   * Warning: Not all power supplies support per-channel on/off check.
-   */
-  bool isOn();
+    /** \name Power Supply Control
+     * @{
+     */
 
-  /** @} */
+    /** Turn on power supply (channel)
+     *
+     * Warning: Not all power supplies support per-channel on/off control.
+     */
+    void turnOn();
 
-  /** \name Current Control and Measurement
-   * @{
-   */
+    /** Turn off power supply
+     *
+     * Warning: Not all power supplies support per-channel on/off control.
+     */
+    void turnOff();
 
-  /** \brief Ramp current of PS
-   *
-   * Slowly changes the current level via every second at `rate`
-   * until `cur` is reached. The number of steps is determined
-   * by initial current measurement.
-   *
-   * @param cur current [A]
-   * @param rate absolute rate of current change [A/s]
-   */
-  void rampCurrentLevel(double cur, double rate);
+    /** Check whether an output channel is enabled.
+     *
+     * Warning: Not all power supplies support per-channel on/off check.
+     */
+    bool isOn();
 
-  /** Set current of PS
-   * @param cur current [A]
-   */
-  void setCurrentLevel(double cur);
+    /** @} */
 
-  /** Get current of PS
-   * @return current level [A]
-   */
-  double getCurrentLevel();
-  
-  /** Set current protection
-   * @param cur maximum current [A]
-   */
-  void setCurrentProtect(double cur);
+    /** \name Current Control and Measurement
+     * @{
+     */
 
-  /** \brief Get current protection [optional]
-   * @return current, convert to [A]
-   */
-  double getCurrentProtect();
+    /** \brief Ramp current of PS
+     *
+     * Slowly changes the current level via every second at `rate`
+     * until `cur` is reached. The number of steps is determined
+     * by initial current measurement.
+     *
+     * @param cur current [A]
+     * @param rate absolute rate of current change [A/s]
+     */
+    void rampCurrentLevel(double cur, double rate);
 
-  /** Measure current of PS
-   * @return current, convert to [A]
-   */
-  double measureCurrent();
+    /** Set current of PS
+     * @param cur current [A]
+     */
+    void setCurrentLevel(double cur);
 
-  /** @} */
+    /** Get current of PS
+     * @return current level [A]
+     */
+    double getCurrentLevel();
 
-  /** \name Voltage Control and Measurement
-   * @{
-   */
+    /** Set current protection
+     * @param cur maximum current [A]
+     */
+    void setCurrentProtect(double cur);
 
-  /** \brief Ramp voltage of PS
-   *
-   * Slowly changes the voltage level via every second at `rate`
-   * until `volt` is reached. The number of steps is determined
-   * by initial voltage measurement.
-   *
-   * @param volt voltage [V]
-   * @param rate absolute rate of voltage change [V/s]
-   */
-  void rampVoltageLevel(double volt, double rate);
+    /** \brief Get current protection [optional]
+     * @return current, convert to [A]
+     */
+    double getCurrentProtect();
 
-  /** Set voltage of PS       
-   * @param volt voltage [V]
-   */
-  void setVoltageLevel(double volt);
+    /** Measure current of PS
+     * @return current, convert to [A]
+     */
+    double measureCurrent();
 
-  /** Get voltage level of PS
-   * @return voltage level [V]
-   */
-  double getVoltageLevel();
-  
-  /** Set voltage protection [optional]
-   * @param volt maximum voltage [V]
-   */
-  void setVoltageProtect(double volt);  
+    /** @} */
 
-  /** \brief Get voltage protection of PS.
-   * @return voltage, convert to [V]
-   */
-  double getVoltageProtect();  
+    /** \name Voltage Control and Measurement
+     * @{
+     */
 
-  /** Measure voltage of PS.
-   * @return voltage, convert to [V]
-   */
-  double measureVoltage();
+    /** \brief Ramp voltage of PS
+     *
+     * Slowly changes the voltage level via every second at `rate`
+     * until `volt` is reached. The number of steps is determined
+     * by initial voltage measurement.
+     *
+     * @param volt voltage [V]
+     * @param rate absolute rate of voltage change [V/s]
+     */
+    void rampVoltageLevel(double volt, double rate);
 
-  /** @} */
+    /** Set voltage of PS
+     * @param volt voltage [V]
+     */
+    void setVoltageLevel(double volt);
 
-private:
-  /** Store name of the channel */
-  std::string m_name;
+    /** Get voltage level of PS
+     * @return voltage level [V]
+     */
+    double getVoltageLevel();
 
-  /** Program to apply on program() */
-  nlohmann::json m_program;
+    /** Set voltage protection [optional]
+     * @param volt maximum voltage [V]
+     */
+    void setVoltageProtect(double volt);
 
-  /** Reference to the physical power supply */
-  std::shared_ptr<IPowerSupply> m_ps=nullptr;
+    /** \brief Get voltage protection of PS.
+     * @return voltage, convert to [V]
+     */
+    double getVoltageProtect();
 
-  /** Channel number */
-  unsigned m_channel;
+    /** Measure voltage of PS.
+     * @return voltage, convert to [V]
+     */
+    double measureVoltage();
+
+    /** @} */
+
+ private:
+    /** Store name of the channel */
+    std::string m_name;
+
+    /** Program to apply on program() */
+    nlohmann::json m_program;
+
+    /** Reference to the physical power supply */
+    std::shared_ptr<IPowerSupply> m_ps = nullptr;
+
+    /** Channel number */
+    unsigned m_channel;
 };
 
-#endif // POWERSUPPLYCHANNEL_H
+#endif  // POWERSUPPLYCHANNEL_H

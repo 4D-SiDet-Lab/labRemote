@@ -5,10 +5,9 @@
 
 #include "Logger.h"
 
-//Register power supply
+// Register power supply
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(TTIXXXSPPs)
 
-TTIXXXSPPs::TTIXXXSPPs(const std::string& name) :
-TTIPs(name, {"TSX1820P"}, 1)
-{ }
+TTIXXXSPPs::TTIXXXSPPs(const std::string& name)
+    : TTIPs(name, {"TSX1820P"}, 1) {}

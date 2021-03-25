@@ -14,18 +14,19 @@
  * SS // set needles separate from chip
  * SDZ 10 // set distance in z-axis in order to separate needle and chip.
  */
-#include "MotionController.h"
 #include <string>
 #include <vector>
+
+#include "MotionController.h"
 
 using namespace std;
 
 class Handler {
-private:
+ private:
     MotionController* ctrl;
     // vector<string>* supported_actions;
 
-public:
+ public:
     Handler();
     ~Handler();
     void write(const string& cmd);

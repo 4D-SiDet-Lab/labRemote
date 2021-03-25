@@ -1,13 +1,14 @@
 #ifndef SERIALCOM_H
 #define SERIALCOM_H
 
-#include <unordered_map>
-#include <string>
 #include <termios.h>
+
+#include <string>
+#include <unordered_map>
 
 #include "ICom.h"
 
-/** 
+/**
  * Implementation of block serial communication with POSIX
  * receive/send calls.
  *
@@ -21,210 +22,218 @@
  * On Linux, this is done using the VMIN/VTIME parameters. This means
  * that the timeout setting is rounded to the nearest tenth of a second.
  */
-class SerialCom : public ICom
-{
-public:
-  /** Available character sizes */
-  enum CharSize {CharSize5=CS5,CharSize6=CS6,CharSize7=CS7,CharSize8=CS8};
-  
-public:
-  /** \brief Create serial communication object and set settings
-   * @param port Device corresponding to the serial port
-   * @param baud Baud rate to use
-   * @param useParityBit Use parity bit
-   * @param twoStopBits Use two stop bits instead of one
-   * @param flowControl Enable hardware flow control
-   * @param charsize Size of a character
-   */
-  SerialCom(const std::string& port, speed_t baud=B19200, bool parityBit=false, bool twoStopBits=false, bool flowControl=false, CharSize charsize=CharSize::CharSize8);
-  SerialCom();
+class SerialCom : public ICom {
+ public:
+    /** Available character sizes */
+    enum CharSize {
+        CharSize5 = CS5,
+        CharSize6 = CS6,
+        CharSize7 = CS7,
+        CharSize8 = CS8
+    };
 
-  ~SerialCom();
+ public:
+    /** \brief Create serial communication object and set settings
+     * @param port Device corresponding to the serial port
+     * @param baud Baud rate to use
+     * @param useParityBit Use parity bit
+     * @param twoStopBits Use two stop bits instead of one
+     * @param flowControl Enable hardware flow control
+     * @param charsize Size of a character
+     */
+    SerialCom(const std::string& port, speed_t baud = B19200,
+              bool parityBit = false, bool twoStopBits = false,
+              bool flowControl = false,
+              CharSize charsize = CharSize::CharSize8);
+    SerialCom();
 
-  /** Open device and configure
-   */
-  virtual void init();
+    ~SerialCom();
 
-  /** \brief Configure serial device based on JSON object
-   *
-   * Valid keys:
-   *  - `device`: Path to serial device
-   *  - `baudrate`: Baud rate (default: `"B19200"`)
-   *  - `parityBit`: Enable parity bit (default: `false`)
-   *  - `twoStopBits`: Use two stop bits instead of one (default: `false`)
-   *  - `flowControl`: Enable hardware flow control (default: `false`)
-   *  - `charsize`: Size of a character (default: `"C8"`)
-   *  - `timeout`: Timeout in seconds (default: `1` second)
-   *
-   * \param config JSON configuration
-   */
-  virtual void setConfiguration(const nlohmann::json& config);
+    /** Open device and configure
+     */
+    virtual void init();
 
-  /** \brief Set timeout
-   *
-   * If serial port is open, the timeout is updated.
-   *
-   * \param timeout Timeout in seconds
-   */
-  void setTimeout(float timeout);
+    /** \brief Configure serial device based on JSON object
+     *
+     * Valid keys:
+     *  - `device`: Path to serial device
+     *  - `baudrate`: Baud rate (default: `"B19200"`)
+     *  - `parityBit`: Enable parity bit (default: `false`)
+     *  - `twoStopBits`: Use two stop bits instead of one (default: `false`)
+     *  - `flowControl`: Enable hardware flow control (default: `false`)
+     *  - `charsize`: Size of a character (default: `"C8"`)
+     *  - `timeout`: Timeout in seconds (default: `1` second)
+     *
+     * \param config JSON configuration
+     */
+    virtual void setConfiguration(const nlohmann::json& config);
 
-  /** \brief Retrieve current timeout
-   *
-   * \return Timeout in seconds
-   */
-  float getTimeout();
+    /** \brief Set timeout
+     *
+     * If serial port is open, the timeout is updated.
+     *
+     * \param timeout Timeout in seconds
+     */
+    void setTimeout(float timeout);
 
-  /** Send data to device
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \param buf Data to be sent
-   * \param length Number of characters in `buf` that should be sent
-   */  
-  virtual void send(char *buf, size_t length);
+    /** \brief Retrieve current timeout
+     *
+     * \return Timeout in seconds
+     */
+    float getTimeout();
 
-  /** Send data to device
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \param buf Data to be sent
-   */
-  virtual void send(const std::string& buf);
+    /** Send data to device
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param buf Data to be sent
+     * \param length Number of characters in `buf` that should be sent
+     */
+    virtual void send(char* buf, size_t length);
 
-  /** Read data from device
-   *
-   * Returns any characters available in the buffer, waiting up
-   * to `timeout` if no data is available.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \return Received data
-   */  
-  virtual std::string receive();
+    /** Send data to device
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param buf Data to be sent
+     */
+    virtual void send(const std::string& buf);
 
-  /** Read data from device
-   *
-   * Returns any characters available in the buffer, waiting up
-   * to `timeout` if no data is available.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \param buf Buffer where to store results 
-   * \param length Number of characters to receive.
-   *
-   * \return Number of characters received
-   */
-  virtual uint32_t receive(char *buf, size_t length);
+    /** Read data from device
+     *
+     * Returns any characters available in the buffer, waiting up
+     * to `timeout` if no data is available.
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \return Received data
+     */
+    virtual std::string receive();
 
-  /** Write data to device and receive reply
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \param cmd Data to be sent
-   *
-   * \return Returned data
-   */
-  virtual std::string sendreceive(const std::string& cmd);
+    /** Read data from device
+     *
+     * Returns any characters available in the buffer, waiting up
+     * to `timeout` if no data is available.
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param buf Buffer where to store results
+     * \param length Number of characters to receive.
+     *
+     * \return Number of characters received
+     */
+    virtual uint32_t receive(char* buf, size_t length);
 
-  /** Write data to device and receive reply
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   * \param wbuf Data to be sent
-   * \param wlength Number of characters in `wbuf` that should be sent
-   * \param rbuf Buffer where to store results 
-   * \param rlength Number of characters to receive.
-   *
-   * \return Number of characters received
-   */
-  virtual void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength);
-  
-  /** Flush any data in the device buffers
-   */
-  void flush();
+    /** Write data to device and receive reply
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param cmd Data to be sent
+     *
+     * \return Returned data
+     */
+    virtual std::string sendreceive(const std::string& cmd);
 
-  /** Toggle the Data Terminal Ready pin
-   *
-   * \param on New DTR value
-   */
-  void setDTR(bool on);
+    /** Write data to device and receive reply
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param wbuf Data to be sent
+     * \param wlength Number of characters in `wbuf` that should be sent
+     * \param rbuf Buffer where to store results
+     * \param rlength Number of characters to receive.
+     *
+     * \return Number of characters received
+     */
+    virtual void sendreceive(char* wbuf, size_t wlength, char* rbuf,
+                             size_t rlength);
 
-  /** Request exlusive access to device.
-   *
-   * If a single hardware bus is used to connect multiple devices,
-   * the access to all of them should be locked to remove changes
-   * of cross-talk.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   */  
-  virtual void lock();
+    /** Flush any data in the device buffers
+     */
+    void flush();
 
-  /** Release exlusive access to device.
-   *
-   * Throw `std::runtime_error` on error.
-   *
-   */  
-  virtual void unlock();
+    /** Toggle the Data Terminal Ready pin
+     *
+     * \param on New DTR value
+     */
+    void setDTR(bool on);
 
-private:
+    /** Request exlusive access to device.
+     *
+     * If a single hardware bus is used to connect multiple devices,
+     * the access to all of them should be locked to remove changes
+     * of cross-talk.
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     */
+    virtual void lock();
 
-  /** \brief Configure device for serial communication
-   */
-  void config();
+    /** Release exlusive access to device.
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     */
+    virtual void unlock();
 
-  /** Configuration @{ */
+ private:
+    /** \brief Configure device for serial communication
+     */
+    void config();
 
-  /// Name of device
-  std::string m_port;
+    /** Configuration @{ */
 
-  /// Baud rate to use
-  speed_t m_baudrate = B19200;
+    /// Name of device
+    std::string m_port;
 
-  /// Use parity bit
-  bool m_parityBit=false;
+    /// Baud rate to use
+    speed_t m_baudrate = B19200;
 
-  // Use two stop bits intead of one
-  bool m_twoStopBits=false;
+    /// Use parity bit
+    bool m_parityBit = false;
 
-  // Enable hardware flow control
-  bool m_flowControl=false;
+    // Use two stop bits intead of one
+    bool m_twoStopBits = false;
 
-  // Size of a character
-  CharSize m_charsize=CharSize::CharSize8;
+    // Enable hardware flow control
+    bool m_flowControl = false;
 
-  // Timeout
-  float m_timeout=1;
+    // Size of a character
+    CharSize m_charsize = CharSize::CharSize8;
 
-  /** @} */
+    // Timeout
+    float m_timeout = 1;
 
-  /** Run-time variables @{ */
+    /** @} */
 
-  //! File handle for communication
-  int m_dev =0;
+    /** Run-time variables @{ */
 
-  //! Current settings
-  struct termios m_tty;
+    //! File handle for communication
+    int m_dev = 0;
 
-  //! Settings frm before config
-  struct termios m_tty_old;
+    //! Current settings
+    struct termios m_tty;
 
-  //! Count number of lock() calls on this device
-  uint32_t m_lock_counter = 0;
+    //! Settings frm before config
+    struct termios m_tty_old;
 
-  /** @} */
+    //! Count number of lock() calls on this device
+    uint32_t m_lock_counter = 0;
 
-  //! Maximum number of characters to read using string buffers
-  static const unsigned MAX_READ = 4096;
+    /** @} */
 
-  //! Temporary buffer for ::read()
-  char m_tmpbuf[MAX_READ];
+    //! Maximum number of characters to read using string buffers
+    static const unsigned MAX_READ = 4096;
 
-  //! Maps valid baud rate settings to `speed_t` type
-  static const std::unordered_map<std::string, speed_t> mapBAUDRATE;
+    //! Temporary buffer for ::read()
+    char m_tmpbuf[MAX_READ];
 
-  //! Maps valid char size settings to `CharSize` type
-  static const std::unordered_map<std::string, SerialCom::CharSize> mapCHARSIZE;
+    //! Maps valid baud rate settings to `speed_t` type
+    static const std::unordered_map<std::string, speed_t> mapBAUDRATE;
+
+    //! Maps valid char size settings to `CharSize` type
+    static const std::unordered_map<std::string, SerialCom::CharSize>
+        mapCHARSIZE;
 };
 
 #endif

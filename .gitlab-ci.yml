@@ -1,5 +1,6 @@
 stages:
   - build
+  - format_check
   - package
   - deploy
 
@@ -18,6 +19,16 @@ variables:
                      cmake3
                      json-devel
                      libusb-devel
+                     python3-devel
+
+format_check:
+    extends: .base
+    stage: format_check
+    script:
+      - python3 -m pip install --upgrade pip wheel
+      - python3 -m pip install clang-format
+      - echo " *** Checking format ***"
+      - ./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
 
 build-bare:
   extends: .base
@@ -28,14 +39,12 @@ build-bare:
     - cmake3 ..
     - make
 
-
 build-bare-python:
   extends: .base
   stage: build
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
-    - yum -y install python3-devel
     - mkdir build
     - cd build
     - cmake3 -DUSE_PYTHON=on ..
@@ -51,7 +60,6 @@ build-pip-install:
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
-    - yum -y install python3-devel
     - python3 -m venv myenv
     - source myenv/bin/activate
     - pip install -U pip
@@ -63,7 +71,6 @@ build-pip-install:
     - python3 -c "import labRemote.ps"
     - python3 -c "import labRemote.ec"
     - python3 -c "from labRemote.com import GPIBSerialCom"
-
 
 build:
   extends: .base
@@ -106,7 +113,7 @@ package_image:
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR
-                       --dockerfile $CI_PROJECT_DIR/Dockerfile
+                       --dockerfile $CI_PROJECT_DIR/ci/Dockerfile
                        --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
 
 deploy:
@@ -131,3 +138,4 @@ deploy:
     - make doxygen
     - cd doc/html
     - CI_OUTPUT_DIR=./ deploy-eos
+

@@ -5,15 +5,14 @@
 
 #include "ComException.h"
 
-class ChecksumException : ComException
-{
-public:
-  ChecksumException(uint32_t checksum);
+class ChecksumException : ComException {
+ public:
+    ChecksumException(uint32_t checksum);
 
-  virtual const char* what() const throw();
+    virtual const char* what() const throw();
 
-private:
-  std::string m_msg;
+ private:
+    std::string m_msg;
 };
 
-#endif // CHECKSUMEXCEPTION_H
+#endif  // CHECKSUMEXCEPTION_H
