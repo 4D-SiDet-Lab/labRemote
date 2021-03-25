@@ -3,7 +3,7 @@
 
 #include "PicoScope.h"
 
-#include <libps6000-1.4/ps6000Api.h>
+#include <ps6000Api.h>
 
 #include <string>
 
