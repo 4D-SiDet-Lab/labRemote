@@ -1,3 +1,5 @@
+#include "Logger.h"
+
 #include <pybind11/pybind11.h>
 
 namespace py = pybind11;
@@ -27,4 +29,6 @@ PYBIND11_MODULE(_labRemote, m) {
 
     py::module chiller = m.def_submodule("chiller");
     register_chiller(chiller);
+
+    m.def("incrDebug", &logIt::incrDebug);
 }
