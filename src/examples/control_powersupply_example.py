@@ -1,3 +1,4 @@
+import labRemote
 from labRemote import ps, ec
 
 from argparse import ArgumentParser
@@ -71,7 +72,13 @@ if __name__ == "__main__":
     parser.add_argument("channel-name", type = str,
         help = "Powersupply channel to control"
     )
+    parser.add_argument("-d", "--debug", action = "count", default = 0,
+        help = "Enable more verbose printout"
+    )
     args = parser.parse_args()
+
+    for _ in range(args.debug) :
+        labRemote.incrDebug()
 
     config = Path(args.config_file)
     if not config.exists() or not config.is_file() :

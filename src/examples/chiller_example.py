@@ -1,3 +1,4 @@
+import labRemote
 from labRemote import chiller, com
 
 import time
@@ -51,6 +52,12 @@ if __name__ == "__main__" :
     parser.add_argument("-t", "--temperature", default = 15, type = float,
         help = "Set the target temperature of the chiller (degrees Celsius)"
     )
+    parser.add_argument("-d", "--debug", action = "count", default = 0,
+        help = "Enable more verbose printout"
+    )
     args = parser.parse_args()
+
+    for _ in range(args.debug)
+        labRemote.incrDebug()
 
     chiller_example(args.port, args.baud, args.temperature)

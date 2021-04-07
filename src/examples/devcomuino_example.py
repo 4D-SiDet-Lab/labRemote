@@ -1,3 +1,4 @@
+import labRemote
 from labRemote import com
 
 from argparse import ArgumentParser
@@ -87,6 +88,12 @@ if __name__ == "__main__" :
     parser.add_argument("-b", "--baud", default = 9600, type = int,
         help = "Baud rate for USB communication with the connected Arduino device"
     )
+    parser.add_argument("-d", "--debug", action = "count", default = 0,
+        help = "Enable more verbose printout messages from labRemote"
+    )
     args = parser.parse_args()
+
+    for _ in range(args.debug) :
+        args.incrDebug()
 
     devcomuino_example(args.port, args.baud)
