@@ -2,6 +2,7 @@
 #define STRINGUTILS_H
 
 #include <algorithm>
+#include <iomanip>
 #include <string>
 
 namespace utils {
@@ -43,6 +44,21 @@ static inline void trim(std::string &s) {
     ltrim(s);
     rtrim(s);
 }
+
+//! \brief Convert number to scientific notation
+/**
+ * \param a_value number to convert
+ * \param n number of digits after the decimal
+ *
+ * \return x.xxxxxxEyy
+ */
+template <typename T>
+std::string to_string_with_precision(const T a_value, const int n = 3) {
+    std::ostringstream out;
+    out << std::setprecision(n) << a_value;
+    return out.str();
+}
+
 };  // namespace utils
 
 #endif  // STRINGUTILS_H
