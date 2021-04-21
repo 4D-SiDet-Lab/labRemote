@@ -15,9 +15,9 @@
 #include "ComRegistry.h"
 REGISTER_COM(TextSerialCom)
 
-TextSerialCom::TextSerialCom(const std::string& port, speed_t baud,
+TextSerialCom::TextSerialCom(const std::string& port, SerialCom::BaudRate baud,
                              bool parityBit, bool twoStopBits, bool flowControl,
-                             CharSize charsize)
+                             SerialCom::CharSize charsize)
     : SerialCom(port, baud, parityBit, twoStopBits, flowControl, charsize) {}
 
 TextSerialCom::TextSerialCom() : SerialCom() {}

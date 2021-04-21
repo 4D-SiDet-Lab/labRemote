@@ -19,7 +19,7 @@
  *
  * ```
  * std::shared_ptr<TextSerialCom> com =
- *   std::make_shared<TextSerialCom>("/dev/ttyUSB0",B9600);
+ *   std::make_shared<TextSerialCom>("/dev/ttyUSB0",SerialCom::BaudRate::Baud9600);
  * com->setTermination("\r");
  * com->init();
  *

@@ -13,7 +13,8 @@
 #include <string>
 #include <thread>
 
-#include "SerialCom.h"
+//#include "SerialCom.h"
+class SerialCom;
 
 enum class KeithleyMode { VOLTAGE, CURRENT };
 

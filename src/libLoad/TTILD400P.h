@@ -13,7 +13,7 @@
 #include <thread>
 
 #include "GenericLoad.h"
-#include "SerialCom.h"
+class SerialCom;
 
 class TTILD400P : public GenericLoad {
  public:

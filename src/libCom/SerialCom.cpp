@@ -17,19 +17,46 @@
 #include "ComRegistry.h"
 REGISTER_COM(SerialCom)
 
-const std::unordered_map<std::string, speed_t> SerialCom::mapBAUDRATE = {
-    {"B0", B0},       {"B50", B50},     {"B75", B75},       {"B110", B110},
-    {"B134", B134},   {"B150", B150},   {"B200", B200},     {"B300", B300},
-    {"B600", B600},   {"B1200", B1200}, {"B1800", B1800},   {"B2400", B2400},
-    {"B4800", B4800}, {"B9600", B9600}, {"B19200", B19200}, {"B38400", B38400}};
+const std::unordered_map<std::string, SerialCom::BaudRate>
+    SerialCom::mapBAUDRATE = {{"B0", SerialCom::BaudRate::Baud0},
+                              {"B50", SerialCom::BaudRate::Baud50},
+                              {"B75", SerialCom::BaudRate::Baud75},
+                              {"B110", SerialCom::BaudRate::Baud110},
+                              {"B134", SerialCom::BaudRate::Baud134},
+                              {"B150", SerialCom::BaudRate::Baud150},
+                              {"B200", SerialCom::BaudRate::Baud200},
+                              {"B300", SerialCom::BaudRate::Baud300},
+                              {"B600", SerialCom::BaudRate::Baud600},
+                              {"B1200", SerialCom::BaudRate::Baud1200},
+                              {"B1800", SerialCom::BaudRate::Baud1800},
+                              {"B2400", SerialCom::BaudRate::Baud2400},
+                              {"B4800", SerialCom::BaudRate::Baud4800},
+                              {"B9600", SerialCom::BaudRate::Baud9600},
+                              {"B19200", SerialCom::BaudRate::Baud19200},
+                              {"B38400", SerialCom::BaudRate::Baud38400},
+                              {"B57600", SerialCom::BaudRate::Baud57600},
+                              {"B115200", SerialCom::BaudRate::Baud115200},
+                              {"B230400", SerialCom::BaudRate::Baud230400},
+                              {"B460800", SerialCom::BaudRate::Baud460800},
+                              {"B500000", SerialCom::BaudRate::Baud500000},
+                              {"B576000", SerialCom::BaudRate::Baud576000},
+                              {"B921600", SerialCom::BaudRate::Baud921600},
+                              {"B1000000", SerialCom::BaudRate::Baud1000000},
+                              {"B1152000", SerialCom::BaudRate::Baud1152000},
+                              {"B1500000", SerialCom::BaudRate::Baud1500000},
+                              {"B2000000", SerialCom::BaudRate::Baud2000000},
+                              {"B2500000", SerialCom::BaudRate::Baud2500000},
+                              {"B3000000", SerialCom::BaudRate::Baud3000000},
+                              {"B3500000", SerialCom::BaudRate::Baud3500000},
+                              {"B4000000", SerialCom::BaudRate::Baud4000000}};
 
 const std::unordered_map<std::string, SerialCom::CharSize>
-    SerialCom::mapCHARSIZE = {{"CS5", CharSize5},
-                              {"CS6", CharSize6},
-                              {"CS7", CharSize7},
-                              {"CS8", CharSize8}};
+    SerialCom::mapCHARSIZE = {{"CS5", SerialCom::CharSize::CharSize5},
+                              {"CS6", SerialCom::CharSize::CharSize6},
+                              {"CS7", SerialCom::CharSize::CharSize7},
+                              {"CS8", SerialCom::CharSize::CharSize8}};
 
-SerialCom::SerialCom(const std::string &port, speed_t baud, bool parityBit,
+SerialCom::SerialCom(const std::string &port, BaudRate baud, bool parityBit,
                      bool twoStopBits, bool flowControl, CharSize charsize)
     : m_port(port),
       m_baudrate(baud),
@@ -98,11 +125,12 @@ void SerialCom::config() {
     logger(logDEBUG3) << __PRETTY_FUNCTION__;
 
     logger(logDEBUG3) << "Configuring serial device " << m_port;
-    logger(logDEBUG3) << "  Baud Rate: " << m_baudrate;
+    logger(logDEBUG3) << "  Baud Rate: " << static_cast<speed_t>(m_baudrate);
     logger(logDEBUG3) << "  Enable parity bit: " << m_parityBit;
     logger(logDEBUG3) << "  Use two stop bits: " << m_twoStopBits;
     logger(logDEBUG3) << "  Enable hardware flow control: " << m_flowControl;
-    logger(logDEBUG3) << "  Character size: " << m_charsize;
+    logger(logDEBUG3) << "  Character size: "
+                      << static_cast<tcflag_t>(m_charsize);
 
     ScopeLock lock(this);
     if (tcgetattr(m_dev, &m_tty))
@@ -111,8 +139,8 @@ void SerialCom::config() {
 
     m_tty_old = m_tty;
 
-    cfsetospeed(&m_tty, m_baudrate);
-    cfsetispeed(&m_tty, m_baudrate);
+    cfsetospeed(&m_tty, static_cast<speed_t>(m_baudrate));
+    cfsetispeed(&m_tty, static_cast<speed_t>(m_baudrate));
 
     if (m_parityBit)
         m_tty.c_cflag &= PARENB;
@@ -130,7 +158,7 @@ void SerialCom::config() {
         m_tty.c_cflag &= ~CRTSCTS;
 
     m_tty.c_cflag &= ~CSIZE;
-    m_tty.c_cflag |= m_charsize;
+    m_tty.c_cflag |= static_cast<tcflag_t>(m_charsize);
     m_tty.c_cflag |= CREAD | CLOCAL;  // turn on READ & ignore ctrl lines
 
     cfmakeraw(&m_tty);

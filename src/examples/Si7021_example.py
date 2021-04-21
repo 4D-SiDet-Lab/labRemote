@@ -14,7 +14,8 @@ def si7021_example(device, baud, address) :
     ## initialize the communication line
     ##
     try :
-        serial = com.TextSerialCom(device, baud)
+        baud_rate = getattr(com.SerialCom.BaudRate, 'Baud{0:d}'.format(baud))
+        serial = com.TextSerialCom(device, baud_rate)
     except :
         logger.error(f"Unable to initialize serial communication with device at port \"{device}\"")
         sys.exit(1)
