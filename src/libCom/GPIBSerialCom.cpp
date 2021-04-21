@@ -16,8 +16,9 @@
 REGISTER_COM(GPIBSerialCom)
 
 GPIBSerialCom::GPIBSerialCom(uint16_t gpib_addr, const std::string& port,
-                             speed_t baud, bool parityBit, bool twoStopBits,
-                             bool flowControl, CharSize charsize)
+                             SerialCom::BaudRate baud, bool parityBit,
+                             bool twoStopBits, bool flowControl,
+                             SerialCom::CharSize charsize)
     : TextSerialCom(port, baud, parityBit, twoStopBits, flowControl, charsize),
       m_gpib_addr(gpib_addr) {}
 

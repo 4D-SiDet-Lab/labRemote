@@ -11,9 +11,10 @@
 #include <string>
 
 #include "Logger.h"
+#include "SerialCom.h"
 
 Tektronix654C::Tektronix654C(std::string dev, unsigned addr) {
-    m_com = new SerialCom(dev, B9600);
+    m_com = new SerialCom(dev, SerialCom::BaudRate::Baud9600);
     m_addr = addr;
     m_com->send("++auto 0\n\r");
 }

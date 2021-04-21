@@ -39,7 +39,7 @@ int main(int argc, char* argv[]) {
     // inputs
     float target_temp = 15;
     std::string device = "";
-    speed_t baud = B9600;
+    SerialCom::BaudRate baud = SerialCom::BaudRate::Baud9600;
 
     int c;
     while (true) {
@@ -61,13 +61,13 @@ int main(int argc, char* argv[]) {
             case 'b': {
                 std::string baud_str = optarg;
                 if (baud_str == "2400")
-                    baud = B2400;
+                    baud = SerialCom::BaudRate::Baud2400;
                 else if (baud_str == "4800")
-                    baud = B4800;
+                    baud = SerialCom::BaudRate::Baud4800;
                 else if (baud_str == "9600")
-                    baud = B9600;
+                    baud = SerialCom::BaudRate::Baud9600;
                 else if (baud_str == "19200")
-                    baud = B19200;
+                    baud = SerialCom::BaudRate::Baud19200;
                 else {
                     std::cerr << "Invalid baud rate '" << optarg
                               << "' supplied. Use either 2400, 4800, 9600, or "

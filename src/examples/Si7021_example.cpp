@@ -13,7 +13,8 @@
 #include "Si7021.h"
 
 int main(int argc, char* argv[]) {
-    std::shared_ptr<TextSerialCom> TC(new TextSerialCom("/dev/ttyACM2", B9600));
+    std::shared_ptr<TextSerialCom> TC(
+        new TextSerialCom("/dev/ttyACM2", SerialCom::BaudRate::Baud9600));
     TC->setTermination("\r\n");
     TC->init();
     std::shared_ptr<I2CCom> i2c(new I2CDevComuino(0x40, TC));

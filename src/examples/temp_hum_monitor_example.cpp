@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
     }
 
     // open serial device
-    speed_t baud = B9600;
+    SerialCom::BaudRate baud = SerialCom::BaudRate::Baud9600;
     std::shared_ptr<TextSerialCom> sc(
         new TextSerialCom("/dev/ttyACM" + std::to_string(rport), baud));
     sc->init();

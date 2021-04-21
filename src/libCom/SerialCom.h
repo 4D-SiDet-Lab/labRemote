@@ -24,8 +24,43 @@
  */
 class SerialCom : public ICom {
  public:
+    /** Available baud rates */
+    enum class BaudRate : speed_t {
+        Baud0 = B0,
+        Baud50 = B50,
+        Baud75 = B75,
+        Baud110 = B110,
+        Baud134 = B134,
+        Baud150 = B150,
+        Baud200 = B200,
+        Baud300 = B300,
+        Baud600 = B600,
+        Baud1200 = B1200,
+        Baud1800 = B1800,
+        Baud2400 = B2400,
+        Baud4800 = B4800,
+        Baud9600 = B9600,
+        Baud19200 = B19200,
+        Baud38400 = B38400,
+        Baud57600 = B57600,
+        Baud115200 = B115200,
+        Baud230400 = B230400,
+        Baud460800 = B460800,
+        Baud500000 = B500000,
+        Baud576000 = B576000,
+        Baud921600 = B921600,
+        Baud1000000 = B1000000,
+        Baud1152000 = B1152000,
+        Baud1500000 = B1500000,
+        Baud2000000 = B2000000,
+        Baud2500000 = B2500000,
+        Baud3000000 = B3000000,
+        Baud3500000 = B3500000,
+        Baud4000000 = B4000000
+    };
+
     /** Available character sizes */
-    enum CharSize {
+    enum class CharSize : tcflag_t {
         CharSize5 = CS5,
         CharSize6 = CS6,
         CharSize7 = CS7,
@@ -41,7 +76,7 @@ class SerialCom : public ICom {
      * @param flowControl Enable hardware flow control
      * @param charsize Size of a character
      */
-    SerialCom(const std::string& port, speed_t baud = B19200,
+    SerialCom(const std::string& port, BaudRate baud = BaudRate::Baud19200,
               bool parityBit = false, bool twoStopBits = false,
               bool flowControl = false,
               CharSize charsize = CharSize::CharSize8);
@@ -187,7 +222,7 @@ class SerialCom : public ICom {
     std::string m_port;
 
     /// Baud rate to use
-    speed_t m_baudrate = B19200;
+    BaudRate m_baudrate = BaudRate::Baud19200;
 
     /// Use parity bit
     bool m_parityBit = false;
@@ -228,8 +263,9 @@ class SerialCom : public ICom {
     //! Temporary buffer for ::read()
     char m_tmpbuf[MAX_READ];
 
-    //! Maps valid baud rate settings to `speed_t` type
-    static const std::unordered_map<std::string, speed_t> mapBAUDRATE;
+    //! Maps valid baud rate settings to `BaudRate` type
+    static const std::unordered_map<std::string, SerialCom::BaudRate>
+        mapBAUDRATE;
 
     //! Maps valid char size settings to `CharSize` type
     static const std::unordered_map<std::string, SerialCom::CharSize>

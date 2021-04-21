@@ -13,7 +13,7 @@
 // https://cdn-learn.adafruit.com/assets/assets/000/035/931/original/Support_Documents_TechnicalDocs_Si7021-A20.pdf
 
 int main(int argc, char* argv[]) {
-    TextSerialCom com("/dev/ttyACM2", B9600);
+    TextSerialCom com("/dev/ttyACM2", SerialCom::BaudRate::Baud9600);
     com.setTermination("\r\n");
     com.init();
 

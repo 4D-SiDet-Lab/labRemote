@@ -22,10 +22,12 @@ class TextSerialCom : public SerialCom {
      * @param flowControl Enable hardware flow control
      * @param charsize Size of a character
      */
-    TextSerialCom(const std::string& port, speed_t baud = B19200,
-                  bool parityBit = false, bool twoStopBits = false,
-                  bool flowControl = false,
-                  CharSize charsize = CharSize::CharSize8);
+    TextSerialCom(
+        const std::string& port,
+        SerialCom::BaudRate baud = SerialCom::BaudRate::Baud19200,
+        bool parityBit = false, bool twoStopBits = false,
+        bool flowControl = false,
+        SerialCom::CharSize charsize = SerialCom::CharSize::CharSize8);
     TextSerialCom();
 
     ~TextSerialCom() = default;

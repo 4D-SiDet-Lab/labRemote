@@ -1,11 +1,12 @@
 #include "HP3478A.h"
 
 #include "Logger.h"
+#include "SerialCom.h"
 
 // Commands predate SCPI. See manual for more details.
 
 HP3478A::HP3478A(std::string dev, unsigned addr) {
-    m_com = new SerialCom(dev, B115200);
+    m_com = new SerialCom(dev, SerialCom::BaudRate::Baud115200);
     m_addr = addr;
     m_com->send("++auto 0\n\r");
 }

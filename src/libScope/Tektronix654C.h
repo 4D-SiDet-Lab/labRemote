@@ -13,7 +13,7 @@
 #include <string>
 #include <thread>
 
-#include "SerialCom.h"
+class SerialCom;
 
 class Tektronix654C {
  public:

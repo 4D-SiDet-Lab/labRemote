@@ -33,7 +33,7 @@ def ntc_example(device, pin) :
     ## initialize the communication line
     ##
     try :
-        serial = com.TextSerialCom(device, 9600)
+        serial = com.TextSerialCom(device, com.SerialCom.BaudRate.Baud9600)
     except :
         logger.error(f"Unable to initialize serial communication with device at port \"{device}\"")
         sys.exit(1)

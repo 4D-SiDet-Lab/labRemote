@@ -103,7 +103,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::shared_ptr<TextSerialCom> com =
-        std::make_shared<TextSerialCom>(device, B9600);
+        std::make_shared<TextSerialCom>(device, SerialCom::BaudRate::Baud9600);
     com->setTermination("\r\n");
     com->setTimeout(20);
     com->init();

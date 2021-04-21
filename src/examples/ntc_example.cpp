@@ -132,7 +132,7 @@ int main(int argc, char* argv[]) {
     logger(logDEBUG) << "Pin: " << (int)pin;
 
     std::shared_ptr<TextSerialCom> com =
-        std::make_shared<TextSerialCom>(port, B9600);
+        std::make_shared<TextSerialCom>(port, SerialCom::BaudRate::Baud9600);
     com->setTermination("\r\n");
     com->setTimeout(5);
     com->init();

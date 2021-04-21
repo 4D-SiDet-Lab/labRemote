@@ -149,6 +149,39 @@ void register_com(py::module &m) {
     py::class_<SerialCom, PyCom<SerialCom>, ICom, std::shared_ptr<SerialCom>>
         py_serialcom(m, "SerialCom");
     // nb: enum defined first because it is used in py_serialcom init() default
+    py::enum_<SerialCom::BaudRate>(py_serialcom, "BaudRate")
+        .value("Baud0", SerialCom::BaudRate::Baud0)
+        .value("Baud50", SerialCom::BaudRate::Baud50)
+        .value("Baud75", SerialCom::BaudRate::Baud75)
+        .value("Baud110", SerialCom::BaudRate::Baud110)
+        .value("Baud134", SerialCom::BaudRate::Baud134)
+        .value("Baud150", SerialCom::BaudRate::Baud150)
+        .value("Baud200", SerialCom::BaudRate::Baud200)
+        .value("Baud300", SerialCom::BaudRate::Baud300)
+        .value("Baud600", SerialCom::BaudRate::Baud600)
+        .value("Baud1200", SerialCom::BaudRate::Baud1200)
+        .value("Baud1800", SerialCom::BaudRate::Baud1800)
+        .value("Baud2400", SerialCom::BaudRate::Baud2400)
+        .value("Baud4800", SerialCom::BaudRate::Baud4800)
+        .value("Baud9600", SerialCom::BaudRate::Baud9600)
+        .value("Baud19200", SerialCom::BaudRate::Baud19200)
+        .value("Baud38400", SerialCom::BaudRate::Baud38400)
+        .value("Baud57600", SerialCom::BaudRate::Baud57600)
+        .value("Baud115200", SerialCom::BaudRate::Baud115200)
+        .value("Baud230400", SerialCom::BaudRate::Baud230400)
+        .value("Baud460800", SerialCom::BaudRate::Baud460800)
+        .value("Baud500000", SerialCom::BaudRate::Baud500000)
+        .value("Baud576000", SerialCom::BaudRate::Baud576000)
+        .value("Baud921600", SerialCom::BaudRate::Baud921600)
+        .value("Baud1000000", SerialCom::BaudRate::Baud1000000)
+        .value("Baud1152000", SerialCom::BaudRate::Baud1152000)
+        .value("Baud1500000", SerialCom::BaudRate::Baud1500000)
+        .value("Baud2000000", SerialCom::BaudRate::Baud2000000)
+        .value("Baud2500000", SerialCom::BaudRate::Baud2500000)
+        .value("Baud3000000", SerialCom::BaudRate::Baud3000000)
+        .value("Baud3500000", SerialCom::BaudRate::Baud3500000)
+        .value("Baud4000000", SerialCom::BaudRate::Baud4000000);
+
     py::enum_<SerialCom::CharSize>(py_serialcom, "CharSize")
         .value("CharSize5", SerialCom::CharSize::CharSize5)
         .value("CharSize6", SerialCom::CharSize::CharSize6)
@@ -156,9 +189,9 @@ void register_com(py::module &m) {
         .value("CharSize8", SerialCom::CharSize::CharSize8);
 
     py_serialcom
-        .def(py::init<const std::string &, speed_t, bool, bool, bool,
-                      SerialCom::CharSize>(),
-             py::arg("port"), py::arg("baud") = B19200,
+        .def(py::init<const std::string &, SerialCom::BaudRate, bool, bool,
+                      bool, SerialCom::CharSize>(),
+             py::arg("port"), py::arg("baud") = SerialCom::BaudRate::Baud19200,
              py::arg("parityBit") = false, py::arg("twoStopBits") = false,
              py::arg("flowControl") = false,
              py::arg("charsize") = SerialCom::CharSize::CharSize8)
@@ -167,9 +200,9 @@ void register_com(py::module &m) {
 
     py::class_<TextSerialCom, PyTextSerialCom, SerialCom,
                std::shared_ptr<TextSerialCom>>(m, "TextSerialCom")
-        .def(py::init<const std::string &, speed_t, bool, bool, bool,
-                      SerialCom::CharSize>(),
-             py::arg("port"), py::arg("baud") = B19200,
+        .def(py::init<const std::string &, SerialCom::BaudRate, bool, bool,
+                      bool, SerialCom::CharSize>(),
+             py::arg("port"), py::arg("baud") = SerialCom::BaudRate::Baud19200,
              py::arg("parityBit") = false, py::arg("twoStopBits") = false,
              py::arg("flowControl") = false,
              py::arg("charsize") = SerialCom::CharSize::CharSize8)
@@ -178,9 +211,10 @@ void register_com(py::module &m) {
 
     py::class_<GPIBSerialCom, PyGPIBSerialCom, TextSerialCom,
                std::shared_ptr<GPIBSerialCom>>(m, "GPIBSerialCom")
-        .def(py::init<uint16_t, const std::string &, speed_t, bool, bool, bool,
-                      SerialCom::CharSize>(),
-             py::arg("gpib_addr"), py::arg("port"), py::arg("baud") = B19200,
+        .def(py::init<uint16_t, const std::string &, SerialCom::BaudRate, bool,
+                      bool, bool, SerialCom::CharSize>(),
+             py::arg("gpib_addr"), py::arg("port"),
+             py::arg("baud") = SerialCom::BaudRate::Baud19200,
              py::arg("parityBit") = false, py::arg("twoStopBits") = false,
              py::arg("flowControl") = false,
              py::arg("charsize") = SerialCom::CharSize::CharSize8);

@@ -19,7 +19,8 @@ int main(int argc, char* argv[]) {
         MPSSEChip::Endianness::MSBFirst);
     std::shared_ptr<I2CCom> i2c = std::make_shared<I2CFTDICom>(ftdi, 0x44);
 #else
-    std::shared_ptr<TextSerialCom> TC(new TextSerialCom("/dev/ttyACM0", B9600));
+    std::shared_ptr<TextSerialCom> TC(
+        new TextSerialCom("/dev/ttyACM0", SerialCom::BaudRate::Baud9600));
     TC->setTermination("\r\n");
     TC->init();
 

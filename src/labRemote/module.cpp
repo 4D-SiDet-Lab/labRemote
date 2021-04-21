@@ -1,6 +1,6 @@
-#include "Logger.h"
-
 #include <pybind11/pybind11.h>
+
+#include "Logger.h"
 
 namespace py = pybind11;
 

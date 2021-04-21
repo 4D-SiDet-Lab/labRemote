@@ -1,9 +1,10 @@
 #include "Keithley2000.h"
 
 #include "Logger.h"
+#include "SerialCom.h"
 
 Keithley2000::Keithley2000(std::string dev, unsigned addr) {
-    m_com = new SerialCom(dev, B115200);
+    m_com = new SerialCom(dev, SerialCom::BaudRate::Baud115200);
     m_addr = addr;
     m_com->send("++auto 0\n\r");
 }
