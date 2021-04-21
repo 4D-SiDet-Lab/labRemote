@@ -1,8 +1,8 @@
-#include "Logger.h"
-
 #include <pybind11/pybind11.h>
 
 namespace py = pybind11;
+
+#include "Logger.h"
 
 void register_com(py::module&);
 void register_ps(py::module&);
