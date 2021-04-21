@@ -4,6 +4,8 @@
 
 namespace py = pybind11;
 
+#include "Logger.h"
+
 void register_com(py::module&);
 void register_ps(py::module&);
 void register_equipconf(py::module&);

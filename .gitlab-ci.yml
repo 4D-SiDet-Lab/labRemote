@@ -1,6 +1,5 @@
 stages:
   - build
-  - format_check
   - package
   - deploy
 
@@ -23,7 +22,7 @@ variables:
 
 format_check:
     extends: .base
-    stage: format_check
+    stage: build
     script:
       - python3 -m pip install --upgrade pip wheel
       - python3 -m pip install clang-format
