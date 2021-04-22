@@ -14,9 +14,8 @@ ADCDevComuino::~ADCDevComuino() {}
 int32_t ADCDevComuino::readCount(uint8_t ch) {
     std::stringstream cmd;
     cmd << "ADC " << std::dec << (int)ch;
-    m_com->send(cmd.str());
+    std::string response = m_com->sendreceive(cmd.str());
     std::stringstream ss;
-    std::string response = m_com->receive();
     ss << std::dec << response;
     uint32_t count;
     ss >> count;
