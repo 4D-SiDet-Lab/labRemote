@@ -86,3 +86,7 @@ void UIOCom::read_block(uint32_t address, std::vector<uint8_t>& data) {
 void UIOCom::read_block(std::vector<uint8_t>& data) {
     throw NotSupportedException("UIOCom does not support block reads.");
 }
+
+void UIOCom::lock() { return; }
+
+void UIOCom::unlock() { return; }

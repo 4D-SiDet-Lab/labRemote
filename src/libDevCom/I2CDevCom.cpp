@@ -364,3 +364,7 @@ void I2CDevCom::read_block(std::vector<uint8_t>& data) {
         throw ComIOException(std::string("I2CDev read_block failed: ") +
                              std::strerror(errno));
 }
+
+void I2CDevCom::lock() { return; }
+
+void I2CDevCom::unlock() { return; }

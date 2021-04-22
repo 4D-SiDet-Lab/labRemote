@@ -129,3 +129,7 @@ void SPIDevCom::read_block(std::vector<uint8_t>& data) {
         throw ComIOException(std::string("SPIDevCom read_block failed: ") +
                              std::strerror(errno));
 }
+
+void SPIDevCom::lock() { return; }
+
+void SPIDevCom::unlock() { return; }

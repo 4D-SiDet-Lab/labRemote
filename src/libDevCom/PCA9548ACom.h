@@ -66,6 +66,24 @@ class PCA9548ACom : public I2CCom {
 
     /** @} */
 
+    /** Request exlusive access to device (if m_com is DevComuino)
+     *
+     * If a single hardware bus is used to connect multiple devices,
+     * the access to all of them should be locked to remove changes
+     * of cross-talk.
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     */
+    virtual void lock();
+
+    /** Release exlusive access to device (if m_com is DevComuino)
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     */
+    virtual void unlock();
+
  private:
     std::shared_ptr<I2CCom> m_com;
     uint8_t m_muxAddr;
