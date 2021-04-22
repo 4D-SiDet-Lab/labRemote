@@ -6,6 +6,8 @@
 #include <thread>
 
 #include "ComIOException.h"
+#include "Logger.h"
+#include "ScopeLock.h"
 
 I2CDevComuino::I2CDevComuino(uint8_t deviceAddr,
                              std::shared_ptr<TextSerialCom> serial)
@@ -51,6 +53,7 @@ void I2CDevComuino::write_block(uint32_t address,
 }
 
 void I2CDevComuino::write_block(const std::vector<uint8_t>& data) {
+    ScopeLock lock(this);
     std::stringstream cmd;
     cmd << "I2C WRITE " << std::hex << std::setfill('0') << std::setw(2)
         << (uint32_t)deviceAddr() << " ";
@@ -132,6 +135,7 @@ void I2CDevComuino::read_block(uint32_t address, std::vector<uint8_t>& data) {
 }
 
 void I2CDevComuino::read_block(std::vector<uint8_t>& data) {
+    ScopeLock lock(this);
     std::stringstream cmd;
     cmd << "I2C READ " << std::hex << std::setfill('0') << std::setw(2)
         << (uint32_t)deviceAddr() << " " << data.size();
@@ -143,4 +147,14 @@ void I2CDevComuino::read_block(std::vector<uint8_t>& data) {
         std::string byte = response.substr(2 * i, 2);
         data[i] = std::stoul(byte.c_str(), nullptr, 16);
     }
+}
+
+void I2CDevComuino::lock() {
+    logger(logDEBUG4) << __PRETTY_FUNCTION__ << " -> TextSerialCom locked!";
+    m_serial->lock();
+}
+
+void I2CDevComuino::unlock() {
+    logger(logDEBUG4) << __PRETTY_FUNCTION__ << " -> TextSerialCom unlocked!";
+    m_serial->unlock();
 }

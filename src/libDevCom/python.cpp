@@ -198,6 +198,10 @@ class PyPureVirtualCom : public Com {
     void read_block(std::vector<uint8_t>& data) override {
         PYBIND11_OVERLOAD_PURE(void, Com, read_block, data);
     }
+
+    void lock() override { PYBIND11_OVERLOAD_PURE(void, Com, lock); }
+
+    void unlock() override { PYBIND11_OVERLOAD_PURE(void, Com, unlock); }
 };
 
 template <class Com = I2CDevCom>
@@ -676,7 +680,9 @@ void register_devcom(py::module& m) {
 
     py::class_<I2CDevComuino, PyCom<I2CDevComuino>, I2CCom,
                std::shared_ptr<I2CDevComuino>>(m, "I2CDevComuino")
-        .def(py::init<uint8_t, std::shared_ptr<TextSerialCom>>());
+        .def(py::init<uint8_t, std::shared_ptr<TextSerialCom>>())
+        .def("lock", &I2CDevComuino::lock)
+        .def("unlock", &I2CDevComuino::unlock);
 
 #ifdef ENABLE_FTDI
     py::class_<I2CFTDICom, PyCom<I2CFTDICom>, I2CCom,
@@ -738,7 +744,9 @@ void register_devcom(py::module& m) {
 
     py::class_<PCA9548ACom, PyCom<PCA9548ACom>, I2CCom,
                std::shared_ptr<PCA9548ACom>>(m, "PCA9548ACom")
-        .def(py::init<uint8_t, uint8_t, std::shared_ptr<I2CCom>>());
+        .def(py::init<uint8_t, uint8_t, std::shared_ptr<I2CCom>>())
+        .def("lock", &PCA9548ACom::lock)
+        .def("unlock", &PCA9548ACom::unlock);
 
     // Converters (ADC/DAC) and calibrated devices
     py::class_<DeviceCalibration, PyDeviceCalibrationBase<>>(

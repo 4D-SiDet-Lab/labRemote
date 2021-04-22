@@ -245,3 +245,7 @@ void I2CFTDICom::read_block(std::vector<uint8_t>& data) {
     // transaction.
     if (!m_mpsse->stop()) throw ComIOException("I2CFTDICom cannot send STOP.");
 }
+
+void I2CFTDICom::lock() { return; }
+
+void I2CFTDICom::unlock() { return; }

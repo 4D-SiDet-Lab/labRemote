@@ -8,6 +8,7 @@ REGISTER_DEVCOM(SHT85, ClimateSensor)
 
 #include "ChecksumException.h"
 #include "NotSupportedException.h"
+#include "ScopeLock.h"
 
 SHT85::SHT85(std::shared_ptr<I2CCom> i2c) : m_i2c(i2c) {}
 
@@ -18,6 +19,8 @@ void SHT85::init() {}
 void SHT85::reset() {}
 
 void SHT85::read() {
+    ScopeLock lock(m_i2c);
+
     m_i2c->write_reg16(0x2400);
     usleep(1000e3);
 

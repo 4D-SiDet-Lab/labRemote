@@ -4,7 +4,9 @@
 #include <cstdint>
 #include <vector>
 
-class DeviceCom {
+#include "ILockable.h"
+
+class DeviceCom : public ILockable {
  public:
     DeviceCom();
 
