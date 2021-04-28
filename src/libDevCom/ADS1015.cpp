@@ -74,12 +74,11 @@ int32_t ADS1015::readCount(uint8_t channel) {
     setStartConversion(config);
 
     // configure the ADC for single shot conversion on the specified channel
-    m_com->write_reg16(static_cast<uint16_t>(RegisterAddress::POINTER_CONFIG),
-                       config);
+    m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
     std::this_thread::sleep_for(std::chrono::microseconds(1000));
 
-    uint16_t result = m_com->read_reg16(
-        static_cast<uint16_t>(RegisterAddress::POINTER_CONVERT));
+    uint16_t result =
+        m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
 
     result = result >> 4;
     return static_cast<int32_t>(result);

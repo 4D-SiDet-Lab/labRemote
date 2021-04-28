@@ -26,7 +26,7 @@ class ADS1015 : public ADCDevice {
  private:
     const std::vector<uint8_t> allowedAddresses{0x48, 0x49, 0x4A, 0x4B};
 
-    enum class RegisterAddress : uint16_t {
+    enum class Address : uint16_t {
         POINTER_CONVERT = 0x00,
         POINTER_CONFIG = 0x01,
         POINTER_LOWTHRESH = 0x02,
