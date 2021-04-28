@@ -35,6 +35,7 @@ void ADCDevice::read(const std::vector<uint8_t>& chs,
     readCount(chs, counts);
 
     data.clear();
-    for (uint i = 0; i < chs.size(); i++)
-        data.push_back(findCalibration(chs[i])->calibrate(counts[i]));
+    for (uint i = 0; i < chs.size(); i++) {
+        data.push_back(findCalibration(chs.at(i))->calibrate(counts.at(i)));
+    }
 }
