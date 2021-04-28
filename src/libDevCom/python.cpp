@@ -25,6 +25,7 @@
 #include "AD799X.h"
 #include "ADCDevComuino.h"
 #include "ADCDevice.h"
+#include "ADS1015.h"
 #include "DAC5571.h"
 #include "DAC5574.h"
 #include "DACDevice.h"
@@ -805,6 +806,9 @@ void register_devcom(py::module& m) {
         .value("AD7998", AD799X::Model::AD7998);
     ad799x_class.def(
         py::init<double, AD799X::Model, std::shared_ptr<I2CCom>>());
+
+    py::class_<ADS1015, ADCDevice, std::shared_ptr<ADS1015>>(m, "ADS1015")
+        .def(py::init<double, std::shared_ptr<I2CCom>>());
 
     py::class_<ADCDevComuino, ADCDevice, std::shared_ptr<ADCDevComuino>>(
         m, "ADCDevComuino")
