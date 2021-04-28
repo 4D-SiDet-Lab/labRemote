@@ -808,7 +808,8 @@ void register_devcom(py::module& m) {
         py::init<double, AD799X::Model, std::shared_ptr<I2CCom>>());
 
     py::class_<ADS1015, ADCDevice, std::shared_ptr<ADS1015>>(m, "ADS1015")
-        .def(py::init<double, std::shared_ptr<I2CCom>>());
+        .def(py::init<double, std::shared_ptr<I2CCom>>())
+        .def("setVoltageReference", &ADS1015::setVoltageReference);
 
     py::class_<ADCDevComuino, ADCDevice, std::shared_ptr<ADCDevComuino>>(
         m, "ADCDevComuino")

@@ -17,6 +17,7 @@ REGISTER_DEVCOM(ADS1015, ADCDevice)
 
 ADS1015::ADS1015(double reference, std::shared_ptr<I2CCom> com)
     : ADCDevice(std::make_shared<LinearCalibration>(reference, m_maxValue)),
+      m_calibration(std::make_shared<LinearCalibration>(reference, m_maxValue)),
       m_reference(reference),
       m_com(com) {
     // check that the I2C bus address is in the allowed set
@@ -156,4 +157,27 @@ void ADS1015::setPGA(uint16_t& config) {
 void ADS1015::setStartConversion(uint16_t& config) {
     // set 'start single-conversion' bit
     config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
+}
+
+void ADS1015::setVoltageReference(double val) {
+    std::stringstream ref_str;
+    ref_str << std::fixed << std::setprecision(3) << val;
+    bool is_valid_reference =
+        vrefToGainMap.find(ref_str.str()) != vrefToGainMap.end();
+    if (!is_valid_reference) {
+        logger(logERROR) << __PRETTY_FUNCTION__
+                         << " Invalid voltage reference value provided (="
+                         << val << ")";
+        logger(logERROR)
+            << __PRETTY_FUNCTION__
+            << " Valid voltage reference settings for ADS1015 are:";
+        for (const auto vref : vrefToGainMap) {
+            logger(logERROR) << __PRETTY_FUNCTION__ << "   " << vref.first;
+        }
+        throw std::runtime_error("Invalid voltage reference value provided");
+    }
+
+    m_reference = val;
+    m_calibration = std::make_shared<LinearCalibration>(val, m_maxValue);
+    this->setCalibration(m_calibration);
 }
