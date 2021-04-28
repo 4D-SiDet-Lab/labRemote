@@ -7,6 +7,7 @@
 
 // labRemote
 #include "ADCDevice.h"
+class LinearCalibration;
 class I2CCom;
 
 /** \brief ADS1015: Low-power, I2C compatible 4-channel 12-bit ADC
@@ -22,6 +23,11 @@ class ADS1015 : public ADCDevice {
     virtual int32_t readCount(uint8_t channel);
     virtual void readCount(const std::vector<uint8_t>& channels,
                            std::vector<int32_t>& data);
+
+    // The ADS1015 has an internal voltage reference which can be set via
+    // configuration. This function allows for changing this reference such that
+    // subsequent ADC conversions will be based against this voltage reference.
+    void setVoltageReference(double val);
 
  private:
     const std::vector<uint8_t> allowedAddresses{0x48, 0x49, 0x4A, 0x4B};
@@ -103,6 +109,7 @@ class ADS1015 : public ADCDevice {
         {"0.256", Config::CONFIG_PGA_16}};
 
     std::shared_ptr<I2CCom> m_com;
+    std::shared_ptr<LinearCalibration> m_calibration;
 
     // Note that for ADS1015, single-ended mode has 11-bit resolution (max val =
     // 0x7ff). Only when performing differential measurements do you get the
