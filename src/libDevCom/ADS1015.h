@@ -16,15 +16,7 @@ class I2CCom;
  */
 class ADS1015 : public ADCDevice {
  public:
-
-    enum class Gain {
-        xTWOTHIRDS,
-        xONE,
-        xTWO,
-        xFOUR,
-        xEIGHT,
-        xSIXTEEN
-    };
+    enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
 
     ADS1015(double fullscale_range, std::shared_ptr<I2CCom> com);
     ADS1015(Gain gain, std::shared_ptr<I2CCom> com);
@@ -37,8 +29,8 @@ class ADS1015 : public ADCDevice {
 
     // The ADS1015 has an internal programmable gain amplifier at the
     // input stage (applied to the analog signals prior to digitization).
-    // Depending on the gain setting, the full scale range of the ADC (the maximum
-    // analog value that saturates the digital output) changes.
+    // Depending on the gain setting, the full scale range of the ADC (the
+    // maximum analog value that saturates the digital output) changes.
     void setGain(Gain gain);
     void setFullScaleRange(double val);
 
@@ -113,25 +105,23 @@ class ADS1015 : public ADCDevice {
                                    // in high state (default)
     };
 
-    // map between programmable gain configuration and ADS1015 full scale range in volts
+    // map between programmable gain configuration and ADS1015 full scale range
+    // in volts
     const std::map<Gain, std::string> gainToFSRMap{
-        {Gain::xTWOTHIRDS, "6.144"},
-        {Gain::xONE, "4.096"},
-        {Gain::xTWO, "2.048"}, // default
-        {Gain::xFOUR, "1.024"},
-        {Gain::xEIGHT, "0.512"},
-        {Gain::xSIXTEEN, "0.256"}
-    };
+        {Gain::xTWOTHIRDS, "6.144"}, {Gain::xONE, "4.096"},
+        {Gain::xTWO, "2.048"},  // default
+        {Gain::xFOUR, "1.024"},      {Gain::xEIGHT, "0.512"},
+        {Gain::xSIXTEEN, "0.256"}};
 
-    // map between programmable gain configuration and ADS1015 configuration register values
+    // map between programmable gain configuration and ADS1015 configuration
+    // register values
     const std::map<Gain, Config> gainToConfigMap{
         {Gain::xTWOTHIRDS, Config::CONFIG_PGA_TWOTHIRDS},
         {Gain::xONE, Config::CONFIG_PGA_1},
-        {Gain::xTWO, Config::CONFIG_PGA_2}, // default
+        {Gain::xTWO, Config::CONFIG_PGA_2},  // default
         {Gain::xFOUR, Config::CONFIG_PGA_4},
         {Gain::xEIGHT, Config::CONFIG_PGA_8},
-        {Gain::xSIXTEEN, Config::CONFIG_PGA_16}
-    };
+        {Gain::xSIXTEEN, Config::CONFIG_PGA_16}};
 
     std::shared_ptr<I2CCom> m_com;
     std::shared_ptr<LinearCalibration> m_calibration;
@@ -141,7 +131,7 @@ class ADS1015 : public ADCDevice {
     // full 12-bit resolution.
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
-    double m_fullscale_range; // volts
+    double m_fullscale_range;  // volts
 
     // some helper methods
     Gain fsrToGain(double fsr);
