@@ -15,23 +15,22 @@
 #include "Logger.h"
 REGISTER_DEVCOM(ADS1015, ADCDevice)
 
-ADS1015::ADS1015(Gain gain, std::shared_ptr<I2CCom> com) :
-    ADCDevice(std::make_shared<LinearCalibration>(std::stof(gainToFSRMap.at(gain)), m_maxValue))
-{
+ADS1015::ADS1015(Gain gain, std::shared_ptr<I2CCom> com)
+    : ADCDevice(std::make_shared<LinearCalibration>(
+          std::stof(gainToFSRMap.at(gain)), m_maxValue)) {
     double full_scale_range = std::stof(gainToFSRMap.at(gain));
     init(full_scale_range, com);
 }
 
-ADS1015::ADS1015(double full_scale_range, std::shared_ptr<I2CCom> com) :
-    ADCDevice(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue))
-{
+ADS1015::ADS1015(double full_scale_range, std::shared_ptr<I2CCom> com)
+    : ADCDevice(
+          std::make_shared<LinearCalibration>(full_scale_range, m_maxValue)) {
     init(full_scale_range, com);
 }
 
-void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com)
-{
-    //ADCDevice(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
-    m_calibration = std::make_shared<LinearCalibration>(full_scale_range, m_maxValue);
+void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com) {
+    m_calibration =
+        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue);
     m_fullscale_range = full_scale_range;
     m_com = com;
 
@@ -57,10 +56,10 @@ void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com)
     // check that the provided FSR is in the allowed set
     bool fsr_is_allowed = fsrIsValid(full_scale_range);
     if (!fsr_is_allowed) {
-        logger(logERROR)
-            << __PRETTY_FUNCTION__
-            << " Invalid fullscale range associated with selected gain provided for ADS1015 device (="
-            << full_scale_range << " Volts)";
+        logger(logERROR) << __PRETTY_FUNCTION__
+                         << " Invalid fullscale range associated with selected "
+                            "gain provided for ADS1015 device (="
+                         << full_scale_range << " Volts)";
         logger(logERROR) << __PRETTY_FUNCTION__
                          << " Allowed fullscale ranges for ADS1015 devices:";
         for (const auto g : gainToFSRMap) {
@@ -90,7 +89,8 @@ int32_t ADS1015::readCount(uint8_t channel) {
 
     // write the configuration
     m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
-    std::this_thread::sleep_for(std::chrono::microseconds(1000)); // wait for conversion delay (plus some headroom)
+    std::this_thread::sleep_for(std::chrono::microseconds(
+        1000));  // wait for conversion delay (plus some headroom)
 
     uint16_t result =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
@@ -108,9 +108,7 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
     }
 }
 
-std::string ADS1015::fsrToString() {
-    return fsrValToString(m_fullscale_range);
-}
+std::string ADS1015::fsrToString() { return fsrValToString(m_fullscale_range); }
 
 void ADS1015::setSingleChannel(uint16_t& config, uint8_t channel) {
     switch (channel) {
@@ -167,12 +165,14 @@ void ADS1015::setStartConversion(uint16_t& config) {
 
 ADS1015::Gain ADS1015::fsrToGain(double fullscale_range) {
     std::string fsr_str = fsrValToString(fullscale_range);
-    for(const auto g : gainToFSRMap) {
-        if(g.second == fsr_str) {
+    for (const auto g : gainToFSRMap) {
+        if (g.second == fsr_str) {
             return g.first;
         }
     }
-    logger(logERROR) << __PRETTY_FUNCTION__ << " No gain associated with fullscale range " << fullscale_range << " Volts";
+    logger(logERROR) << __PRETTY_FUNCTION__
+                     << " No gain associated with fullscale range "
+                     << fullscale_range << " Volts";
     throw std::runtime_error("Invalid fullscale range value");
 }
 
@@ -185,8 +185,8 @@ std::string ADS1015::fsrValToString(double val) {
 bool ADS1015::fsrIsValid(double val) {
     bool is_valid = false;
     std::string fsr_str = fsrValToString(val);
-    for(const auto g : gainToFSRMap) {
-        if(g.second == fsr_str) {
+    for (const auto g : gainToFSRMap) {
+        if (g.second == fsr_str) {
             is_valid = true;
             break;
         }
@@ -202,16 +202,19 @@ void ADS1015::setGain(Gain gain) {
 void ADS1015::setFullScaleRange(double val) {
     std::string ref_str = fsrValToString(val);
     bool is_valid_fsr = false;
-    for(const auto g : gainToFSRMap) {
-        if(g.second == ref_str) {
+    for (const auto g : gainToFSRMap) {
+        if (g.second == ref_str) {
             is_valid_fsr = true;
             break;
         }
     }
-    if(!is_valid_fsr) {
-        logger(logERROR) << __PRETTY_FUNCTION__ << " Invalid full scale range provided (=" << val << ")";
-        logger(logERROR) << __PRETTY_FUNCTION__ << " Valid full scale range settings for ADS1015 are:";
-        for(const auto g : gainToFSRMap) {
+    if (!is_valid_fsr) {
+        logger(logERROR) << __PRETTY_FUNCTION__
+                         << " Invalid full scale range provided (=" << val
+                         << ")";
+        logger(logERROR) << __PRETTY_FUNCTION__
+                         << " Valid full scale range settings for ADS1015 are:";
+        for (const auto g : gainToFSRMap) {
             logger(logERROR) << __PRETTY_FUNCTION__ << "    " << g.second;
         }
         throw std::runtime_error("Invalid full scale range value provided");
