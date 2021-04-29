@@ -16,7 +16,18 @@ class I2CCom;
  */
 class ADS1015 : public ADCDevice {
  public:
-    ADS1015(double reference, std::shared_ptr<I2CCom> com);
+
+    enum class Gain {
+        xTWOTHIRDS,
+        xONE,
+        xTWO,
+        xFOUR,
+        xEIGHT,
+        xSIXTEEN
+    };
+
+    ADS1015(double fullscale_range, std::shared_ptr<I2CCom> com);
+    ADS1015(Gain gain, std::shared_ptr<I2CCom> com);
     virtual ~ADS1015() {}
 
     virtual int32_t readCount();
@@ -24,12 +35,16 @@ class ADS1015 : public ADCDevice {
     virtual void readCount(const std::vector<uint8_t>& channels,
                            std::vector<int32_t>& data);
 
-    // The ADS1015 has an internal voltage reference which can be set via
-    // configuration. This function allows for changing this reference such that
-    // subsequent ADC conversions will be based against this voltage reference.
-    void setVoltageReference(double val);
+    // The ADS1015 has an internal programmable gain amplifier at the
+    // input stage (applied to the analog signals prior to digitization).
+    // Depending on the gain setting, the full scale range of the ADC (the maximum
+    // analog value that saturates the digital output) changes.
+    void setGain(Gain gain);
+    void setFullScaleRange(double val);
 
  private:
+    void init(double full_scale_range, std::shared_ptr<I2CCom> com);
+
     const std::vector<uint8_t> allowedAddresses{0x48, 0x49, 0x4A, 0x4B};
 
     enum class Address : uint16_t {
@@ -98,15 +113,25 @@ class ADS1015 : public ADCDevice {
                                    // in high state (default)
     };
 
-    // ADS1015 has internal-only voltage references, which are set via
-    // configuration
-    const std::map<std::string, Config> vrefToGainMap{
-        {"6.144", Config::CONFIG_PGA_TWOTHIRDS},
-        {"4.096", Config::CONFIG_PGA_1},
-        {"2.048", Config::CONFIG_PGA_2},  // default
-        {"1.024", Config::CONFIG_PGA_4},
-        {"0.512", Config::CONFIG_PGA_8},
-        {"0.256", Config::CONFIG_PGA_16}};
+    // map between programmable gain configuration and ADS1015 full scale range in volts
+    const std::map<Gain, std::string> gainToFSRMap{
+        {Gain::xTWOTHIRDS, "6.144"},
+        {Gain::xONE, "4.096"},
+        {Gain::xTWO, "2.048"}, // default
+        {Gain::xFOUR, "1.024"},
+        {Gain::xEIGHT, "0.512"},
+        {Gain::xSIXTEEN, "0.256"}
+    };
+
+    // map between programmable gain configuration and ADS1015 configuration register values
+    const std::map<Gain, Config> gainToConfigMap{
+        {Gain::xTWOTHIRDS, Config::CONFIG_PGA_TWOTHIRDS},
+        {Gain::xONE, Config::CONFIG_PGA_1},
+        {Gain::xTWO, Config::CONFIG_PGA_2}, // default
+        {Gain::xFOUR, Config::CONFIG_PGA_4},
+        {Gain::xEIGHT, Config::CONFIG_PGA_8},
+        {Gain::xSIXTEEN, Config::CONFIG_PGA_16}
+    };
 
     std::shared_ptr<I2CCom> m_com;
     std::shared_ptr<LinearCalibration> m_calibration;
@@ -116,13 +141,19 @@ class ADS1015 : public ADCDevice {
     // full 12-bit resolution.
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
-    double m_reference;  // volts
+    double m_fullscale_range; // volts
 
+    // some helper methods
+    Gain fsrToGain(double fsr);
+    std::string fsrToString();
+    std::string fsrValToString(double val);
+    bool fsrIsValid(double val);
+
+    // methods for configuring the ADS1015
     void setSingleShot(uint16_t& config);
     void setPGA(uint16_t& config);
     void setSingleChannel(uint16_t& config, uint8_t channel);
     void setStartConversion(uint16_t& config);
-    std::string referenceToString();
 };
 
 #endif  // DEVCOM_ADS1015_H

@@ -807,9 +807,19 @@ void register_devcom(py::module& m) {
     ad799x_class.def(
         py::init<double, AD799X::Model, std::shared_ptr<I2CCom>>());
 
-    py::class_<ADS1015, ADCDevice, std::shared_ptr<ADS1015>>(m, "ADS1015")
-        .def(py::init<double, std::shared_ptr<I2CCom>>())
-        .def("setVoltageReference", &ADS1015::setVoltageReference);
+    py::class_<ADS1015, ADCDevice, std::shared_ptr<ADS1015>> ads1015_class(
+        m, "ADS1015");
+    py::enum_<ADS1015::Gain>(ads1015_class, "Gain")
+        .value("xTWOTHIRDS", ADS1015::Gain::xTWOTHIRDS)
+        .value("xONE", ADS1015::Gain::xONE)
+        .value("xTWO", ADS1015::Gain::xTWO)
+        .value("xFOUR", ADS1015::Gain::xFOUR)
+        .value("xEIGHT", ADS1015::Gain::xEIGHT)
+        .value("xSIXTEEN", ADS1015::Gain::xSIXTEEN);
+    ads1015_class.def(py::init<double, std::shared_ptr<I2CCom>>());
+    ads1015_class.def(py::init<ADS1015::Gain, std::shared_ptr<I2CCom>>());
+    ads1015_class.def("setFullScaleRange", &ADS1015::setFullScaleRange);
+    ads1015_class.def("setGain", &ADS1015::setGain);
 
     py::class_<ADCDevComuino, ADCDevice, std::shared_ptr<ADCDevComuino>>(
         m, "ADCDevComuino")

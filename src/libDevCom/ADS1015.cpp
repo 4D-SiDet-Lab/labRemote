@@ -15,11 +15,26 @@
 #include "Logger.h"
 REGISTER_DEVCOM(ADS1015, ADCDevice)
 
-ADS1015::ADS1015(double reference, std::shared_ptr<I2CCom> com)
-    : ADCDevice(std::make_shared<LinearCalibration>(reference, m_maxValue)),
-      m_calibration(std::make_shared<LinearCalibration>(reference, m_maxValue)),
-      m_reference(reference),
-      m_com(com) {
+ADS1015::ADS1015(Gain gain, std::shared_ptr<I2CCom> com) :
+    ADCDevice(std::make_shared<LinearCalibration>(std::stof(gainToFSRMap.at(gain)), m_maxValue))
+{
+    double full_scale_range = std::stof(gainToFSRMap.at(gain));
+    init(full_scale_range, com);
+}
+
+ADS1015::ADS1015(double full_scale_range, std::shared_ptr<I2CCom> com) :
+    ADCDevice(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue))
+{
+    init(full_scale_range, com);
+}
+
+void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com)
+{
+    //ADCDevice(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
+    m_calibration = std::make_shared<LinearCalibration>(full_scale_range, m_maxValue);
+    m_fullscale_range = full_scale_range;
+    m_com = com;
+
     // check that the I2C bus address is in the allowed set
     bool address_allowed =
         std::find(allowedAddresses.begin(), allowedAddresses.end(),
@@ -39,20 +54,19 @@ ADS1015::ADS1015(double reference, std::shared_ptr<I2CCom> com)
     logger(logDEBUG) << __PRETTY_FUNCTION__ << " ADS1015 at address 0x"
                      << std::hex << com->deviceAddr();
 
-    // check that the provided reference is in the allowed set
-    bool reference_allowed =
-        vrefToGainMap.find(referenceToString()) != vrefToGainMap.end();
-    if (!reference_allowed) {
+    // check that the provided FSR is in the allowed set
+    bool fsr_is_allowed = fsrIsValid(full_scale_range);
+    if (!fsr_is_allowed) {
         logger(logERROR)
             << __PRETTY_FUNCTION__
-            << " Invalid voltage reference provided for ADS1015 device (="
-            << reference << " Volts)";
+            << " Invalid fullscale range associated with selected gain provided for ADS1015 device (="
+            << full_scale_range << " Volts)";
         logger(logERROR) << __PRETTY_FUNCTION__
-                         << " Allowed voltage references for ADS1015 devices:";
-        for (const auto ref : vrefToGainMap) {
-            logger(logERROR) << "    " << ref.first << " Volts";
+                         << " Allowed fullscale ranges for ADS1015 devices:";
+        for (const auto g : gainToFSRMap) {
+            logger(logERROR) << "    " << g.second << " Volts";
         }
-        throw std::runtime_error("Invalid ADS1015 voltage reference");
+        throw std::runtime_error("Invalid ADS1015 fullscale range");
     }
 }
 
@@ -65,7 +79,7 @@ int32_t ADS1015::readCount(uint8_t channel) {
     uint16_t config = 0;
     setSingleShot(config);
 
-    // set the gain associated with the specified reference
+    // set the programmable gain amplifier configuration
     setPGA(config);
 
     // set the channel to sample from
@@ -74,13 +88,14 @@ int32_t ADS1015::readCount(uint8_t channel) {
     // set 'start single-conversion' bit
     setStartConversion(config);
 
-    // configure the ADC for single shot conversion on the specified channel
+    // write the configuration
     m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
-    std::this_thread::sleep_for(std::chrono::microseconds(1000));
+    std::this_thread::sleep_for(std::chrono::microseconds(1000)); // wait for conversion delay (plus some headroom)
 
     uint16_t result =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
 
+    // ADS1015 writes 12-bit results shifted by four, so remove the shift
     result = result >> 4;
     return static_cast<int32_t>(result);
 }
@@ -93,18 +108,8 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
     }
 }
 
-std::string ADS1015::referenceToString() {
-    static std::map<double, std::string> ref_cache;
-    std::string vref_str;
-    if (ref_cache.find(m_reference) != ref_cache.end()) {
-        vref_str = ref_cache.at(m_reference);
-    } else {
-        std::stringstream sx;
-        sx << std::fixed << std::setprecision(3) << m_reference;
-        vref_str = sx.str();
-        ref_cache[m_reference] = vref_str;
-    }
-    return vref_str;
+std::string ADS1015::fsrToString() {
+    return fsrValToString(m_fullscale_range);
 }
 
 void ADS1015::setSingleChannel(uint16_t& config, uint8_t channel) {
@@ -151,7 +156,8 @@ void ADS1015::setSingleShot(uint16_t& config) {
 void ADS1015::setPGA(uint16_t& config) {
     // configure programmable gain amplifier based on the configured voltage
     // reference
-    config |= static_cast<uint16_t>(vrefToGainMap.at(referenceToString()));
+    auto gain = fsrToGain(m_fullscale_range);
+    config |= static_cast<uint16_t>(gainToConfigMap.at(gain));
 }
 
 void ADS1015::setStartConversion(uint16_t& config) {
@@ -159,25 +165,59 @@ void ADS1015::setStartConversion(uint16_t& config) {
     config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
 }
 
-void ADS1015::setVoltageReference(double val) {
-    std::stringstream ref_str;
-    ref_str << std::fixed << std::setprecision(3) << val;
-    bool is_valid_reference =
-        vrefToGainMap.find(ref_str.str()) != vrefToGainMap.end();
-    if (!is_valid_reference) {
-        logger(logERROR) << __PRETTY_FUNCTION__
-                         << " Invalid voltage reference value provided (="
-                         << val << ")";
-        logger(logERROR)
-            << __PRETTY_FUNCTION__
-            << " Valid voltage reference settings for ADS1015 are:";
-        for (const auto vref : vrefToGainMap) {
-            logger(logERROR) << __PRETTY_FUNCTION__ << "   " << vref.first;
+ADS1015::Gain ADS1015::fsrToGain(double fullscale_range) {
+    std::string fsr_str = fsrValToString(fullscale_range);
+    for(const auto g : gainToFSRMap) {
+        if(g.second == fsr_str) {
+            return g.first;
         }
-        throw std::runtime_error("Invalid voltage reference value provided");
+    }
+    logger(logERROR) << __PRETTY_FUNCTION__ << " No gain associated with fullscale range " << fullscale_range << " Volts";
+    throw std::runtime_error("Invalid fullscale range value");
+}
+
+std::string ADS1015::fsrValToString(double val) {
+    std::stringstream sx;
+    sx << std::fixed << std::setprecision(3) << val;
+    return sx.str();
+}
+
+bool ADS1015::fsrIsValid(double val) {
+    bool is_valid = false;
+    std::string fsr_str = fsrValToString(val);
+    for(const auto g : gainToFSRMap) {
+        if(g.second == fsr_str) {
+            is_valid = true;
+            break;
+        }
+    }
+    return is_valid;
+}
+
+void ADS1015::setGain(Gain gain) {
+    double fsr = std::stof(gainToFSRMap.at(gain));
+    setFullScaleRange(fsr);
+}
+
+void ADS1015::setFullScaleRange(double val) {
+    std::string ref_str = fsrValToString(val);
+    bool is_valid_fsr = false;
+    for(const auto g : gainToFSRMap) {
+        if(g.second == ref_str) {
+            is_valid_fsr = true;
+            break;
+        }
+    }
+    if(!is_valid_fsr) {
+        logger(logERROR) << __PRETTY_FUNCTION__ << " Invalid full scale range provided (=" << val << ")";
+        logger(logERROR) << __PRETTY_FUNCTION__ << " Valid full scale range settings for ADS1015 are:";
+        for(const auto g : gainToFSRMap) {
+            logger(logERROR) << __PRETTY_FUNCTION__ << "    " << g.second;
+        }
+        throw std::runtime_error("Invalid full scale range value provided");
     }
 
-    m_reference = val;
+    m_fullscale_range = val;
     m_calibration = std::make_shared<LinearCalibration>(val, m_maxValue);
     this->setCalibration(m_calibration);
 }
