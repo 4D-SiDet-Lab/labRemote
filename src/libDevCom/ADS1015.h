@@ -14,8 +14,11 @@ class I2CCom;
  *
  * The `ADS1015` class provides a driver for the Texas Instruments low-power,
  * I2C compatible 4-channel 12-bit ADC. Support for single-shot ADC conversions
- * is supported, whereas the differential measurement capabilities of the
- * ADS1015 are not.
+ * is supported across all four channels in single-ended measurement mode.
+ * Support for differential measurements are supported in the following
+ * configuration:
+ *    - Across channel 0 and 1: channel 0 as AINP and channel 1 as AINN
+ *    - Across channel 2 and 3: channel 2 as AINP and channel 3 as AINN
  *
  * [Datasheet](https://cdn.sparkfun.com/assets/a/c/4/9/b/ads1015.pdf)
  */
@@ -84,6 +87,22 @@ class ADS1015 : public ADCDevice {
      * valid ADS1015::Gain.
      */
     void setFullScaleRange(double val);
+
+    //! \brief Return the differential measurement with channel 0 as AINP and
+    //! channel 1 as AINN
+    int16_t readCountDifferentialP0N1();
+
+    //! \brief Return the differential measurement with channel 2 as AINP and
+    //! channel 3 as AINN
+    int16_t readCountDifferentialP2N3();
+
+    //! \brief Return the differential measurement between channel 0 (AINP) and
+    //! channel 1 (AINN) converted to Volts
+    double readDifferentialP0N1();
+
+    //! \brief Return the differential measurement between channel 2 (AINP) and
+    //! channel 3 (AINN) converted to Volts)
+    double readDifferentialP2N3();
 
  private:
     void init(double full_scale_range, std::shared_ptr<I2CCom> com);
@@ -156,6 +175,15 @@ class ADS1015 : public ADCDevice {
                                    // in high state (default)
     };
 
+    // The ADS1015 can be configured for differential measurements with the
+    // negative channel being either channel 1 or channel 3, however it is
+    // recommended to only perform differential measurements between the
+    // adjacent channels due to the internal capacitive network. This enum
+    // defines the possible differential measurement configuration, but is not
+    // known to the user which will call the more direct `readDifferentialP0N1`
+    // and `readDifferentialP2N3` methods.
+    enum class DifferentialConfig { P0_N1, P2_N3 };
+
     // map between programmable gain configuration and ADS1015 full scale range
     // in volts
     const std::map<Gain, std::string> gainToFSRMap{
@@ -185,6 +213,7 @@ class ADS1015 : public ADCDevice {
     double m_fullscale_range;  // volts
 
     // some helper methods
+    bool conversionComplete();
     Gain fsrToGain(double fsr);
     std::string fsrToString();
     std::string fsrValToString(double val);
@@ -195,6 +224,10 @@ class ADS1015 : public ADCDevice {
     void setPGA(uint16_t& config);
     void setSingleChannel(uint16_t& config, uint8_t channel);
     void setStartConversion(uint16_t& config);
+
+    // methods for performing differential measurement
+    int16_t readCountDifferential(DifferentialConfig config);
+    double readDifferential(DifferentialConfig config);
 };
 
 #endif  // DEVCOM_ADS1015_H
