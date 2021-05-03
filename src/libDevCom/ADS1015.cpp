@@ -89,8 +89,8 @@ int32_t ADS1015::readCount(uint8_t channel) {
 
     // write the configuration
     m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
-    std::this_thread::sleep_for(std::chrono::microseconds(
-        1000));  // wait for conversion delay (plus some headroom)
+    while (!conversionComplete()) {
+    }
 
     uint16_t result =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
@@ -223,4 +223,85 @@ void ADS1015::setFullScaleRange(double val) {
     m_fullscale_range = val;
     m_calibration = std::make_shared<LinearCalibration>(val, m_maxValue);
     this->setCalibration(m_calibration);
+}
+
+double ADS1015::readDifferentialP0N1() {
+    return readDifferential(DifferentialConfig::P0_N1);
+}
+
+double ADS1015::readDifferentialP2N3() {
+    return readDifferential(DifferentialConfig::P2_N3);
+}
+
+double ADS1015::readDifferential(DifferentialConfig diff_config) {
+    int16_t counts = readCountDifferential(diff_config);
+    double multiplier = m_fullscale_range / m_maxValue;
+    logger(logINFO) << __PRETTY_FUNCTION__ << " counts = " << counts
+                    << ", multiplier = " << multiplier;
+    return counts * multiplier;
+}
+
+int16_t ADS1015::readCountDifferentialP0N1() {
+    return readCountDifferential(DifferentialConfig::P0_N1);
+}
+
+int16_t ADS1015::readCountDifferentialP2N3() {
+    return readCountDifferential(DifferentialConfig::P2_N3);
+}
+
+int16_t ADS1015::readCountDifferential(DifferentialConfig diff_config) {
+    uint16_t config = 0;
+
+    // set single shot conifguration
+    setSingleShot(config);
+
+    // set the programmable gain amplifier configuration
+    setPGA(config);
+
+    // set the differential channel mux
+    switch (diff_config) {
+        case DifferentialConfig::P0_N1:
+            config |= static_cast<uint16_t>(Config::CONFIG_MUX_DIFF_P0_N1);
+            break;
+        case DifferentialConfig::P2_N3:
+            config |= static_cast<uint16_t>(Config::CONFIG_MUX_DIFF_P2_N3);
+            break;
+        default:
+            throw std::runtime_error(
+                "Invalid differential channel config provided for ADS1015 "
+                "device");
+            break;
+    }
+
+    // set the 'start signle-conversion' bit
+    setStartConversion(config);
+
+    // write the configuration
+    m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
+    while (!conversionComplete()) {
+    }
+
+    uint16_t raw_result =
+        m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
+
+    logger(logINFO) << __PRETTY_FUNCTION__ << " raw_result = " << raw_result;
+    // ADS1015 writes 12-bit results shifted by four, so remove the shift
+    raw_result = raw_result >> 4;
+    logger(logINFO) << __PRETTY_FUNCTION__
+                    << " shifted raw_result = " << raw_result;
+
+    // differential measurements are signed, so check the sign bit
+    if (raw_result > 0x07FF) {
+        // negative number: set the sign bit
+        raw_result |= 0xF000;
+    }
+
+    // return the signed interpretation
+    return static_cast<int16_t>(raw_result);
+}
+
+bool ADS1015::conversionComplete() {
+    uint16_t reg =
+        m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG));
+    return (reg & 0x8000) != 0;
 }
