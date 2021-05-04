@@ -236,8 +236,6 @@ double ADS1015::readDifferentialP2N3() {
 double ADS1015::readDifferential(DifferentialConfig diff_config) {
     int16_t counts = readCountDifferential(diff_config);
     double multiplier = m_fullscale_range / m_maxValue;
-    logger(logINFO) << __PRETTY_FUNCTION__ << " counts = " << counts
-                    << ", multiplier = " << multiplier;
     return counts * multiplier;
 }
 
@@ -284,11 +282,8 @@ int16_t ADS1015::readCountDifferential(DifferentialConfig diff_config) {
     uint16_t raw_result =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
 
-    logger(logINFO) << __PRETTY_FUNCTION__ << " raw_result = " << raw_result;
     // ADS1015 writes 12-bit results shifted by four, so remove the shift
     raw_result = raw_result >> 4;
-    logger(logINFO) << __PRETTY_FUNCTION__
-                    << " shifted raw_result = " << raw_result;
 
     // differential measurements are signed, so check the sign bit
     if (raw_result > 0x07FF) {
