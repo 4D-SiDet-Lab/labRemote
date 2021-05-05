@@ -27,6 +27,17 @@ class ADS1015 : public ADCDevice {
     //! \brief Gain values for the ADS1015 programmable gain amplifier
     enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
 
+    //! \brief Allowed convertible analog full scale ranges associated with each
+    //! programmable gain
+    enum class FullScaleRange {
+        FSR_6_144,
+        FSR_4_096,
+        FSR_2_048,
+        FSR_1_024,
+        FSR_0_512,
+        FSR_0_256
+    };
+
     // clang-format off
     //! \brief ADS1015 constructor taking a fullscale range as input
     /**
@@ -36,7 +47,7 @@ class ADS1015 : public ADCDevice {
      * \param com I2C communication device used for communication with the ADS1015
      */
     // clang-format on
-    ADS1015(double fullscale_range, std::shared_ptr<I2CCom> com);
+    ADS1015(FullScaleRange fullscale_range, std::shared_ptr<I2CCom> com);
 
     // clang-format off
     //! \brief ADS1015 constructor taking a gain as input
@@ -92,11 +103,11 @@ class ADS1015 : public ADCDevice {
     // clang-format off
     //! \brief Set the ADS1015 fullscale range
     /**
-     * \param val The value of the fullscale range. Must be associated with a
-     * valid ADS1015::Gain.
+     * \param range The value of the fullscale range. Must be associated with a
+     * valid ADS1015::FullScaleRange.
      */
     // clang-format on
-    void setFullScaleRange(double val);
+    void setFullScaleRange(FullScaleRange range);
 
     //! \brief Return the differential measurement with channel 0 as AINP and
     //! channel 1 as AINN
@@ -115,7 +126,7 @@ class ADS1015 : public ADCDevice {
     double readDifferentialP2N3();
 
  private:
-    void init(double full_scale_range, std::shared_ptr<I2CCom> com);
+    void init(FullScaleRange full_scale_range, std::shared_ptr<I2CCom> com);
 
     enum class Address : uint16_t {
         POINTER_CONVERT = 0x00,
@@ -194,11 +205,13 @@ class ADS1015 : public ADCDevice {
 
     // map between programmable gain configuration and ADS1015 full scale range
     // in volts
-    const std::map<Gain, std::string> gainToFSRMap{
-        {Gain::xTWOTHIRDS, "6.144"}, {Gain::xONE, "4.096"},
-        {Gain::xTWO, "2.048"},  // default
-        {Gain::xFOUR, "1.024"},      {Gain::xEIGHT, "0.512"},
-        {Gain::xSIXTEEN, "0.256"}};
+    const std::map<Gain, FullScaleRange> gainToFSRMap{
+        {Gain::xTWOTHIRDS, FullScaleRange::FSR_6_144},
+        {Gain::xONE, FullScaleRange::FSR_4_096},
+        {Gain::xTWO, FullScaleRange::FSR_2_048},  // default
+        {Gain::xFOUR, FullScaleRange::FSR_1_024},
+        {Gain::xEIGHT, FullScaleRange::FSR_0_512},
+        {Gain::xSIXTEEN, FullScaleRange::FSR_0_256}};
 
     // map between programmable gain configuration and ADS1015 configuration
     // register values
@@ -210,6 +223,19 @@ class ADS1015 : public ADCDevice {
         {Gain::xEIGHT, Config::CONFIG_PGA_8},
         {Gain::xSIXTEEN, Config::CONFIG_PGA_16}};
 
+    const std::map<FullScaleRange, double> fsrToValMap{
+        {FullScaleRange::FSR_6_144, 6.144}, {FullScaleRange::FSR_4_096, 4.096},
+        {FullScaleRange::FSR_2_048, 2.048}, {FullScaleRange::FSR_1_024, 1.024},
+        {FullScaleRange::FSR_0_512, 0.512}, {FullScaleRange::FSR_0_256, 0.256}};
+
+    const std::map<FullScaleRange, Gain> fsrToGainMap{
+        {FullScaleRange::FSR_6_144, Gain::xTWOTHIRDS},
+        {FullScaleRange::FSR_4_096, Gain::xONE},
+        {FullScaleRange::FSR_2_048, Gain::xTWO},
+        {FullScaleRange::FSR_1_024, Gain::xFOUR},
+        {FullScaleRange::FSR_0_512, Gain::xEIGHT},
+        {FullScaleRange::FSR_0_256, Gain::xSIXTEEN}};
+
     std::shared_ptr<I2CCom> m_com;
     std::shared_ptr<LinearCalibration> m_calibration;
 
@@ -218,14 +244,11 @@ class ADS1015 : public ADCDevice {
     // full 12-bit resolution.
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
-    double m_fullscale_range;  // volts
+    FullScaleRange m_fullscale_range;  // volts
 
     // some helper methods
     bool conversionComplete();
-    Gain fsrToGain(double fsr);
-    std::string fsrToString();
-    std::string fsrValToString(double val);
-    bool fsrIsValid(double val);
+    Gain fsrToGain(FullScaleRange fsr);
 
     // methods for configuring the ADS1015
     void configSingleShot(uint16_t& config);
