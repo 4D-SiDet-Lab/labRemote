@@ -38,27 +38,33 @@ class ADS1015 : public ADCDevice {
         FSR_0_256
     };
 
+    //! \brief Allowed measurement modes: either differential or single-ended
+    enum class Mode { SingleEnded, Differential };
+
     // clang-format off
     //! \brief ADS1015 constructor taking a fullscale range as input
     /**
+     * \param com I2C communication device used for communication with the ADS1015
      * \param fullscale_range The fullscale range that the ADS1015 should be
      * configured to use (internally configures the programmable gain associated
      * with the provided fullscale range).
-     * \param com I2C communication device used for communication with the ADS1015
+     * \param mode The measurement mode (single-ended measurements are default)
      */
     // clang-format on
-    ADS1015(FullScaleRange fullscale_range, std::shared_ptr<I2CCom> com);
+    ADS1015(std::shared_ptr<I2CCom> com,
+            FullScaleRange range = FullScaleRange::FSR_2_048,
+            Mode mode = Mode::SingleEnded);
 
     // clang-format off
     //! \brief ADS1015 constructor taking a gain as input
     /**
-     * \param gain A valid value of ADS1015::Gain (internally sets the fullscale
-     * range associated with the gain).
      * \param com I2C communication device used for communication with the ADS1015
+     * \param gain A value of ADS1015::Gain (internally sets the fullscale (Gain::xTWO is device default)
+     * \param mode The measurement mode (single-ended measurements are default)
      */
     // clang-format on
-    //! \brief ADS1015 constructor taking a gain as input
-    ADS1015(Gain gain, std::shared_ptr<I2CCom> com);
+    ADS1015(std::shared_ptr<I2CCom> com, Gain gain = Gain::xTWO,
+            Mode mode = Mode::SingleEnded);
 
     //! \brief Default destructor
     virtual ~ADS1015() = default;
@@ -109,24 +115,11 @@ class ADS1015 : public ADCDevice {
     // clang-format on
     void setFullScaleRange(FullScaleRange range);
 
-    //! \brief Return the differential measurement with channel 0 as AINP and
-    //! channel 1 as AINN
-    int16_t readCountDifferentialP0N1();
-
-    //! \brief Return the differential measurement with channel 2 as AINP and
-    //! channel 3 as AINN
-    int16_t readCountDifferentialP2N3();
-
-    //! \brief Return the differential measurement between channel 0 (AINP) and
-    //! channel 1 (AINN) converted to Volts
-    double readDifferentialP0N1();
-
-    //! \brief Return the differential measurement between channel 2 (AINP) and
-    //! channel 3 (AINN) converted to Volts)
-    double readDifferentialP2N3();
+    //\! \brief Set measurement mode
+    void setMode(Mode mode) { m_mode = mode; }
 
  private:
-    void init(FullScaleRange full_scale_range, std::shared_ptr<I2CCom> com);
+    void init(std::shared_ptr<I2CCom> com, FullScaleRange range, Mode mode);
 
     std::shared_ptr<I2CCom> m_com;
     std::shared_ptr<LinearCalibration> m_calibration;
@@ -197,15 +190,6 @@ class ADS1015 : public ADCDevice {
                                    // in high state (default)
     };
 
-    // The ADS1015 can be configured for differential measurements with the
-    // negative channel being either channel 1 or channel 3, however it is
-    // recommended to only perform differential measurements between the
-    // adjacent channels due to the internal capacitive network. This enum
-    // defines the possible differential measurement configuration, but is not
-    // known to the user which will call the more direct `readDifferentialP0N1`
-    // and `readDifferentialP2N3` methods.
-    enum class DifferentialConfig { P0_N1, P2_N3 };
-
     // map between programmable gain configuration and ADS1015 full scale range
     // in volts
     const std::map<Gain, FullScaleRange> gainToFSRMap{
@@ -242,6 +226,7 @@ class ADS1015 : public ADCDevice {
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
     FullScaleRange m_fullscale_range;  // volts
+    Mode m_mode;
 
     // some helper methods
     bool conversionComplete();
@@ -249,12 +234,10 @@ class ADS1015 : public ADCDevice {
     // methods for configuring the ADS1015
     void configSingleShot(uint16_t& config);
     void configPGA(uint16_t& config);
+    void configChannel(uint16_t& config, uint8_t channel);
     void configSingleChannel(uint16_t& config, uint8_t channel);
+    void configDifferentialChannel(uint16_t& config, uint8_t channel);
     void configStartConversion(uint16_t& config);
-
-    // methods for performing differential measurement
-    int16_t readCountDifferential(DifferentialConfig config);
-    double readDifferential(DifferentialConfig config);
 };
 
 #endif  // DEVCOM_ADS1015_H
