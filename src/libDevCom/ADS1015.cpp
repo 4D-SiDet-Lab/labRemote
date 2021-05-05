@@ -173,7 +173,8 @@ void ADS1015::setGain(Gain gain) { setFullScaleRange(gainToFSRMap.at(gain)); }
 void ADS1015::setFullScaleRange(FullScaleRange range) {
     double full_scale_range = fsrToValMap.at(range);
     m_fullscale_range = range;
-    this->setCalibration(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
+    this->setCalibration(
+        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
 }
 
 bool ADS1015::conversionComplete() {
