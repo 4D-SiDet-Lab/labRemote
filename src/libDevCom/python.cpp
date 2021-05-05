@@ -816,10 +816,21 @@ void register_devcom(py::module& m) {
         .value("xFOUR", ADS1015::Gain::xFOUR)
         .value("xEIGHT", ADS1015::Gain::xEIGHT)
         .value("xSIXTEEN", ADS1015::Gain::xSIXTEEN);
-    ads1015_class.def(py::init<double, std::shared_ptr<I2CCom>>());
-    ads1015_class.def(py::init<ADS1015::Gain, std::shared_ptr<I2CCom>>());
+    py::enum_<ADS1015::FullScaleRange>(ads1015_class, "FullScaleRange")
+        .value("FSR_6_144", ADS1015::FullScaleRange::FSR_6_144)
+        .value("FSR_4_096", ADS1015::FullScaleRange::FSR_4_096)
+        .value("FSR_2_048", ADS1015::FullScaleRange::FSR_2_048)
+        .value("FSR_1_024", ADS1015::FullScaleRange::FSR_1_024)
+        .value("FSR_0_512", ADS1015::FullScaleRange::FSR_0_512)
+        .value("FSR_0_256", ADS1015::FullScaleRange::FSR_0_256);
+    py::enum_<ADS1015::Mode>(ads1015_class, "Mode")
+        .value("SingleEnded", ADS1015::Mode::SingleEnded)
+        .value("Differential", ADS1015::Mode::Differential);
+    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::FullScaleRange, ADS1015::Mode>());
+    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::Gain, ADS1015::Mode>());
     ads1015_class.def("setFullScaleRange", &ADS1015::setFullScaleRange);
     ads1015_class.def("setGain", &ADS1015::setGain);
+    ads1015_class.def("setMode", &ADS1015::setMode);
 
     py::class_<ADCDevComuino, ADCDevice, std::shared_ptr<ADCDevComuino>>(
         m, "ADCDevComuino")
