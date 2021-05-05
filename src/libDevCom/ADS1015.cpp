@@ -95,7 +95,7 @@ void ADS1015::configSingleChannel(uint16_t& config, uint8_t channel) {
             std::stringstream e;
             e << "Invalid channel provided for ADS1015 device (channel given = "
               << channel << ")";
-            throw std::runtime_error(e.str());
+            throw std::out_of_range(e.str());
             break;
     }
 }
