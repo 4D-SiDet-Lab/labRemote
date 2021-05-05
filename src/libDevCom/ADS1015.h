@@ -218,10 +218,10 @@ class ADS1015 : public ADCDevice {
     bool fsrIsValid(double val);
 
     // methods for configuring the ADS1015
-    void setSingleShot(uint16_t& config);
-    void setPGA(uint16_t& config);
-    void setSingleChannel(uint16_t& config, uint8_t channel);
-    void setStartConversion(uint16_t& config);
+    void configSingleShot(uint16_t& config);
+    void configPGA(uint16_t& config);
+    void configSingleChannel(uint16_t& config, uint8_t channel);
+    void configStartConversion(uint16_t& config);
 
     // methods for performing differential measurement
     int16_t readCountDifferential(DifferentialConfig config);
