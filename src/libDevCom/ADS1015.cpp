@@ -29,7 +29,6 @@ ADS1015::ADS1015(FullScaleRange full_scale_range, std::shared_ptr<I2CCom> com)
     init(full_scale_range, com);
 }
 
-// void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com) {
 void ADS1015::init(FullScaleRange range, std::shared_ptr<I2CCom> com) {
     double full_scale_range = fsrToValMap.at(range);
     m_calibration =
