@@ -45,7 +45,7 @@ class ADS1015 : public ADCDevice {
     ADS1015(Gain gain, std::shared_ptr<I2CCom> com);
 
     //! \brief Default destructor
-    virtual ~ADS1015() {}
+    virtual ~ADS1015() = default;
 
     //! \brief Perform an ADC conversion on the default ADC channel
     virtual int32_t readCount();
