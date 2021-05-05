@@ -7,7 +7,6 @@
 
 // labRemote
 #include "ADCDevice.h"
-class LinearCalibration;
 class I2CCom;
 
 /** \brief ADS1015: Low-power, I2C compatible 4-channel 12-bit ADC
@@ -122,7 +121,6 @@ class ADS1015 : public ADCDevice {
     void init(std::shared_ptr<I2CCom> com, FullScaleRange range, Mode mode);
 
     std::shared_ptr<I2CCom> m_com;
-    std::shared_ptr<LinearCalibration> m_calibration;
 
     enum class Address : uint16_t {
         POINTER_CONVERT = 0x00,
