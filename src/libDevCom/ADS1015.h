@@ -20,7 +20,7 @@ class I2CCom;
  *    - Across channel 0 and 1: channel 0 as AINP and channel 1 as AINN
  *    - Across channel 2 and 3: channel 2 as AINP and channel 3 as AINN
  *
- * [Datasheet](https://cdn.sparkfun.com/assets/a/c/4/9/b/ads1015.pdf)
+ * [Datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf?ts=1620233839779)
  */
 class ADS1015 : public ADCDevice {
  public:
