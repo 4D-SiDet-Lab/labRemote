@@ -39,8 +39,8 @@ void ADS1015::init(FullScaleRange range, std::shared_ptr<I2CCom> com) {
 }
 
 int32_t ADS1015::readCount() {
-    // set channel to default channel (channel 3 for testing purposes now)
-    return readCount(3);
+    // set channel to default channel
+    return readCount(0);
 }
 
 int32_t ADS1015::readCount(uint8_t channel) {
