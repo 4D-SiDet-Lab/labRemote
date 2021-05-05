@@ -219,7 +219,8 @@ class ADS1015 : public ADCDevice {
     // return the ADS1015::Gain associated with ADS1015::FullScaleRange
     Gain gainFromFSR(FullScaleRange range);
 
-    // map to the actual gain value associated with ADS1015::FullScaleRange enum element
+    // map to the actual gain value associated with ADS1015::FullScaleRange enum
+    // element
     const std::map<FullScaleRange, double> fsrToValMap{
         {FullScaleRange::FSR_6_144, 6.144}, {FullScaleRange::FSR_4_096, 4.096},
         {FullScaleRange::FSR_2_048, 2.048}, {FullScaleRange::FSR_1_024, 1.024},
@@ -235,10 +236,9 @@ class ADS1015 : public ADCDevice {
         {Gain::xEIGHT, Config::CONFIG_PGA_8},
         {Gain::xSIXTEEN, Config::CONFIG_PGA_16}};
 
-
     // Note that for ADS1015, single-ended mode has 11-bit resolution (max val =
     // 0x7ff). Only when performing differential measurements do you get the
-    // full 12-bit resolution.
+    // full 12-bit resolution with the sign bit taking the 12th bit.
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
     FullScaleRange m_fullscale_range;  // volts

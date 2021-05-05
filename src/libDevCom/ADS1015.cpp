@@ -216,14 +216,14 @@ bool ADS1015::conversionComplete() {
 }
 
 ADS1015::Gain ADS1015::gainFromFSR(FullScaleRange range) {
-
-    auto it = std::find_if(gainToFSRMap.begin(), gainToFSRMap.end(),
-            [&range](const std::pair<Gain, FullScaleRange>& item) {
-                            return item.second == range;
-                    });
+    auto it =
+        std::find_if(gainToFSRMap.begin(), gainToFSRMap.end(),
+                     [&range](const std::pair<Gain, FullScaleRange>& item) {
+                         return item.second == range;
+                     });
 
     // shouldn't happen
-    if(it == gainToFSRMap.end()) {
+    if (it == gainToFSRMap.end()) {
         throw std::runtime_error("Invalid FullScaleRange value");
     }
     return it->first;
