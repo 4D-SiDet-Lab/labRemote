@@ -107,8 +107,6 @@ class ADS1015 : public ADCDevice {
  private:
     void init(double full_scale_range, std::shared_ptr<I2CCom> com);
 
-    const std::vector<uint8_t> allowedAddresses{0x48, 0x49, 0x4A, 0x4B};
-
     enum class Address : uint16_t {
         POINTER_CONVERT = 0x00,
         POINTER_CONFIG = 0x01,
