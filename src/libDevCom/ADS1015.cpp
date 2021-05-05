@@ -57,16 +57,16 @@ int32_t ADS1015::readCount() {
 
 int32_t ADS1015::readCount(uint8_t channel) {
     uint16_t config = 0;
-    setSingleShot(config);
+    configSingleShot(config);
 
     // set the programmable gain amplifier configuration
-    setPGA(config);
+    configPGA(config);
 
     // set the channel to sample from
-    setSingleChannel(config, channel);
+    configSingleChannel(config, channel);
 
     // set 'start single-conversion' bit
-    setStartConversion(config);
+    configStartConversion(config);
 
     // write the configuration
     m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
@@ -91,7 +91,7 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
 
 std::string ADS1015::fsrToString() { return fsrValToString(m_fullscale_range); }
 
-void ADS1015::setSingleChannel(uint16_t& config, uint8_t channel) {
+void ADS1015::configSingleChannel(uint16_t& config, uint8_t channel) {
     switch (channel) {
         case 0:
             config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_0);
@@ -114,7 +114,7 @@ void ADS1015::setSingleChannel(uint16_t& config, uint8_t channel) {
     }
 }
 
-void ADS1015::setSingleShot(uint16_t& config) {
+void ADS1015::configSingleShot(uint16_t& config) {
     config |=
         static_cast<uint16_t>(
             Config::CONFIG_CQUE_NONE) |  // Disable the comparator (default val)
@@ -127,19 +127,20 @@ void ADS1015::setSingleShot(uint16_t& config) {
             Config::CONFIG_CMODE_TRAD) |  // Traditional comparator (default
                                           // val)
         static_cast<uint16_t>(
-            Config::CONFIG_RATE_1600HZ) |  // 1600 samples per second (default)
+            //Config::CONFIG_RATE_1600HZ) |  // 1600 samples per second (default)
+            Config::CONFIG_RATE_128HZ) |
         static_cast<uint16_t>(
             Config::CONFIG_MODE_SINGLE);  // Single-shot mode (default)
 }
 
-void ADS1015::setPGA(uint16_t& config) {
+void ADS1015::configPGA(uint16_t& config) {
     // configure programmable gain amplifier based on the configured voltage
     // reference
     auto gain = fsrToGain(m_fullscale_range);
     config |= static_cast<uint16_t>(gainToConfigMap.at(gain));
 }
 
-void ADS1015::setStartConversion(uint16_t& config) {
+void ADS1015::configStartConversion(uint16_t& config) {
     // set 'start single-conversion' bit
     config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
 }
@@ -232,10 +233,10 @@ int16_t ADS1015::readCountDifferential(DifferentialConfig diff_config) {
     uint16_t config = 0;
 
     // set single shot conifguration
-    setSingleShot(config);
+    configSingleShot(config);
 
     // set the programmable gain amplifier configuration
-    setPGA(config);
+    configPGA(config);
 
     // set the differential channel mux
     switch (diff_config) {
@@ -253,7 +254,7 @@ int16_t ADS1015::readCountDifferential(DifferentialConfig diff_config) {
     }
 
     // set the 'start signle-conversion' bit
-    setStartConversion(config);
+    configStartConversion(config);
 
     // write the configuration
     m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
