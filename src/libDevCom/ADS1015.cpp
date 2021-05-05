@@ -34,25 +34,6 @@ void ADS1015::init(double full_scale_range, std::shared_ptr<I2CCom> com) {
     m_fullscale_range = full_scale_range;
     m_com = com;
 
-    // check that the I2C bus address is in the allowed set
-    bool address_allowed =
-        std::find(allowedAddresses.begin(), allowedAddresses.end(),
-                  static_cast<uint8_t>(com->deviceAddr())) !=
-        allowedAddresses.end();
-    if (!address_allowed) {
-        logger(logERROR) << __PRETTY_FUNCTION__
-                         << " Invalid I2C device address for ADS1015 given (="
-                         << com->deviceAddr() << ")";
-        logger(logERROR) << __PRETTY_FUNCTION__
-                         << " Allowed addresses for ADS1015 device:";
-        for (const auto addr : allowedAddresses) {
-            logger(logERROR) << "    0x" << std::hex << addr << "\n";
-        }
-        throw std::runtime_error("Invalid device address");
-    }
-    logger(logDEBUG) << __PRETTY_FUNCTION__ << " ADS1015 at address 0x"
-                     << std::hex << com->deviceAddr();
-
     // check that the provided FSR is in the allowed set
     bool fsr_is_allowed = fsrIsValid(full_scale_range);
     if (!fsr_is_allowed) {
