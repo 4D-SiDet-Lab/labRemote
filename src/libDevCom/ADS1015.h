@@ -2,6 +2,7 @@
 #define DEVCOM_ADS1015_H
 
 // std/stl
+#include <map>
 #include <memory>  // shared_ptr
 #include <vector>
 
@@ -23,9 +24,6 @@ class I2CCom;
  */
 class ADS1015 : public ADCDevice {
  public:
-    //! \brief Gain values for the ADS1015 programmable gain amplifier
-    enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
-
     //! \brief Allowed convertible analog full scale ranges associated with each
     //! programmable gain
     enum class FullScaleRange {
@@ -36,6 +34,9 @@ class ADS1015 : public ADCDevice {
         FSR_0_512,
         FSR_0_256
     };
+
+    //! \brief Allowed configurations for the programmable gain amplifier
+    enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
 
     //! \brief Allowed measurement modes: either differential or single-ended
     enum class Mode { SingleEnded, Differential };
@@ -192,29 +193,20 @@ class ADS1015 : public ADCDevice {
                                    // in high state (default)
     };
 
-    // map between programmable gain configuration and ADS1015 full scale range
-    // in volts
-    const std::map<Gain, FullScaleRange> gainToFSRMap{
-        {Gain::xTWOTHIRDS, FullScaleRange::FSR_6_144},
-        {Gain::xONE, FullScaleRange::FSR_4_096},
-        {Gain::xTWO, FullScaleRange::FSR_2_048},  // default
-        {Gain::xFOUR, FullScaleRange::FSR_1_024},
-        {Gain::xEIGHT, FullScaleRange::FSR_0_512},
-        {Gain::xSIXTEEN, FullScaleRange::FSR_0_256}};
-
     // return the ADS1015::Gain associated with ADS1015::FullScaleRange
     Gain gainFromFSR(FullScaleRange range);
 
     // map to the actual gain value associated with ADS1015::FullScaleRange enum
     // element
-    const std::map<FullScaleRange, double> fsrToValMap{
-        {FullScaleRange::FSR_6_144, 6.144}, {FullScaleRange::FSR_4_096, 4.096},
-        {FullScaleRange::FSR_2_048, 2.048}, {FullScaleRange::FSR_1_024, 1.024},
-        {FullScaleRange::FSR_0_512, 0.512}, {FullScaleRange::FSR_0_256, 0.256}};
+    static const std::map<FullScaleRange, double> fsrToValMap;
+
+    // map between programmable gain configuration and ADS1015 full scale range
+    // in volts
+    static const std::map<Gain, FullScaleRange> gainToFSRMap;
 
     // map between programmable gain configuration and ADS1015 configuration
     // register values
-    const std::map<Gain, Config> gainToConfigMap{
+    const std::map<Gain, Config> gainToConfigMap = {
         {Gain::xTWOTHIRDS, Config::CONFIG_PGA_TWOTHIRDS},
         {Gain::xONE, Config::CONFIG_PGA_1},
         {Gain::xTWO, Config::CONFIG_PGA_2},  // default

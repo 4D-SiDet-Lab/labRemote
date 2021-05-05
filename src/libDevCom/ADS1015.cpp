@@ -15,6 +15,22 @@
 #include "Logger.h"
 REGISTER_DEVCOM(ADS1015, ADCDevice)
 
+const std::map<ADS1015::FullScaleRange, double> ADS1015::fsrToValMap = {
+    {ADS1015::FullScaleRange::FSR_6_144, 6.144},
+    {ADS1015::FullScaleRange::FSR_4_096, 4.096},
+    {ADS1015::FullScaleRange::FSR_2_048, 2.048},
+    {ADS1015::FullScaleRange::FSR_1_024, 1.024},
+    {ADS1015::FullScaleRange::FSR_0_512, 0.512},
+    {ADS1015::FullScaleRange::FSR_0_256, 0.256}};
+
+const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
+    {ADS1015::Gain::xTWOTHIRDS, ADS1015::FullScaleRange::FSR_6_144},
+    {ADS1015::Gain::xONE, ADS1015::FullScaleRange::FSR_4_096},
+    {ADS1015::Gain::xTWO, ADS1015::FullScaleRange::FSR_2_048},  // default
+    {ADS1015::Gain::xFOUR, ADS1015::FullScaleRange::FSR_1_024},
+    {ADS1015::Gain::xEIGHT, ADS1015::FullScaleRange::FSR_0_512},
+    {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
+
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com, Gain gain, Mode mode)
     : ADCDevice(std::make_shared<LinearCalibration>(
 
