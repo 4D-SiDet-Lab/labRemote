@@ -101,6 +101,8 @@ class ADS1015 : public ADCDevice {
      * This method internally converts the `gain` value to the ADS1015 fullscale
      * range associated with the gain setting and then calls
      * `ADS1015::setFullScaleRange`.
+     *
+     * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
     void setGain(Gain gain);
@@ -110,6 +112,8 @@ class ADS1015 : public ADCDevice {
     /**
      * \param range The value of the fullscale range. Must be associated with a
      * valid ADS1015::FullScaleRange.
+     *
+     * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
     void setFullScaleRange(FullScaleRange range);
