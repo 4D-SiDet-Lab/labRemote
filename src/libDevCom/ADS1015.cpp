@@ -32,10 +32,7 @@ ADS1015::ADS1015(std::shared_ptr<I2CCom> com, FullScaleRange full_scale_range,
 
 void ADS1015::init(std::shared_ptr<I2CCom> com, FullScaleRange range,
                    Mode mode) {
-    double full_scale_range = fsrToValMap.at(range);
     m_mode = mode;
-    m_calibration =
-        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue);
     m_fullscale_range = range;
     m_com = com;
 }
@@ -176,9 +173,7 @@ void ADS1015::setGain(Gain gain) { setFullScaleRange(gainToFSRMap.at(gain)); }
 void ADS1015::setFullScaleRange(FullScaleRange range) {
     double full_scale_range = fsrToValMap.at(range);
     m_fullscale_range = range;
-    m_calibration =
-        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue);
-    this->setCalibration(m_calibration);
+    this->setCalibration(std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
 }
 
 bool ADS1015::conversionComplete() {
