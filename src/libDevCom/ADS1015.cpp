@@ -1,7 +1,7 @@
 #include "ADS1015.h"
 
 // std/stl
-#include <algorithm>  // std::find
+#include <algorithm>  // std::find, std::find_if
 #include <chrono>
 #include <iomanip>
 #include <sstream>
@@ -121,7 +121,7 @@ void ADS1015::configSingleShot(uint16_t& config) {
 void ADS1015::configPGA(uint16_t& config) {
     // configure programmable gain amplifier based on the configured voltage
     // reference
-    Gain gain = fsrToGainMap.at(m_fullscale_range);
+    Gain gain = gainFromFSR(m_fullscale_range);
     config |= static_cast<uint16_t>(gainToConfigMap.at(gain));
 }
 
@@ -214,4 +214,18 @@ bool ADS1015::conversionComplete() {
     uint16_t reg =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG));
     return (reg & 0x8000) != 0;
+}
+
+ADS1015::Gain ADS1015::gainFromFSR(FullScaleRange range) {
+
+    auto it = std::find_if(gainToFSRMap.begin(), gainToFSRMap.end(),
+            [&range](const std::pair<Gain, FullScaleRange>& item) {
+                            return item.second == range;
+                    });
+
+    // shouldn't happen
+    if(it == gainToFSRMap.end()) {
+        throw std::runtime_error("Invalid FullScaleRange value");
+    }
+    return it->first;
 }
