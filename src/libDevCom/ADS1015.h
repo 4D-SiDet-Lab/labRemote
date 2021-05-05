@@ -27,21 +27,26 @@ class ADS1015 : public ADCDevice {
     //! \brief Gain values for the ADS1015 programmable gain amplifier
     enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
 
+    // clang-format off
     //! \brief ADS1015 constructor taking a fullscale range as input
     /**
      * \param fullscale_range The fullscale range that the ADS1015 should be
      * configured to use (internally configures the programmable gain associated
-     * with the provided fullscale range). \param com I2C communication device
-     * used for communication with the ADS1015
+     * with the provided fullscale range).
+     * \param com I2C communication device used for communication with the ADS1015
      */
+    // clang-format on
     ADS1015(double fullscale_range, std::shared_ptr<I2CCom> com);
 
+    // clang-format off
     //! \brief ADS1015 constructor taking a gain as input
     /**
      * \param gain A valid value of ADS1015::Gain (internally sets the fullscale
-     * range associated with the gain). \param com I2C communication device used
-     * for communication with the ADS1015
+     * range associated with the gain).
+     * \param com I2C communication device used for communication with the ADS1015
      */
+    // clang-format on
+    //! \brief ADS1015 constructor taking a gain as input
     ADS1015(Gain gain, std::shared_ptr<I2CCom> com);
 
     //! \brief Default destructor
@@ -65,6 +70,8 @@ class ADS1015 : public ADCDevice {
     virtual void readCount(const std::vector<uint8_t>& channels,
                            std::vector<int32_t>& data);
 
+    // clang-format off
+    //! \brief ADS1015 constructor taking a gain as input
     //! \brief Set the gain
     /**
      * \param gain A value of ADS1015::Gain
@@ -79,13 +86,16 @@ class ADS1015 : public ADCDevice {
      * range associated with the gain setting and then calls
      * `ADS1015::setFullScaleRange`.
      */
+    // clang-format on
     void setGain(Gain gain);
 
+    // clang-format off
     //! \brief Set the ADS1015 fullscale range
     /**
      * \param val The value of the fullscale range. Must be associated with a
      * valid ADS1015::Gain.
      */
+    // clang-format on
     void setFullScaleRange(double val);
 
     //! \brief Return the differential measurement with channel 0 as AINP and

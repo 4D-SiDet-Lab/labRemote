@@ -127,8 +127,7 @@ void ADS1015::configSingleShot(uint16_t& config) {
             Config::CONFIG_CMODE_TRAD) |  // Traditional comparator (default
                                           // val)
         static_cast<uint16_t>(
-            //Config::CONFIG_RATE_1600HZ) |  // 1600 samples per second (default)
-            Config::CONFIG_RATE_128HZ) |
+            Config::CONFIG_RATE_1600HZ) |  // 1600 samples per second (default)
         static_cast<uint16_t>(
             Config::CONFIG_MODE_SINGLE);  // Single-shot mode (default)
 }
