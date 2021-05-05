@@ -826,8 +826,10 @@ void register_devcom(py::module& m) {
     py::enum_<ADS1015::Mode>(ads1015_class, "Mode")
         .value("SingleEnded", ADS1015::Mode::SingleEnded)
         .value("Differential", ADS1015::Mode::Differential);
-    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::FullScaleRange, ADS1015::Mode>());
-    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::Gain, ADS1015::Mode>());
+    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::FullScaleRange,
+                               ADS1015::Mode>());
+    ads1015_class.def(
+        py::init<std::shared_ptr<I2CCom>, ADS1015::Gain, ADS1015::Mode>());
     ads1015_class.def("setFullScaleRange", &ADS1015::setFullScaleRange);
     ads1015_class.def("setGain", &ADS1015::setGain);
     ads1015_class.def("setMode", &ADS1015::setMode);
