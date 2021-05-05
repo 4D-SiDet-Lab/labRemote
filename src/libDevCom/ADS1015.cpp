@@ -84,7 +84,7 @@ int32_t ADS1015::readCount(uint8_t channel) {
 void ADS1015::readCount(const std::vector<uint8_t>& channels,
                         std::vector<int32_t>& counts) {
     counts.clear();
-    for (const auto channel : channels) {
+    for(const uint8_t channel : channels) {
         counts.push_back(readCount(channel));
     }
 }
@@ -136,7 +136,7 @@ void ADS1015::configSingleShot(uint16_t& config) {
 void ADS1015::configPGA(uint16_t& config) {
     // configure programmable gain amplifier based on the configured voltage
     // reference
-    auto gain = fsrToGain(m_fullscale_range);
+    Gain gain = fsrToGain(m_fullscale_range);
     config |= static_cast<uint16_t>(gainToConfigMap.at(gain));
 }
 
