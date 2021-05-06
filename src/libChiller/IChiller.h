@@ -25,7 +25,7 @@ class IChiller {
      *
      * \param com ICom instance for communicating with the chiller
      */
-    void setCom(std::shared_ptr<ICom> com);
+    virtual void setCom(std::shared_ptr<ICom> com);
     //! Turn the chiller on
     virtual void turnOn() = 0;
     //! Turn the chiller off

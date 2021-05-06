@@ -23,7 +23,7 @@ class IMeter {
      */
     IMeter(const std::string& name, std::vector<std::string> models = {});
 
-    void setCom(std::shared_ptr<ICom> com);
+    virtual void setCom(std::shared_ptr<ICom> com);
 
     /** ping the device
      * @param dev: index of the device to ping (if there are multiple parts
