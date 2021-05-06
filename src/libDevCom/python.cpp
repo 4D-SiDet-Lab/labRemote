@@ -823,16 +823,16 @@ void register_devcom(py::module& m) {
         .value("FSR_1_024", ADS1015::FullScaleRange::FSR_1_024)
         .value("FSR_0_512", ADS1015::FullScaleRange::FSR_0_512)
         .value("FSR_0_256", ADS1015::FullScaleRange::FSR_0_256);
-    py::enum_<ADS1015::Mode>(ads1015_class, "Mode")
-        .value("SingleEnded", ADS1015::Mode::SingleEnded)
-        .value("Differential", ADS1015::Mode::Differential);
+    py::enum_<ADS1015::ChannelMode>(ads1015_class, "ChannelMode")
+        .value("SingleEnded", ADS1015::ChannelMode::SingleEnded)
+        .value("Differential", ADS1015::ChannelMode::Differential);
     ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::FullScaleRange,
-                               ADS1015::Mode>());
-    ads1015_class.def(
-        py::init<std::shared_ptr<I2CCom>, ADS1015::Gain, ADS1015::Mode>());
+                               ADS1015::ChannelMode>());
+    ads1015_class.def(py::init<std::shared_ptr<I2CCom>, ADS1015::Gain,
+                               ADS1015::ChannelMode>());
     ads1015_class.def("setFullScaleRange", &ADS1015::setFullScaleRange);
     ads1015_class.def("setGain", &ADS1015::setGain);
-    ads1015_class.def("setMode", &ADS1015::setMode);
+    ads1015_class.def("setChannelMode", &ADS1015::setChannelMode);
 
     py::class_<ADCDevComuino, ADCDevice, std::shared_ptr<ADCDevComuino>>(
         m, "ADCDevComuino")
