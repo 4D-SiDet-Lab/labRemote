@@ -31,23 +31,21 @@ const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
     {ADS1015::Gain::xEIGHT, ADS1015::FullScaleRange::FSR_0_512},
     {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
 
-ADS1015::ADS1015(std::shared_ptr<I2CCom> com, Gain gain, Mode mode)
+ADS1015::ADS1015(std::shared_ptr<I2CCom> com, Gain gain, ChannelMode mode)
     : ADCDevice(std::make_shared<LinearCalibration>(
-
           fsrToValMap.at(gainToFSRMap.at(gain)), m_maxValue)) {
-    double full_scale_range = fsrToValMap.at(gainToFSRMap.at(gain));
     init(com, gainToFSRMap.at(gain), mode);
 }
 
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com, FullScaleRange full_scale_range,
-                 Mode mode)
+                 ChannelMode mode)
     : ADCDevice(std::make_shared<LinearCalibration>(
           fsrToValMap.at(full_scale_range), m_maxValue)) {
     init(com, full_scale_range, mode);
 }
 
 void ADS1015::init(std::shared_ptr<I2CCom> com, FullScaleRange range,
-                   Mode mode) {
+                   ChannelMode mode) {
     m_mode = mode;
     m_fullscale_range = range;
     m_com = com;
@@ -82,7 +80,7 @@ int32_t ADS1015::readCount(uint8_t channel) {
     // ADS1015 writes 12-bit results shifted by four, so remove the shift
     result = result >> 4;
 
-    if (m_mode == Mode::Differential) {
+    if (m_mode == ChannelMode::Differential) {
         // differential measurements are signed, so check the sign bit
         if (result > 0x07FF) {
             // negative number: set the sign bit
@@ -102,10 +100,10 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
 
 void ADS1015::configChannel(uint16_t& config, uint8_t channel) {
     switch (m_mode) {
-        case Mode::SingleEnded:
+        case ChannelMode::SingleEnded:
             configSingleChannel(config, channel);
             break;
-        case Mode::Differential:
+        case ChannelMode::Differential:
             configDifferentialChannel(config, channel);
             break;
         default:

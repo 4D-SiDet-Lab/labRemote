@@ -39,7 +39,7 @@ class ADS1015 : public ADCDevice {
     enum class Gain { xTWOTHIRDS, xONE, xTWO, xFOUR, xEIGHT, xSIXTEEN };
 
     //! \brief Allowed measurement modes: either differential or single-ended
-    enum class Mode { SingleEnded, Differential };
+    enum class ChannelMode { SingleEnded, Differential };
 
     // clang-format off
     //! \brief ADS1015 constructor taking a fullscale range as input
@@ -53,7 +53,7 @@ class ADS1015 : public ADCDevice {
     // clang-format on
     ADS1015(std::shared_ptr<I2CCom> com,
             FullScaleRange range = FullScaleRange::FSR_2_048,
-            Mode mode = Mode::SingleEnded);
+            ChannelMode mode = ChannelMode::SingleEnded);
 
     // clang-format off
     //! \brief ADS1015 constructor taking a gain as input
@@ -64,7 +64,7 @@ class ADS1015 : public ADCDevice {
      */
     // clang-format on
     ADS1015(std::shared_ptr<I2CCom> com, Gain gain = Gain::xTWO,
-            Mode mode = Mode::SingleEnded);
+            ChannelMode mode = ChannelMode::SingleEnded);
 
     //! \brief Default destructor
     virtual ~ADS1015() = default;
@@ -120,10 +120,11 @@ class ADS1015 : public ADCDevice {
     void setFullScaleRange(FullScaleRange range);
 
     //\! \brief Set measurement mode
-    void setMode(Mode mode) { m_mode = mode; }
+    void setChannelMode(ChannelMode mode) { m_mode = mode; }
 
  private:
-    void init(std::shared_ptr<I2CCom> com, FullScaleRange range, Mode mode);
+    void init(std::shared_ptr<I2CCom> com, FullScaleRange range,
+              ChannelMode mode);
 
     std::shared_ptr<I2CCom> m_com;
 
@@ -220,7 +221,7 @@ class ADS1015 : public ADCDevice {
     static const uint32_t m_maxValue = 0x7FF;
     static const uint32_t m_numChannels = 4;
     FullScaleRange m_fullscale_range;  // volts
-    Mode m_mode;
+    ChannelMode m_mode;
 
     // some helper methods
     bool conversionComplete();
