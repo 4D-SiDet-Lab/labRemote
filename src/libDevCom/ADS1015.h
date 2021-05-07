@@ -260,7 +260,7 @@ class ADS1015 : public ADCDevice {
     void configSingleShot(uint16_t& config);
     void configPGA(uint16_t& config);
     void configChannel(uint16_t& config, uint8_t channel);
-    void configSingleChannel(uint16_t& config, uint8_t channel);
+    void configSingleEndedChannel(uint16_t& config, uint8_t channel);
     void configDifferentialChannel(uint16_t& config, uint8_t channel);
     void configStartConversion(uint16_t& config);
 };

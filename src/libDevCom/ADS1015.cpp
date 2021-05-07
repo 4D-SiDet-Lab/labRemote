@@ -106,7 +106,7 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
 void ADS1015::configChannel(uint16_t& config, uint8_t channel) {
     switch (m_channelMode) {
         case ChannelMode::SingleEnded:
-            configSingleChannel(config, channel);
+            configSingleEndedChannel(config, channel);
             break;
         case ChannelMode::Differential:
             configDifferentialChannel(config, channel);
@@ -118,7 +118,7 @@ void ADS1015::configChannel(uint16_t& config, uint8_t channel) {
     }  // swtich
 }
 
-void ADS1015::configSingleChannel(uint16_t& config, uint8_t channel) {
+void ADS1015::configSingleEndedChannel(uint16_t& config, uint8_t channel) {
     switch (channel) {
         case 0:
             config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_0);
