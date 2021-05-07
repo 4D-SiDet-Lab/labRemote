@@ -31,24 +31,29 @@ const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
     {ADS1015::Gain::xEIGHT, ADS1015::FullScaleRange::FSR_0_512},
     {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
 
-ADS1015::ADS1015(std::shared_ptr<I2CCom> com, Gain gain, ChannelMode mode)
-    : ADCDevice(std::make_shared<LinearCalibration>(
-          fsrToValMap.at(gainToFSRMap.at(gain)), m_maxValue)) {
-    init(com, gainToFSRMap.at(gain), mode);
-}
-
-ADS1015::ADS1015(std::shared_ptr<I2CCom> com, FullScaleRange full_scale_range,
-                 ChannelMode mode)
-    : ADCDevice(std::make_shared<LinearCalibration>(
-          fsrToValMap.at(full_scale_range), m_maxValue)) {
-    init(com, full_scale_range, mode);
-}
-
-void ADS1015::init(std::shared_ptr<I2CCom> com, FullScaleRange range,
-                   ChannelMode mode) {
-    m_mode = mode;
-    m_fullscale_range = range;
+ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
+    : ADCDevice(std::make_shared<LinearCalibration>(fsrToValMap.at(m_fullscale_range), m_maxValue)) {
     m_com = com;
+
+    m_fullscale_range = FullScaleRange::FSR_2_048;
+    m_channelMode = ChannelMode::SingleEnded;
+}
+
+ADS1015& ADS1015::setGain(Gain gain) {
+    return setFullScaleRange(gainToFSRMap.at(gain));
+}
+
+ADS1015& ADS1015::setFullScaleRange(FullScaleRange range) {
+    double full_scale_range = fsrToValMap.at(range);
+    m_fullscale_range = range;
+    this->setCalibration(
+        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
+    return *this;
+}
+
+ADS1015& ADS1015::setChannelMode(ChannelMode mode) {
+    m_channelMode = mode;
+    return *this;
 }
 
 int32_t ADS1015::readCount() {
@@ -57,6 +62,9 @@ int32_t ADS1015::readCount() {
 }
 
 int32_t ADS1015::readCount(uint8_t channel) {
+
+    validateChannel(channel);
+
     uint16_t config = 0;
     configSingleShot(config);
 
@@ -80,7 +88,7 @@ int32_t ADS1015::readCount(uint8_t channel) {
     // ADS1015 writes 12-bit results shifted by four, so remove the shift
     result = result >> 4;
 
-    if (m_mode == ChannelMode::Differential) {
+    if (m_channelMode == ChannelMode::Differential) {
         // differential measurements are signed, so check the sign bit
         if (result > 0x07FF) {
             // negative number: set the sign bit
@@ -99,7 +107,7 @@ void ADS1015::readCount(const std::vector<uint8_t>& channels,
 }
 
 void ADS1015::configChannel(uint16_t& config, uint8_t channel) {
-    switch (m_mode) {
+    switch (m_channelMode) {
         case ChannelMode::SingleEnded:
             configSingleChannel(config, channel);
             break;
@@ -182,14 +190,6 @@ void ADS1015::configStartConversion(uint16_t& config) {
     config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
 }
 
-void ADS1015::setGain(Gain gain) { setFullScaleRange(gainToFSRMap.at(gain)); }
-
-void ADS1015::setFullScaleRange(FullScaleRange range) {
-    double full_scale_range = fsrToValMap.at(range);
-    m_fullscale_range = range;
-    this->setCalibration(
-        std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
-}
 
 bool ADS1015::conversionComplete() {
     uint16_t reg =
@@ -197,7 +197,27 @@ bool ADS1015::conversionComplete() {
     return (reg & 0x8000) != 0;
 }
 
-ADS1015::Gain ADS1015::gainFromFSR(FullScaleRange range) {
+void ADS1015::validateChannel(uint8_t channel) {
+    uint8_t max_channels;
+    std::string mode;
+    switch(m_channelMode) {
+        case ChannelMode::SingleEnded :
+            max_channels = 4;
+            mode = "SingleEnded";
+            break;
+        case ChannelMode::Differential :
+            max_channels = 2;
+            mode = "Differential";
+            break;
+    };
+    if(channel >= max_channels) {
+        std::stringstream e;
+        e << "Invalid channel (=" << static_cast<unsigned>(channel) << ") for ADS1015 channel mode (=" << mode << ") having " << static_cast<unsigned>(max_channels) << " maximum allowed channels";
+        throw std::out_of_range(e.str());
+    }
+}
+
+ADS1015::Gain ADS1015::gainFromFSR(FullScaleRange range) const {
     auto it =
         std::find_if(gainToFSRMap.begin(), gainToFSRMap.end(),
                      [&range](const std::pair<Gain, FullScaleRange>& item) {

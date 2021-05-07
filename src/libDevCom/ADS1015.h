@@ -15,12 +15,48 @@ class I2CCom;
  * The `ADS1015` class provides a driver for the Texas Instruments low-power,
  * I2C compatible 4-channel 12-bit ADC. Support for single-shot ADC conversions
  * is supported across all four channels in single-ended measurement mode.
- * Support for differential measurements are supported in the following
- * configuration:
- *    - Across channel 0 and 1: channel 0 as AINP and channel 1 as AINN
- *    - Across channel 2 and 3: channel 2 as AINP and channel 3 as AINN
+ * 
+ * [Datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf).
  *
- * [Datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf)
+ * Support for differential measurements are supported in the following
+ * configuration only:
+ *    - Across analog inputs 0 and 1: analog input 0 as + and analog input 1 as -
+ *    - Across analog inputs 2 and 3: analog input 2 as + and analog input 3 as -
+ *
+ * Changing the channel mode from single-ended to differential mode is done via
+ * the `ADS1015::ChannelMode` enumeration. By default an `ADS1015` instance
+ * will be configured for single-ended measurements.
+ * Typical use-case for single-ended measurements are as follows:
+ *
+ *    auto com = ...; // get I2CCom instance
+ *    auto adc = std::make_shared<ADS1015>(com);
+ *    adc->read();
+ *
+ * And typical use-cases for differential measurements are as follows:
+ *
+ *    auto com = ...; // get I2CCom instance
+ *    auto adc = std::make_shared<ADS1015>(com);
+ *    adc->setChannelMode(ADS1015::ChannelMode::Differential);
+ *    adc->read();
+ *
+ * Adjusting the programmable gain amplifier (PGA) of the ADS1015 device is achieved
+ * via either the `ADS1015::setGain` or `ADS1015::setFullScaleRange` methods.
+ * The two methods do the same thing, so there is only ever the need to call one
+ * of them. Each configuration of the PGA has an associated fullscale range (and LSB size),
+ * as described in Table 1 of the [datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf).
+ * Changing the fullscale range is done via the `ADS1015::FullScaleRange` enumeration
+ * and changing the gain is done via the `ADS1015::Gain` enumeration:
+ *
+ *     adc->setFullScaleRange(ADS1015::FSR_0_512);
+ *
+ * which is equivalent to setting the corresponding gain value:
+ *
+ *     adc->setGain(ADS1015::Gain::xEIGHT);
+ *
+ * The default values for the gain and fullscale range of an instance of `ADS1015` are those
+ * of the default power-up state of the device: a gain of `ADS1015::Gain::XTWO`,
+ * corresponding to a fullscale range of 2.048 Volts (`ADS1015::FullScaleRange::FSR_2_048`).
+ *
  */
 class ADS1015 : public ADCDevice {
  public:
@@ -42,29 +78,12 @@ class ADS1015 : public ADCDevice {
     enum class ChannelMode { SingleEnded, Differential };
 
     // clang-format off
-    //! \brief ADS1015 constructor taking a fullscale range as input
+    //! \brief ADS1015 constructor
     /**
      * \param com I2C communication device used for communication with the ADS1015
-     * \param fullscale_range The fullscale range that the ADS1015 should be
-     * configured to use (internally configures the programmable gain associated
-     * with the provided fullscale range).
-     * \param mode The measurement mode (single-ended measurements are default)
      */
     // clang-format on
-    ADS1015(std::shared_ptr<I2CCom> com,
-            FullScaleRange range = FullScaleRange::FSR_2_048,
-            ChannelMode mode = ChannelMode::SingleEnded);
-
-    // clang-format off
-    //! \brief ADS1015 constructor taking a gain as input
-    /**
-     * \param com I2C communication device used for communication with the ADS1015
-     * \param gain A value of ADS1015::Gain (internally sets the fullscale (Gain::xTWO is device default)
-     * \param mode The measurement mode (single-ended measurements are default)
-     */
-    // clang-format on
-    ADS1015(std::shared_ptr<I2CCom> com, Gain gain = Gain::xTWO,
-            ChannelMode mode = ChannelMode::SingleEnded);
+    ADS1015(std::shared_ptr<I2CCom> com);
 
     //! \brief Default destructor
     virtual ~ADS1015() = default;
@@ -88,7 +107,6 @@ class ADS1015 : public ADCDevice {
                            std::vector<int32_t>& data);
 
     // clang-format off
-    //! \brief ADS1015 constructor taking a gain as input
     //! \brief Set the gain
     /**
      * \param gain A value of ADS1015::Gain
@@ -106,7 +124,10 @@ class ADS1015 : public ADCDevice {
      * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
-    void setGain(Gain gain);
+    ADS1015& setGain(Gain gain);
+
+    //! \brief Get the current gain
+    Gain getGain() const { return gainFromFSR(m_fullscale_range); }
 
     // clang-format off
     //! \brief Set the ADS1015 fullscale range
@@ -117,15 +138,18 @@ class ADS1015 : public ADCDevice {
      * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
-    void setFullScaleRange(FullScaleRange range);
+    ADS1015& setFullScaleRange(FullScaleRange range);
 
-    //\! \brief Set measurement mode
-    void setChannelMode(ChannelMode mode) { m_mode = mode; }
+    //! \brief Get the current fullscale range
+    FullScaleRange getFullScaleRange() const { return m_fullscale_range; }
+
+    //! \brief Set the channel mode
+    ADS1015& setChannelMode(ChannelMode mode);
+
+    //! \brief Get the current channel mode
+    ChannelMode getChannelMode() const { return m_channelMode; }
 
  private:
-    void init(std::shared_ptr<I2CCom> com, FullScaleRange range,
-              ChannelMode mode);
-
     std::shared_ptr<I2CCom> m_com;
 
     enum class Address : uint16_t {
@@ -195,7 +219,7 @@ class ADS1015 : public ADCDevice {
     };
 
     // return the ADS1015::Gain associated with ADS1015::FullScaleRange
-    Gain gainFromFSR(FullScaleRange range);
+    Gain gainFromFSR(FullScaleRange range) const;
 
     // map to the actual gain value associated with ADS1015::FullScaleRange enum
     // element
@@ -219,12 +243,14 @@ class ADS1015 : public ADCDevice {
     // 0x7ff). Only when performing differential measurements do you get the
     // full 12-bit resolution with the sign bit taking the 12th bit.
     static const uint32_t m_maxValue = 0x7FF;
-    static const uint32_t m_numChannels = 4;
     FullScaleRange m_fullscale_range;  // volts
-    ChannelMode m_mode;
+    ChannelMode m_channelMode;
 
     // some helper methods
     bool conversionComplete();
+
+    // check that the input channel is valid for the current configuration
+    void validateChannel(uint8_t channel);
 
     // methods for configuring the ADS1015
     void configSingleShot(uint16_t& config);
