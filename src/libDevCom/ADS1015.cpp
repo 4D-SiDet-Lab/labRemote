@@ -32,11 +32,9 @@ const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
     {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
 
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
-    : ADCDevice(std::make_shared<LinearCalibration>(fsrToValMap.at(m_fullscale_range), m_maxValue)) {
+    : ADCDevice(std::make_shared<LinearCalibration>(
+          fsrToValMap.at(m_fullscale_range), m_maxValue)) {
     m_com = com;
-
-    m_fullscale_range = FullScaleRange::FSR_2_048;
-    m_channelMode = ChannelMode::SingleEnded;
 }
 
 ADS1015& ADS1015::setGain(Gain gain) {
@@ -62,7 +60,6 @@ int32_t ADS1015::readCount() {
 }
 
 int32_t ADS1015::readCount(uint8_t channel) {
-
     validateChannel(channel);
 
     uint16_t config = 0;
@@ -190,7 +187,6 @@ void ADS1015::configStartConversion(uint16_t& config) {
     config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
 }
 
-
 bool ADS1015::conversionComplete() {
     uint16_t reg =
         m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG));
@@ -200,19 +196,21 @@ bool ADS1015::conversionComplete() {
 void ADS1015::validateChannel(uint8_t channel) {
     uint8_t max_channels;
     std::string mode;
-    switch(m_channelMode) {
-        case ChannelMode::SingleEnded :
+    switch (m_channelMode) {
+        case ChannelMode::SingleEnded:
             max_channels = 4;
             mode = "SingleEnded";
             break;
-        case ChannelMode::Differential :
+        case ChannelMode::Differential:
             max_channels = 2;
             mode = "Differential";
             break;
     };
-    if(channel >= max_channels) {
+    if (channel >= max_channels) {
         std::stringstream e;
-        e << "Invalid channel (=" << static_cast<unsigned>(channel) << ") for ADS1015 channel mode (=" << mode << ") having " << static_cast<unsigned>(max_channels) << " maximum allowed channels";
+        e << "Invalid channel (=" << static_cast<unsigned>(channel)
+          << ") for ADS1015 channel mode (=" << mode << ") having "
+          << static_cast<unsigned>(max_channels) << " maximum allowed channels";
         throw std::out_of_range(e.str());
     }
 }

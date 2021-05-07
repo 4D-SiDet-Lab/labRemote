@@ -10,12 +10,13 @@
 #include "ADCDevice.h"
 class I2CCom;
 
+// clang-format off
 /** \brief ADS1015: Low-power, I2C compatible 4-channel 12-bit ADC
  *
  * The `ADS1015` class provides a driver for the Texas Instruments low-power,
  * I2C compatible 4-channel 12-bit ADC. Support for single-shot ADC conversions
  * is supported across all four channels in single-ended measurement mode.
- * 
+ *
  * [Datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf).
  *
  * Support for differential measurements are supported in the following
@@ -39,13 +40,14 @@ class I2CCom;
  *    adc->setChannelMode(ADS1015::ChannelMode::Differential);
  *    adc->read();
  *
- * Adjusting the programmable gain amplifier (PGA) of the ADS1015 device is achieved
- * via either the `ADS1015::setGain` or `ADS1015::setFullScaleRange` methods.
- * The two methods do the same thing, so there is only ever the need to call one
- * of them. Each configuration of the PGA has an associated fullscale range (and LSB size),
- * as described in Table 1 of the [datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf).
- * Changing the fullscale range is done via the `ADS1015::FullScaleRange` enumeration
- * and changing the gain is done via the `ADS1015::Gain` enumeration:
+ * Adjusting the programmable gain amplifier (PGA) of the ADS1015 device is
+ * achieved via either the `ADS1015::setGain` or `ADS1015::setFullScaleRange`
+ * methods. The two methods do the same thing, so there is only ever the need to
+ * call one of them. Each configuration of the PGA has an associated fullscale
+ * range (and LSB size), as described in Table 1 of the
+ * [datasheet](https://www.ti.com/lit/ds/symlink/ads1015.pdf). Changing the
+ * fullscale range is done via the `ADS1015::FullScaleRange` enumeration and
+ * changing the gain is done via the `ADS1015::Gain` enumeration:
  *
  *     adc->setFullScaleRange(ADS1015::FSR_0_512);
  *
@@ -53,11 +55,13 @@ class I2CCom;
  *
  *     adc->setGain(ADS1015::Gain::xEIGHT);
  *
- * The default values for the gain and fullscale range of an instance of `ADS1015` are those
- * of the default power-up state of the device: a gain of `ADS1015::Gain::XTWO`,
- * corresponding to a fullscale range of 2.048 Volts (`ADS1015::FullScaleRange::FSR_2_048`).
+ * The default values for the gain and fullscale range of an instance of
+ * `ADS1015` are those of the default power-up state of the device: a gain of
+ * `ADS1015::Gain::XTWO`, corresponding to a fullscale range of 2.048 Volts
+ * (`ADS1015::FullScaleRange::FSR_2_048`).
  *
  */
+// clang-format on
 class ADS1015 : public ADCDevice {
  public:
     //! \brief Allowed convertible analog full scale ranges associated with each
@@ -243,8 +247,8 @@ class ADS1015 : public ADCDevice {
     // 0x7ff). Only when performing differential measurements do you get the
     // full 12-bit resolution with the sign bit taking the 12th bit.
     static const uint32_t m_maxValue = 0x7FF;
-    FullScaleRange m_fullscale_range;  // volts
-    ChannelMode m_channelMode;
+    FullScaleRange m_fullscale_range = FullScaleRange::FSR_2_048;  // volts
+    ChannelMode m_channelMode = ChannelMode::SingleEnded;
 
     // some helper methods
     bool conversionComplete();
