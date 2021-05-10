@@ -33,7 +33,7 @@ const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
 
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
     : ADCDevice(std::make_shared<LinearCalibration>(
-          fsrToValMap.at(m_fullscale_range), m_maxValue)) {
+          fsrToValMap.at(FullScaleRange::FSR_2_048), m_maxValue)) {
     m_com = com;
 }
 
