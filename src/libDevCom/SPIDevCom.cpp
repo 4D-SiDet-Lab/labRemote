@@ -2,6 +2,7 @@
 
 #include <fcntl.h>
 #include <linux/spi/spidev.h>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -130,6 +131,18 @@ void SPIDevCom::read_block(std::vector<uint8_t>& data) {
                              std::strerror(errno));
 }
 
-void SPIDevCom::lock() { return; }
+void SPIDevCom::lock() {
+    flock(m_fh, LOCK_EX);
+    m_lock_counter++;
+}
 
-void SPIDevCom::unlock() { return; }
+void SPIDevCom::unlock() {
+    if (m_lock_counter == 0) {  // No lock exists
+        return;
+    }
+
+    m_lock_counter--;
+    if (m_lock_counter == 0) {
+        flock(m_fh, LOCK_UN);
+    }
+}

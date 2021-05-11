@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -365,6 +366,18 @@ void I2CDevCom::read_block(std::vector<uint8_t>& data) {
                              std::strerror(errno));
 }
 
-void I2CDevCom::lock() { return; }
+void I2CDevCom::lock() {
+    flock(m_fh, LOCK_EX);
+    m_lock_counter++;
+}
 
-void I2CDevCom::unlock() { return; }
+void I2CDevCom::unlock() {
+    if (m_lock_counter == 0) {  // No lock exists
+        return;
+    }
+
+    m_lock_counter--;
+    if (m_lock_counter == 0) {
+        flock(m_fh, LOCK_UN);
+    }
+}
