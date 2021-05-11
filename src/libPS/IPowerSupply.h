@@ -53,7 +53,7 @@ class IPowerSupply {
      *
      * \param com ICom instance for communicating with the power supply
      */
-    void setCom(std::shared_ptr<ICom> com);
+    virtual void setCom(std::shared_ptr<ICom> com);
 
     /** Store JSON hardware configuration
      * @param config JSON configuration for the given power supply only
