@@ -66,7 +66,7 @@ class PCA9548ACom : public I2CCom {
 
     /** @} */
 
-    /** Request exlusive access to device (if m_com is DevComuino)
+    /** Request exclusive access to device (if m_com is DevComuino)
      *
      * If a single hardware bus is used to connect multiple devices,
      * the access to all of them should be locked to remove changes
@@ -77,7 +77,7 @@ class PCA9548ACom : public I2CCom {
      */
     virtual void lock();
 
-    /** Release exlusive access to device (if m_com is DevComuino)
+    /** Release exclusive access to device (if m_com is DevComuino)
      *
      * Throw `std::runtime_error` on error.
      *

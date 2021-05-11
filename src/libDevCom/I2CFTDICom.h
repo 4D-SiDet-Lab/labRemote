@@ -40,7 +40,7 @@ class I2CFTDICom : public I2CCom {
     virtual void read_block(uint32_t address, std::vector<uint8_t>& data);
     virtual void read_block(std::vector<uint8_t>& data);
 
-    /** Request exlusive access to device.
+    /** Request exclusive access to device.
      *
      * If a single hardware bus is used to connect multiple devices,
      * the access to all of them should be locked to remove changes
@@ -53,7 +53,7 @@ class I2CFTDICom : public I2CCom {
      */
     virtual void lock();
 
-    /** Release exlusive access to device.
+    /** Release exclusive access to device.
      *
      * Throw `std::runtime_error` on error.
      *
