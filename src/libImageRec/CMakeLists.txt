@@ -23,6 +23,5 @@ else()
   message(STATUS "Disabling libImageRec due to missing dependencies:")
   message(STATUS "  OpenCV_FOUND = ${OpenCV_FOUND}")
   message(STATUS "  OpenCV-xfeatures2d = ${OpenCV_xfeatures2d_FOUND}")
-
   set(libImageRec_FOUND FALSE)
 endif()
