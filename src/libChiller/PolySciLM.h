@@ -23,8 +23,9 @@
  * com->setTermination("\r");
  * com->init();
  *
- * PolySciLM chiller(com);
+ * PolySciLM chiller;
  *
+ * chiller.setCom(com);
  * chiller.init();
  * chiller.setSetTemperature(15.0);
  * ```
