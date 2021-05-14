@@ -1,6 +1,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "HuberChiller.h"
 #include "IChiller.h"
 #include "PolySciLM.h"
 
@@ -46,6 +47,18 @@ void register_chiller(py::module& m) {
         .def("getTargetTemperature", &IChiller::getTargetTemperature)
         .def("measureTemperature", &IChiller::measureTemperature)
         .def("getStatus", &IChiller::getStatus);
+
+    py::class_<HuberChiller, IChiller, std::shared_ptr<HuberChiller>>(
+        m, "HuberChiller")
+        .def(py::init<>())
+        .def("init", &HuberChiller::init)
+        .def("turnOn", &HuberChiller::turnOn)
+        .def("turnOff", &HuberChiller::turnOff)
+        .def("setTargetTemperature", &HuberChiller::setTargetTemperature)
+        .def("getTargetTemperature", &HuberChiller::getTargetTemperature)
+        .def("measureTemperature", &HuberChiller::measureTemperature)
+        .def("getStatus", &HuberChiller::getStatus)
+        .def("getFaultStatus", &HuberChiller::getFaultStatus);
 
     py::class_<PolySciLM, IChiller, std::shared_ptr<PolySciLM>>(m, "PolySciLM")
         .def(py::init<>())

@@ -2,6 +2,7 @@ add_library(Chiller SHARED)
 target_sources(Chiller
   PRIVATE
   IChiller.cpp
+  HuberChiller.cpp
   PolySciLM.cpp
   )
 target_link_libraries(Chiller PRIVATE Com Utils)
