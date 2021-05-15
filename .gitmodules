@@ -13,6 +13,3 @@
 [submodule "src/exts/json-schema-validator"]
 	path = src/exts/json-schema-validator
 	url = https://github.com/pboettch/json-schema-validator.git
-[submodule "src/exts/zaber"]
-	path = src/exts/zaber
-	url = https://gitlab.com/zaber-core-libs/core-c.git

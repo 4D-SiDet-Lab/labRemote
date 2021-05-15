@@ -72,14 +72,11 @@ add_subdirectory(libMeter)
 add_subdirectory(libLoad)
 add_subdirectory(libCom)
 add_subdirectory(libDevCom)
-add_subdirectory(libImageRec)
 add_subdirectory(libScope)
-add_subdirectory(libWaveFormGen)
 add_subdirectory(libUtils)
 add_subdirectory(libEquipConf)
 add_subdirectory(libDataSink)
 add_subdirectory(libChiller)
-add_subdirectory(libWaferProb)
 
 #
 # Add binaries

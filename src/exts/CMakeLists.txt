@@ -105,22 +105,3 @@ if (USE_PYTHON)
     endif()
     set(PYBIND_OK TRUE PARENT_SCOPE)
 endif()
-
-##
-## Zaber
-##
-set(zaber_ok TRUE)
-DIR_NOT_EMPTY(zaber zaber_ok)
-if(${zaber_ok})
-    add_library(Zaber SHARED)
-    target_include_directories(Zaber PUBLIC zaber)
-    target_sources(Zaber
-        PRIVATE
-        zaber/za_serial.c
-    )
-    set(ZABER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/zaber PARENT_SCOPE)
-    set(ZABER_FOUND TRUE PARENT_SCOPE)
-else()
-    message(STATUS "zaber directory is empty")
-    set(ZABER_FOUND FALSE PARENT_SCOPE)
-endif()
