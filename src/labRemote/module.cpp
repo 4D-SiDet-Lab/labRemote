@@ -12,6 +12,7 @@ void register_equipconf(py::module&);
 void register_datasink(py::module&);
 void register_devcom(py::module&);
 void register_chiller(py::module&);
+void register_meter(py::module&);
 
 PYBIND11_MODULE(_labRemote, m) {
     py::module com = m.def_submodule("com");
@@ -31,6 +32,9 @@ PYBIND11_MODULE(_labRemote, m) {
 
     py::module chiller = m.def_submodule("chiller");
     register_chiller(chiller);
+
+    py::module meter = m.def_submodule("meter");
+    register_meter(meter);
 
     m.def("incrDebug", &logIt::incrDebug);
 }
