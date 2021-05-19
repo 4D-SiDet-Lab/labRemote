@@ -18,7 +18,7 @@ REGISTER_DEVCOM(ADS1015, ADCDevice)
 const std::map<ADS1015::FullScaleRange, double> ADS1015::fsrToValMap = {
     {ADS1015::FullScaleRange::FSR_6_144, 6.144},
     {ADS1015::FullScaleRange::FSR_4_096, 4.096},
-    {ADS1015::FullScaleRange::FSR_2_048, 2.048}, // device default
+    {ADS1015::FullScaleRange::FSR_2_048, 2.048},  // device default
     {ADS1015::FullScaleRange::FSR_1_024, 1.024},
     {ADS1015::FullScaleRange::FSR_0_512, 0.512},
     {ADS1015::FullScaleRange::FSR_0_256, 0.256}};
@@ -26,7 +26,8 @@ const std::map<ADS1015::FullScaleRange, double> ADS1015::fsrToValMap = {
 const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
     {ADS1015::Gain::xTWOTHIRDS, ADS1015::FullScaleRange::FSR_6_144},
     {ADS1015::Gain::xONE, ADS1015::FullScaleRange::FSR_4_096},
-    {ADS1015::Gain::xTWO, ADS1015::FullScaleRange::FSR_2_048},  // device default
+    {ADS1015::Gain::xTWO,
+     ADS1015::FullScaleRange::FSR_2_048},  // device default
     {ADS1015::Gain::xFOUR, ADS1015::FullScaleRange::FSR_1_024},
     {ADS1015::Gain::xEIGHT, ADS1015::FullScaleRange::FSR_0_512},
     {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
@@ -37,8 +38,7 @@ const std::map<ADS1015::Gain, ADS1015::Config> ADS1015::gainToConfigMap = {
     {ADS1015::Gain::xTWO, ADS1015::Config::CONFIG_PGA_2},  // device default
     {ADS1015::Gain::xFOUR, ADS1015::Config::CONFIG_PGA_4},
     {ADS1015::Gain::xEIGHT, ADS1015::Config::CONFIG_PGA_8},
-    {ADS1015::Gain::xSIXTEEN, ADS1015::Config::CONFIG_PGA_16}
-};
+    {ADS1015::Gain::xSIXTEEN, ADS1015::Config::CONFIG_PGA_16}};
 
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
     : ADCDevice(std::make_shared<LinearCalibration>(
@@ -46,9 +46,7 @@ ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
     m_com = com;
 }
 
-void ADS1015::setGain(Gain gain) {
-    setFullScaleRange(gainToFSRMap.at(gain));
-}
+void ADS1015::setGain(Gain gain) { setFullScaleRange(gainToFSRMap.at(gain)); }
 
 void ADS1015::setFullScaleRange(FullScaleRange range) {
     double full_scale_range = fsrToValMap.at(range);
@@ -57,9 +55,7 @@ void ADS1015::setFullScaleRange(FullScaleRange range) {
         std::make_shared<LinearCalibration>(full_scale_range, m_maxValue));
 }
 
-void ADS1015::setChannelMode(ChannelMode mode) {
-    m_channelMode = mode;
-}
+void ADS1015::setChannelMode(ChannelMode mode) { m_channelMode = mode; }
 
 int32_t ADS1015::readCount() {
     // set channel to default channel
