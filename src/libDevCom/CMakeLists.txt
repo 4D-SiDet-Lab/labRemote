@@ -60,8 +60,6 @@ target_sources(DevCom
   Potentiometer.cpp
   AD5245.cpp
 
-  AMAC.cpp
-
   DeviceCalibration.cpp
   DummyCalibration.cpp
   LinearCalibration.cpp
