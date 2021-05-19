@@ -128,7 +128,7 @@ class ADS1015 : public ADCDevice {
      * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
-    ADS1015& setGain(Gain gain);
+    void setGain(Gain gain);
 
     //! \brief Get the current gain
     Gain getGain() const { return gainFromFSR(m_fullscale_range); }
@@ -142,13 +142,13 @@ class ADS1015 : public ADCDevice {
      * WARNING: This method internally resets the calibration used by this ADCDevice instance.
      */
     // clang-format on
-    ADS1015& setFullScaleRange(FullScaleRange range);
+    void setFullScaleRange(FullScaleRange range);
 
     //! \brief Get the current fullscale range
     FullScaleRange getFullScaleRange() const { return m_fullscale_range; }
 
     //! \brief Set the channel mode
-    ADS1015& setChannelMode(ChannelMode mode);
+    void setChannelMode(ChannelMode mode);
 
     //! \brief Get the current channel mode
     ChannelMode getChannelMode() const { return m_channelMode; }
@@ -235,13 +235,7 @@ class ADS1015 : public ADCDevice {
 
     // map between programmable gain configuration and ADS1015 configuration
     // register values
-    const std::map<Gain, Config> gainToConfigMap = {
-        {Gain::xTWOTHIRDS, Config::CONFIG_PGA_TWOTHIRDS},
-        {Gain::xONE, Config::CONFIG_PGA_1},
-        {Gain::xTWO, Config::CONFIG_PGA_2},  // default
-        {Gain::xFOUR, Config::CONFIG_PGA_4},
-        {Gain::xEIGHT, Config::CONFIG_PGA_8},
-        {Gain::xSIXTEEN, Config::CONFIG_PGA_16}};
+    static const std::map<Gain, Config> gainToConfigMap;
 
     // Note that for ADS1015, single-ended mode has 11-bit resolution (max val =
     // 0x7ff). Only when performing differential measurements do you get the
