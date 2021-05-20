@@ -60,11 +60,6 @@ class IPowerSupply {
      */
     virtual void setConfiguration(const nlohmann::json& config);
 
-    /** Retrieve hardware configuration
-        @return hardware JSON configuration
-    */
-    const nlohmann::json& getConfiguration() const;
-
     /** \name Communication
      * @{
      */
@@ -229,9 +224,6 @@ class IPowerSupply {
  protected:
     /** Communication */
     std::shared_ptr<ICom> m_com = nullptr;
-
-    /** Store device configuration. */
-    nlohmann::json m_config;
 
     /** Store device configuration name */
     std::string m_name;

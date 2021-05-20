@@ -179,7 +179,6 @@ void register_ps(py::module &m) {
         .def(py::init<const std::string &>())
         .def("setCom", &IPowerSupply::setCom)
         .def("setConfiguration", &IPowerSupply::setConfiguration)
-        .def("getConfiguration", &IPowerSupply::getConfiguration)
         .def("ping", &IPowerSupply::ping)
         .def("checkCompatibilityList", &IPowerSupply::checkCompatibilityList)
         .def("reset", &IPowerSupply::reset)
