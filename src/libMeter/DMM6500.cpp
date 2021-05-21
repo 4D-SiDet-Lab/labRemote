@@ -2,7 +2,9 @@
 
 #include "IMeter.h"
 #include "Logger.h"
+#include "MeterRegistry.h"
 #include "ScopeLock.h"
+REGISTER_METER(DMM6500)
 
 DMM6500::DMM6500(const std::string& name) : IMeter(name, {"DMM6500"}) {}
 
@@ -92,6 +94,14 @@ double DMM6500::measureDCV(unsigned channel) {
     return std::stod(this->sendreceive(":READ?"));
 }
 
+std::vector<double> DMM6500::measureDCV(const std::vector<unsigned>& channels) {
+    std::vector<double> measurements(channels.size());
+    for (unsigned channel : channels) {
+        measurements.push_back(measureDCV(channel));
+    }
+    return measurements;
+}
+
 // measure resistance (2W or 4W)
 // take average of 10 repeatings
 double DMM6500::measureRES(unsigned channel, bool use4w) {
@@ -119,6 +129,14 @@ double DMM6500::measureRES(unsigned channel, bool use4w) {
     return std::stod(this->sendreceive(":READ?"));
 }
 
+std::vector<double> DMM6500::measureRES(const std::vector<unsigned>& channels) {
+    std::vector<double> measurements(channels.size());
+    for (unsigned channel : channels) {
+        measurements.push_back(measureRES(channel));
+    }
+    return measurements;
+}
+
 // measure capacitance
 // take average of 10 repeatings
 double DMM6500::measureCAP(unsigned channel) {
@@ -138,6 +156,14 @@ double DMM6500::measureCAP(unsigned channel) {
         this->sendScanCommand(std::to_string(channel));
 
     return std::stod(this->sendreceive(":READ?"));
+}
+
+std::vector<double> DMM6500::measureCAP(const std::vector<unsigned>& channels) {
+    std::vector<double> measurements(channels.size());
+    for (unsigned channel : channels) {
+        measurements.push_back(measureCAP(channel));
+    }
+    return measurements;
 }
 
 // measure DC current with high precision
@@ -161,4 +187,12 @@ double DMM6500::measureDCI(unsigned channel) {
         this->sendScanCommand(std::to_string(channel));
 
     return std::stod(this->sendreceive(":READ?"));
+}
+
+std::vector<double> DMM6500::measureDCI(const std::vector<unsigned>& channels) {
+    std::vector<double> measurements(channels.size());
+    for (unsigned channel : channels) {
+        measurements.push_back(measureDCI(channel));
+    }
+    return measurements;
 }

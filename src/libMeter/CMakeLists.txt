@@ -2,6 +2,7 @@ add_library(Meter SHARED)
 target_sources(Meter
   PRIVATE
   IMeter.cpp
+  MeterRegistry.cpp
   Keithley2000.cpp
   Fluke8842.cpp
   HP3478A.cpp

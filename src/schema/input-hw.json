@@ -52,7 +52,17 @@
                 "port": "/dev/ttyUSB1",
                 "gpib_addr": 3
             }
-	    }
+	    },
+        {
+            "name": "Meter",
+            "hw-type": "Meter",
+            "hw-model": "DMM6500",
+            "communication": {
+                "protocol": "TextSerialCom",
+                "termination": "\n",
+                "port": "/dev/ttyACM0" 
+            }
+        }
     ],
     "channels": [
         {

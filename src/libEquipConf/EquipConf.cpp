@@ -7,7 +7,12 @@
 
 #include "ComRegistry.h"
 #include "FileUtils.h"  // labremote_schema_file
+#include "ICom.h"
+#include "IMeter.h"
+#include "IPowerSupply.h"
 #include "Logger.h"
+#include "MeterRegistry.h"
+#include "PowerSupplyChannel.h"
 #include "PowerSupplyRegistry.h"
 
 // json
@@ -165,6 +170,9 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(
     // Check
     ps->checkCompatibilityList();
 
+    // update the cache of loaded power supplies
+    m_listPowerSupply[name] = ps;
+
     return ps;
 }
 
@@ -211,7 +219,62 @@ std::shared_ptr<PowerSupplyChannel> EquipConf::getPowerSupplyChannel(
     if (reqChConf.contains("program"))
         theChannel->setProgram(reqChConf["program"]);
 
+    // update the cache of loaded power supply channel objects
+    m_listPowerSupplyChannel[name] = theChannel;
+
     return theChannel;
+}
+
+std::shared_ptr<IMeter> EquipConf::getMeter(const std::string& name) {
+    // check if we have already constructed the requested IMeter instance,
+    // and if so return that one
+    if (m_listMeter.find(name) != m_listMeter.end()) {
+        return m_listMeter[name];
+    }
+
+    // create the requested IMeter instance based on the loaded hardware
+    // configuration
+    json reqMeterConf = getDeviceConf(name);
+    if (reqMeterConf.empty()) {
+        logger(logWARNING)
+            << "Requested device not found in input configuration file: "
+            << name;
+        return nullptr;
+    }
+
+    if (reqMeterConf["hw-type"] != "Meter") {
+        logger(logWARNING) << "Requested meter device has wrong hw-type field "
+                              "in configuration (device name = "
+                           << name
+                           << ", provided hw-type = " << reqMeterConf["hw-type"]
+                           << ", expected hw-type = Meter)";
+        return nullptr;
+    }
+
+    // setup the device
+    std::shared_ptr<IMeter> meter =
+        EquipRegistry::createMeter(reqMeterConf["hw-model"], name);
+
+    // configure the meter
+    meter->setConfiguration(reqMeterConf);
+
+    // setup the communication object for this meter
+    if (!reqMeterConf.contains("communication")) {
+        // this check is implicitly handled by the schema checking...
+        logger(logWARNING)
+            << "Requested device is missing communication configuration";
+        return nullptr;
+    }
+
+    meter->setCom(createCommunication(reqMeterConf["communication"]));
+
+    // check
+    meter->checkCompatibilityList();
+
+    // update the cache of loaded meter objects
+    m_listMeter[name] = meter;
+
+    return meter;
 }
 
 std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const {

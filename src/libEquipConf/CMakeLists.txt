@@ -9,7 +9,7 @@ set(SrcFiles
 # create target library
 add_library(EquipConf SHARED ${SrcFiles})
 
-target_link_libraries(EquipConf PUBLIC Utils PS Com DataSink ${JSON_LIBS} nlohmann_json_schema_validator)
+target_link_libraries(EquipConf PUBLIC Utils PS Meter Com DataSink ${JSON_LIBS} nlohmann_json_schema_validator)
 target_include_directories(EquipConf PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Tell rest of labRemote that the library exists

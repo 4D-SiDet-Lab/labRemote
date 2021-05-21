@@ -20,6 +20,10 @@ bool IMeter::ping(unsigned dev) {
     return false;
 }
 
+void IMeter::setConfiguration(const nlohmann::json& /*config*/) {
+    // default is to do nothing
+}
+
 void IMeter::checkCompatibilityList() {
     // get model connected to the meter
     std::string idn = identify();
@@ -44,21 +48,57 @@ void IMeter::checkCompatibilityList() {
 std::vector<std::string> IMeter::getListOfModels() { return m_models; }
 
 double IMeter::measureDCV(unsigned channel) {
-    logger(logWARNING) << "measureDCV() not implemented for this multimeter.";
+    logger(logWARNING)
+        << "IMeter::measureDCV() not implemented for this multimeter (name=\""
+        << m_name << ").";
     return 0;
+}
+
+std::vector<double> IMeter::measureDCV(const std::vector<unsigned>& channels) {
+    logger(logWARNING)
+        << "IMeter::measureDCV() not implemented for this multimeter (name=\""
+        << m_name << ").";
+    return {};
 }
 
 double IMeter::measureRES(unsigned channel, bool use4w) {
-    logger(logWARNING) << "measureRES() not implemented for this multimeter.";
+    logger(logWARNING)
+        << "IMeter::measureRES() not implemented for this multimeter (name=\""
+        << m_name << ").";
     return 0;
+}
+
+std::vector<double> IMeter::measureRES(const std::vector<unsigned>& channels) {
+    logger(logWARNING)
+        << "IMeter::measureDCV() not implemented for this multimeter (name=\""
+        << m_name << ").";
+    return {};
 }
 
 double IMeter::measureCAP(unsigned channel) {
-    logger(logWARNING) << "measureCAP() not implemented for this multimeter.";
+    logger(logWARNING)
+        << "IMeter::measureCAP() not implemented for this multimeter (name=\""
+        << m_name << ").";
     return 0;
 }
 
+std::vector<double> IMeter::measureCAP(const std::vector<unsigned>& channels) {
+    logger(logWARNING)
+        << "IMeter::measureCAP() not implemented for this multimeter (name=\""
+        << m_name << ").";
+    return {};
+}
+
 double IMeter::measureDCI(unsigned channel) {
-    logger(logWARNING) << "measureDCI() not implemented for this multimeter.";
+    logger(logWARNING)
+        << "IMeter::measureDCI() not implemented for this multimeter (name=\""
+        << m_name << ").";
     return 0;
+}
+
+std::vector<double> IMeter::measureDCI(const std::vector<unsigned>& channels) {
+    logger(logWARNING)
+        << "IMeter::measureDCI() not implemented for this multimeter (name=\""
+        << m_name << ").";
+    return {};
 }

@@ -28,10 +28,22 @@ target_sources(powersupply PRIVATE powersupply.cpp)
 target_link_libraries(powersupply PRIVATE Utils Com PS EquipConf)
 
 #
+# meter
+add_executable(meter)
+target_sources(meter PRIVATE meter.cpp)
+target_link_libraries(meter PRIVATE Utils Com Meter EquipConf)
+
+#
 # listSupportedPS
 add_executable(listSupportedPS)
 target_sources(listSupportedPS PRIVATE listSupportedPS.cpp)
 target_link_libraries(listSupportedPS PRIVATE Utils PS EquipConf)
+
+#
+# listSupportedMeter
+add_executable(listSupportedMeter)
+target_sources(listSupportedMeter PRIVATE listSupportedMeter.cpp)
+target_link_libraries(listSupportedMeter PRIVATE Utils Meter EquipConf)
 
 #
 # listSupportedDevices

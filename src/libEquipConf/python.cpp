@@ -3,6 +3,8 @@
 
 #include "DataSinkConf.h"
 #include "EquipConf.h"
+#include "IPowerSupply.h"
+#include "PowerSupplyChannel.h"
 #include "nlohmann/json.hpp"
 #include "pybind11_json/pybind11_json.hpp"
 

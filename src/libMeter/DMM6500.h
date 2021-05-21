@@ -39,6 +39,8 @@ class DMM6500 : public IMeter {
      * channel > 0 means measure with specific channel on scanner card
      */
     virtual double measureDCV(unsigned channel = 0);
+    virtual std::vector<double> measureDCV(
+        const std::vector<unsigned>& channels);
 
     /** measure DC current (unit: A)
      * @param channel: channel ID to perform the measurement
@@ -46,6 +48,8 @@ class DMM6500 : public IMeter {
      * channel > 0 means measure with specific channel on scanner card
      */
     virtual double measureDCI(unsigned channel = 0);
+    virtual std::vector<double> measureDCI(
+        const std::vector<unsigned>& channels);
 
     /*
      measure resistance (unit: Ohm)
@@ -55,6 +59,8 @@ class DMM6500 : public IMeter {
      * @param use4w: whether or not use 4-wire method
     */
     virtual double measureRES(unsigned channel = 0, bool use4w = false);
+    virtual std::vector<double> measureRES(
+        const std::vector<unsigned>& channels);
 
     /*
      measure capacitance (unit: F)
@@ -63,6 +69,8 @@ class DMM6500 : public IMeter {
      * channel > 0 means measure with specific channel on scanner card
     */
     virtual double measureCAP(unsigned channel = 0);
+    virtual std::vector<double> measureCAP(
+        const std::vector<unsigned>& channels);
 
  private:
     void send(const std::string& cmd);
