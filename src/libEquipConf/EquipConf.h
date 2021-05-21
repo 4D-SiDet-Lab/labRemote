@@ -5,9 +5,10 @@
 #include <string>
 #include <unordered_map>
 
-#include "ICom.h"
-#include "IPowerSupply.h"
-#include "PowerSupplyChannel.h"
+class ICom;
+class IPowerSupply;
+class IMeter;
+class PowerSupplyChannel;
 
 /** \brief Factory for discovering hardware resources and instantiate/configure
  * controllers.
@@ -91,12 +92,28 @@ class EquipConf {
     std::shared_ptr<PowerSupplyChannel> getPowerSupplyChannel(
         const std::string& name);
 
+    /** Get Meter object corresponding to name
+     *
+     * If this is the first time the meter is requested by name:
+     *  1. Create the meter object
+     *  2. Call IMeter initialization and connect routine
+     *  3. Call IMeter::checkCompatibilityList()
+     *
+     *  @param name label for the hardware object in the JSON configuration file
+     *  (*not* the model)
+     */
+    std::shared_ptr<IMeter> getMeter(const std::string& name);
+
     /** @} */
 
  private:
     /// JSON file with hardware list and options (see example
     /// input-hw.nlohmann::json file for syntax)
     nlohmann::json m_hardwareConfig;
+
+    //
+    // Power supplies
+    //
 
     /// Stored handles of IPowerSupply pointers created
     std::unordered_map<std::string, std::shared_ptr<IPowerSupply>>
@@ -105,6 +122,13 @@ class EquipConf {
     /// Stored handles of PowerSupplyChannel pointers created
     std::unordered_map<std::string, std::shared_ptr<PowerSupplyChannel>>
         m_listPowerSupplyChannel;
+
+    //
+    // Meters
+    //
+
+    /// Stored handles of IMeter pointers created
+    std::unordered_map<std::string, std::shared_ptr<IMeter>> m_listMeter;
 
     /** \brief Create and initialize a ICom object based on JSON settings
      *

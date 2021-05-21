@@ -15,6 +15,7 @@
 #include "EquipConf.h"
 #include "IPowerSupply.h"
 #include "Logger.h"
+#include "PowerSupplyChannel.h"
 using json = nlohmann::json;
 
 //------ SETTINGS

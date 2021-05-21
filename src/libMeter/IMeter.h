@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "ICom.h"
 
@@ -23,7 +24,21 @@ class IMeter {
      */
     IMeter(const std::string& name, std::vector<std::string> models = {});
 
+    /** Set communication object
+     * The object is initialized if not already.
+     *
+     * Communication with the meter is checked after
+     * setting the communication object.
+     * If the device does not respond to `ping()`, an exception is thrown.
+     *
+     * @param com ICom instance for communicating with the IMeter instance
+     */
     virtual void setCom(std::shared_ptr<ICom> com);
+
+    /** Store JSON hardware configuration
+     * @param config JSON configuration for the given meter only
+     */
+    virtual void setConfiguration(const nlohmann::json& config);
 
     /** ping the device
      * @param dev: index of the device to ping (if there are multiple parts
@@ -56,10 +71,22 @@ class IMeter {
      */
     virtual double measureDCV(unsigned channel = 0);
 
+    /** measure DC voltage (unit: V) across a set of channels
+     * @param channels: list of channels to measure
+     */
+    virtual std::vector<double> measureDCV(
+        const std::vector<unsigned>& channels);
+
     /** measure DC current (unit: A)
      * @param channel: channel ID to perform the measurement
      */
     virtual double measureDCI(unsigned channel = 0);
+
+    /** measure DC current (unit: A) across a set of channels
+     * @param channels: list of channels to measure
+     */
+    virtual std::vector<double> measureDCI(
+        const std::vector<unsigned>& channels);
 
     /** measure resistance (unit: Ohm)
      * @param channel: channel ID to perform the measurement
@@ -67,10 +94,22 @@ class IMeter {
      */
     virtual double measureRES(unsigned channel = 0, bool use4w = false);
 
+    /** measure resistance (unit: Ohm) across a set of channels
+     * @param channels: list of channels to measure
+     */
+    virtual std::vector<double> measureRES(
+        const std::vector<unsigned>& channels);
+
     /** measure capacitance (unit: F)
      * @param channel: channel ID to perform the measurement
      */
     virtual double measureCAP(unsigned channel = 0);
+
+    /** measure capacitance (unit: F) across a set of channels
+     * @param channels: list of channels to measure
+     */
+    virtual std::vector<double> measureCAP(
+        const std::vector<unsigned>& channels);
 
  protected:
     std::shared_ptr<ICom> m_com = nullptr;
