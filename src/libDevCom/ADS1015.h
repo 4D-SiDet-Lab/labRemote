@@ -156,7 +156,7 @@ class ADS1015 : public ADCDevice {
  private:
     std::shared_ptr<I2CCom> m_com;
 
-    enum class Address : uint16_t {
+    enum class Register : uint16_t {
         CONVERT = 0x00,
         CONFIG = 0x01,
         LOWTHRESH = 0x02,

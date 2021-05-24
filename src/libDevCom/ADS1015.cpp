@@ -78,12 +78,12 @@ int32_t ADS1015::readCount(uint8_t channel) {
     configStartConversion(config);
 
     // write the configuration
-    m_com->write_reg16(static_cast<uint16_t>(Address::CONFIG), config);
+    m_com->write_reg16(static_cast<uint16_t>(Register::CONFIG), config);
     while (!conversionComplete()) {
     }
 
     uint16_t result =
-        m_com->read_reg16(static_cast<uint16_t>(Address::CONVERT));
+        m_com->read_reg16(static_cast<uint16_t>(Register::CONVERT));
 
     // ADS1015 writes 12-bit results shifted by four, so remove the shift
     result = result >> 4;
@@ -168,8 +168,8 @@ void ADS1015::configSingleShot(uint16_t& config) {
             Config::CLAT_NONLAT) |  // Non-latching (default val)
         static_cast<uint16_t>(Config::CPOL_ACTVLOW) |  // Alert/Rdy active low
                                                        // (default val)
-        static_cast<uint16_t>(Config::CMODE_TRAD) |  // Traditional comparator
-                                                     // (default val)
+        static_cast<uint16_t>(Config::CMODE_TRAD) |    // Traditional comparator
+                                                       // (default val)
         static_cast<uint16_t>(
             Config::RATE_1600HZ) |  // 1600 samples per second (default)
         static_cast<uint16_t>(
@@ -189,7 +189,7 @@ void ADS1015::configStartConversion(uint16_t& config) {
 }
 
 bool ADS1015::conversionComplete() {
-    uint16_t reg = m_com->read_reg16(static_cast<uint16_t>(Address::CONFIG));
+    uint16_t reg = m_com->read_reg16(static_cast<uint16_t>(Register::CONFIG));
     return (reg & 0x8000) != 0;
 }
 
