@@ -33,12 +33,12 @@ const std::map<ADS1015::Gain, ADS1015::FullScaleRange> ADS1015::gainToFSRMap = {
     {ADS1015::Gain::xSIXTEEN, ADS1015::FullScaleRange::FSR_0_256}};
 
 const std::map<ADS1015::Gain, ADS1015::Config> ADS1015::gainToConfigMap = {
-    {ADS1015::Gain::xTWOTHIRDS, ADS1015::Config::CONFIG_PGA_TWOTHIRDS},
-    {ADS1015::Gain::xONE, ADS1015::Config::CONFIG_PGA_1},
-    {ADS1015::Gain::xTWO, ADS1015::Config::CONFIG_PGA_2},  // device default
-    {ADS1015::Gain::xFOUR, ADS1015::Config::CONFIG_PGA_4},
-    {ADS1015::Gain::xEIGHT, ADS1015::Config::CONFIG_PGA_8},
-    {ADS1015::Gain::xSIXTEEN, ADS1015::Config::CONFIG_PGA_16}};
+    {ADS1015::Gain::xTWOTHIRDS, ADS1015::Config::PGA_TWOTHIRDS},
+    {ADS1015::Gain::xONE, ADS1015::Config::PGA_1},
+    {ADS1015::Gain::xTWO, ADS1015::Config::PGA_2},  // device default
+    {ADS1015::Gain::xFOUR, ADS1015::Config::PGA_4},
+    {ADS1015::Gain::xEIGHT, ADS1015::Config::PGA_8},
+    {ADS1015::Gain::xSIXTEEN, ADS1015::Config::PGA_16}};
 
 ADS1015::ADS1015(std::shared_ptr<I2CCom> com)
     : ADCDevice(std::make_shared<LinearCalibration>(
@@ -78,12 +78,12 @@ int32_t ADS1015::readCount(uint8_t channel) {
     configStartConversion(config);
 
     // write the configuration
-    m_com->write_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG), config);
+    m_com->write_reg16(static_cast<uint16_t>(Address::CONFIG), config);
     while (!conversionComplete()) {
     }
 
     uint16_t result =
-        m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONVERT));
+        m_com->read_reg16(static_cast<uint16_t>(Address::CONVERT));
 
     // ADS1015 writes 12-bit results shifted by four, so remove the shift
     result = result >> 4;
@@ -124,16 +124,16 @@ void ADS1015::configChannel(uint16_t& config, uint8_t channel) {
 void ADS1015::configSingleEndedChannel(uint16_t& config, uint8_t channel) {
     switch (channel) {
         case 0:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_0);
+            config |= static_cast<uint16_t>(Config::MUX_SINGLE_0);
             break;
         case 1:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_1);
+            config |= static_cast<uint16_t>(Config::MUX_SINGLE_1);
             break;
         case 2:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_2);
+            config |= static_cast<uint16_t>(Config::MUX_SINGLE_2);
             break;
         case 3:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_SINGLE_3);
+            config |= static_cast<uint16_t>(Config::MUX_SINGLE_3);
             break;
         default:
             std::stringstream e;
@@ -147,10 +147,10 @@ void ADS1015::configSingleEndedChannel(uint16_t& config, uint8_t channel) {
 void ADS1015::configDifferentialChannel(uint16_t& config, uint8_t channel) {
     switch (channel) {
         case 0:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_DIFF_P0_N1);
+            config |= static_cast<uint16_t>(Config::MUX_DIFF_P0_N1);
             break;
         case 1:
-            config |= static_cast<uint16_t>(Config::CONFIG_MUX_DIFF_P2_N3);
+            config |= static_cast<uint16_t>(Config::MUX_DIFF_P2_N3);
             break;
         default:
             throw std::runtime_error(
@@ -163,19 +163,17 @@ void ADS1015::configDifferentialChannel(uint16_t& config, uint8_t channel) {
 void ADS1015::configSingleShot(uint16_t& config) {
     config |=
         static_cast<uint16_t>(
-            Config::CONFIG_CQUE_NONE) |  // Disable the comparator (default val)
+            Config::CQUE_NONE) |  // Disable the comparator (default val)
         static_cast<uint16_t>(
-            Config::CONFIG_CLAT_NONLAT) |  // Non-latching (default val)
+            Config::CLAT_NONLAT) |  // Non-latching (default val)
+        static_cast<uint16_t>(Config::CPOL_ACTVLOW) |  // Alert/Rdy active low
+                                                       // (default val)
+        static_cast<uint16_t>(Config::CMODE_TRAD) |  // Traditional comparator
+                                                     // (default val)
         static_cast<uint16_t>(
-            Config::CONFIG_CPOL_ACTVLOW) |  // Alert/Rdy active low   (default
-                                            // val)
+            Config::RATE_1600HZ) |  // 1600 samples per second (default)
         static_cast<uint16_t>(
-            Config::CONFIG_CMODE_TRAD) |  // Traditional comparator (default
-                                          // val)
-        static_cast<uint16_t>(
-            Config::CONFIG_RATE_1600HZ) |  // 1600 samples per second (default)
-        static_cast<uint16_t>(
-            Config::CONFIG_MODE_SINGLE);  // Single-shot mode (default)
+            Config::MODE_SINGLE);  // Single-shot mode (default)
 }
 
 void ADS1015::configPGA(uint16_t& config) {
@@ -187,12 +185,11 @@ void ADS1015::configPGA(uint16_t& config) {
 
 void ADS1015::configStartConversion(uint16_t& config) {
     // set 'start single-conversion' bit
-    config |= static_cast<uint16_t>(Config::CONFIG_OS_SINGLE);
+    config |= static_cast<uint16_t>(Config::OS_SINGLE);
 }
 
 bool ADS1015::conversionComplete() {
-    uint16_t reg =
-        m_com->read_reg16(static_cast<uint16_t>(Address::POINTER_CONFIG));
+    uint16_t reg = m_com->read_reg16(static_cast<uint16_t>(Address::CONFIG));
     return (reg & 0x8000) != 0;
 }
 
