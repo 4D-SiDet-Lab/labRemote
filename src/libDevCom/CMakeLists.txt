@@ -43,6 +43,7 @@ target_sources(DevCom
   AD56X9.cpp
 
   ADCDevice.cpp
+  ADS1015.cpp
   AD799X.cpp
   MAX11619.cpp
   MCP3425.cpp
