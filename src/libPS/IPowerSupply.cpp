@@ -20,12 +20,8 @@ void IPowerSupply::setCom(std::shared_ptr<ICom> com) {
     if (!ping()) throw std::runtime_error("Failed communication with the PS");
 }
 
-void IPowerSupply::setConfiguration(const nlohmann::json& config) {
-    m_config = config;
-}
-
-const nlohmann::json& IPowerSupply::getConfiguration() const {
-    return m_config;
+void IPowerSupply::setConfiguration(const nlohmann::json& /*config*/) {
+    // default is to do nothing
 }
 
 void IPowerSupply::checkCompatibilityList() {
