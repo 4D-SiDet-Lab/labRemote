@@ -1,6 +1,13 @@
+include(GNUInstallDirs)
+
 file(GLOB REGISTER_PYTHON_MODULE_SRC
           CONFIGURE_DEPENDS
           "${PROJECT_SOURCE_DIR}/src/*/python.cpp"
+          )
+
+file(GLOB LABREMOTE_PYTHON_SRC
+          CONFIGURE_DEPENDS
+          "${PROJECT_SOURCE_DIR}/src/labRemote/*.py"
           )
 
 set(python_module_name _labRemote)
@@ -10,10 +17,12 @@ pybind11_add_module(${python_module_name} module.cpp ${REGISTER_PYTHON_MODULE_SR
 target_link_libraries(${python_module_name} PRIVATE ${labremote_libs} pybind11_json)
 
 if (SKBUILD)
-    # install the compiled python module in src/labRemote to be picked up by the python wheels setup
-    install(TARGETS ${python_module_name} LIBRARY DESTINATION src/labRemote)
-    # co-locate all dependent shared libaries alongside where we put the python wrapper
-    install(TARGETS ${labremote_libs} LIBRARY DESTINATION src/labRemote)
+    # Installing all python files to the root of the package
+    install(FILES ${LABREMOTE_PYTHON_SRC} DESTINATION .)
+    # Installing the extension module to the root of the package
+    install(TARGETS ${python_module_name} LIBRARY DESTINATION .)
+    # Installing dependent libs under the LIBDIR of the package
+    install(TARGETS ${labremote_libs} LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
     # Set the RPATH
     if (APPLE)
@@ -21,5 +30,6 @@ if (SKBUILD)
     else()
       set(rpath "$ORIGIN")
     endif()
-    set_target_properties(${python_module_name} ${labremote_libs} PROPERTIES INSTALL_RPATH ${rpath})
+    set_target_properties(${python_module_name} PROPERTIES INSTALL_RPATH "${rpath}/${CMAKE_INSTALL_LIBDIR}")
+    set_target_properties(${labremote_libs} PROPERTIES INSTALL_RPATH "${rpath}")
 endif()

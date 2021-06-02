@@ -64,24 +64,34 @@ set(LABREMOTE_SCHEMA_FILENAME "labremote_config_schema.json")
 file(COPY schema/${LABREMOTE_SCHEMA_FILENAME} DESTINATION ${CMAKE_BINARY_DIR}/share/schema)
 INSTALL(FILES schema/${LABREMOTE_SCHEMA_FILENAME} DESTINATION ${CMAKE_INSTALL_PREFIX}/share/labRemote/schema)
 
+#NB:  - USE_PYTHON is enabled when python bindings are requested
+#     - SKBUILD is enabled when building a python package
+#       - SKBUILD uses '-DUSE_PYTHON=ON'
+
 #
 # Add libraries
 add_subdirectory(exts)
-add_subdirectory(libPS)
-add_subdirectory(libMeter)
-add_subdirectory(libLoad)
-add_subdirectory(libCom)
-add_subdirectory(libDevCom)
-add_subdirectory(libScope)
-add_subdirectory(libUtils)
-add_subdirectory(libEquipConf)
-add_subdirectory(libDataSink)
 add_subdirectory(libChiller)
+add_subdirectory(libCom)
+add_subdirectory(libDataSink)
+add_subdirectory(libDevCom)
+add_subdirectory(libEquipConf)
+add_subdirectory(libPS)
+add_subdirectory(libUtils)
+
+# libs not needed/used for python bindings
+if (NOT SKBUILD)
+  add_subdirectory(libLoad)
+  add_subdirectory(libMeter)
+  add_subdirectory(libScope)
+endif()
 
 #
 # Add binaries
-add_subdirectory(examples)
-add_subdirectory(tools)
+if (NOT SKBUILD)
+  add_subdirectory(examples)
+  add_subdirectory(tools)
+endif()
 
 #
 # Add the python module subdirectory if flag is set and the

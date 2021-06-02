@@ -12,6 +12,12 @@ build/*
 *.egg-info
 *.pickle
 *pycache*
+*.whl
+src/labRemote/version.py
+MANIFEST
+_skbuild
+dist
+wheelhouse
 
 ##
 ## build files
