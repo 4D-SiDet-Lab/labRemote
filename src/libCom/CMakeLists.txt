@@ -7,6 +7,7 @@ target_sources(Com
   TextSerialCom.cpp
   GPIBSerialCom.cpp
   CharDeviceCom.cpp
+  LXICom.cpp
   )
 target_link_libraries(Com PRIVATE Utils)
 target_link_libraries(Com PUBLIC ${JSON_LIBS})

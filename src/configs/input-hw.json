@@ -52,6 +52,16 @@
                 "port": "/dev/ttyUSB1",
                 "gpib_addr": 3
             }
+        },
+        {
+            "name": "PSTTILXI",
+            "hw-type": "PS",
+            "hw-model": "TTIPs",
+            "communication": {
+                "protocol" : "LXICom",
+                "host" : "TTIPL303QMD-P",
+                "port" : 9221
+            }
         }
     ],
     "channels": [
