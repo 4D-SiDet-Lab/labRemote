@@ -1,10 +1,8 @@
 stages:
+  - check
   - build
   - package
   - deploy
-
-variables:
-  GIT_SUBMODULE_STRATEGY: recursive
 
 .base:
   image: centos:7
@@ -20,25 +18,68 @@ variables:
                      libusb-devel
                      python3-devel
 
-format_check:
-    extends: .base
-    stage: build
-    script:
-      - python3 -m pip install --upgrade pip wheel
-      - python3 -m pip install clang-format
-      - echo " *** Checking format ***"
-      - ./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
+.cibuildwheel:
+  image: python:3.8
+  stage: package
+  # make a docker daemon available for cibuildwheel to use
+  tags:
+    - docker-privileged
+  services:
+    - name: docker:dind
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_DRIVER: overlay2
+    # See https://github.com/docker-library/docker/pull/166
+    DOCKER_TLS_CERTDIR: ""
+    CIBW_PLATFORM: linux
+    CIBW_ARCHS_LINUX: x86_64
+    GIT_SUBMODULE_STRATEGY: recursive
+  script:
+    - curl -sSL https://get.docker.com/ | sh
+    - python -m pip install cibuildwheel
+    - cibuildwheel --output-dir dist
+  artifacts:
+    paths:
+      - dist/
 
-build-bare:
+check_format:
+  image:
+    name: kratsg/clang-format
+    entrypoint: [""]
+  stage: check
+  script:
+    - run-clang-format -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
+
+check_json:
+  image: centos:7
+  stage: check
+  before_script:
+    - yum -y install yajl
+  script:
+    - json_verify  < src/configs/input-hw.json
+
+check_manifest:
+  image: python:3.8
+  stage: check
+  script:
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install check-manifest
+    - check-manifest
+
+build_bare:
   extends: .base
   stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - mkdir build
     - cd build
     - cmake3 ..
     - make
 
-build-bare-python:
+build_bare-python:
   extends: .base
   stage: build
   variables:
@@ -52,13 +93,13 @@ build-bare-python:
     - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
     - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testChiller = labRemote.chiller.PolySciLM();"
 
-
-build-pip-install:
+build_pip-install:
   extends: .base
   stage: build
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
+    - yum install -y git
     - python3 -m venv myenv
     - source myenv/bin/activate
     - pip install -U pip
@@ -74,6 +115,8 @@ build-pip-install:
 build:
   extends: .base
   stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - echo "Hello World"
     #- curl -o /etc/yum.repos.d/picoscope.repo https://labs.picotech.com/rpm/picoscope.repo
@@ -96,26 +139,51 @@ build:
     - cmake3 ..
     - make
 
-validate_json:
-  image: centos:7
-  stage: build
-  before_script:
-    - yum -y install yajl
-  script:
-    - json_verify  < src/configs/input-hw.json
-
 package_image:
   stage: package
   image:
     name: gitlab-registry.cern.ch/ci-tools/docker-image-builder
     entrypoint: [""]
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR
                        --dockerfile $CI_PROJECT_DIR/ci/Dockerfile
                        --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
 
-deploy:
+package_cpy36:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp36-*
+
+package_py37:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp37-*
+
+package_py38:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp38-*
+
+package_py39:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp39-*
+
+package_sdist:
+  image: python:3.8
+  stage: package
+  script:
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install build
+    - python -m build --sdist --outdir dist/ .
+  artifacts:
+    paths:
+      - dist/
+
+deploy_doxygen:
   extends: .base
   stage: deploy
   only:
@@ -138,3 +206,21 @@ deploy:
     - cd doc/html
     - CI_OUTPUT_DIR=./ deploy-eos
 
+deploy_python:
+  image: python:3.8
+  stage: deploy
+  only:
+    refs:
+      - main
+      - devel
+      - tags
+  variables:
+    TWINE_PASSWORD: '${CI_JOB_TOKEN}'
+    TWINE_USERNAME: 'gitlab-ci-token'
+    TWINE_REPOSITORY_URL: 'https://gitlab.cern.ch/api/v4/projects/${CI_PROJECT_ID}/packages/pypi'
+  script:
+    - python -m pip install --upgrade pip setuptools wheel
+    - python -m pip install twine
+    - ls -lavh dist/
+    - python -m twine check dist/*
+    - python -m twine upload dist/*
