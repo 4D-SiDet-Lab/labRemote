@@ -43,8 +43,8 @@ class HuberChiller : public IChiller {
      * \param com The serial communication interface connected
      *   to the chiller
      */
-    HuberChiller();
-    ~HuberChiller();
+    HuberChiller(const std::string& name);
+    ~HuberChiller() = default;
 
     //! Initialize the serial communication channel
     void init();

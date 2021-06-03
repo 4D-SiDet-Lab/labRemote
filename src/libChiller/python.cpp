@@ -1,15 +1,21 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "nlohmann/json.hpp"
+#include "pybind11_json/pybind11_json.hpp"
+namespace py = pybind11;
+
 #include "HuberChiller.h"
 #include "IChiller.h"
 #include "PolySciLM.h"
 
-namespace py = pybind11;
-
 class PyIChiller : public IChiller {
  public:
     using IChiller::IChiller;
+
+    void setConfiguration(const nlohmann::json& config) override {
+        PYBIND11_OVERLOAD_PURE(void, IChiller, setConfiguration, config);
+    }
 
     void init() override { PYBIND11_OVERLOAD_PURE(void, IChiller, init, ); }
 
@@ -38,7 +44,8 @@ class PyIChiller : public IChiller {
 
 void register_chiller(py::module& m) {
     py::class_<IChiller, PyIChiller, std::shared_ptr<IChiller>>(m, "IChiller")
-        .def(py::init<>())
+        .def(py::init<const std::string&, std::vector<std::string>>())
+        .def("setConfiguration", &IChiller::setConfiguration)
         .def("init", &IChiller::init)
         .def("setCom", &IChiller::setCom)
         .def("turnOn", &IChiller::turnOn)
@@ -50,8 +57,9 @@ void register_chiller(py::module& m) {
 
     py::class_<HuberChiller, IChiller, std::shared_ptr<HuberChiller>>(
         m, "HuberChiller")
-        .def(py::init<>())
+        .def(py::init<const std::string&>())
         .def("init", &HuberChiller::init)
+        .def("setCom", &HuberChiller::setCom)
         .def("turnOn", &HuberChiller::turnOn)
         .def("turnOff", &HuberChiller::turnOff)
         .def("setTargetTemperature", &HuberChiller::setTargetTemperature)
@@ -61,7 +69,7 @@ void register_chiller(py::module& m) {
         .def("getFaultStatus", &HuberChiller::getFaultStatus);
 
     py::class_<PolySciLM, IChiller, std::shared_ptr<PolySciLM>>(m, "PolySciLM")
-        .def(py::init<>())
+        .def(py::init<const std::string&>())
         .def("init", &PolySciLM::init)
         .def("turnOn", &PolySciLM::turnOn)
         .def("turnOff", &PolySciLM::turnOff)

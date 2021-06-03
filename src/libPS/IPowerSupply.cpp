@@ -8,7 +8,7 @@
 #include "Logger.h"
 
 IPowerSupply::IPowerSupply(const std::string& name,
-                           std::vector<std::string> models) {
+                           const std::vector<std::string>& models) {
     m_name = name;
     m_models = models;
 }

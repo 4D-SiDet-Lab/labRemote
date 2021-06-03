@@ -52,6 +52,18 @@ target_sources(listSupportedDevices PRIVATE listSupportedDevices.cpp)
 target_link_libraries(listSupportedDevices PRIVATE Utils DevCom)
 
 #
+# chiller
+add_executable(chiller)
+target_sources(chiller PRIVATE chiller.cpp)
+target_link_libraries(chiller PRIVATE Utils Chiller Com EquipConf)
+
+#
+# listSupportedChiller
+add_executable(listSupportedChillers)
+target_sources(listSupportedChillers PRIVATE listSupportedChillers.cpp)
+target_link_libraries(listSupportedChillers PRIVATE Utils Chiller EquipConf)
+
+#
 # ps_monitor
 add_executable(ps_monitor)
 target_sources(ps_monitor PRIVATE ps_monitor.cpp)

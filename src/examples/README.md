@@ -12,7 +12,6 @@ Tabulated below are the `labRemote` examples, with some additional details relat
 | tempsensor_monitor_example | [Yes](src/examples/tempsensor_monitor_example.py) | `libDevCom` | [FT232H](src/libDevCom/FT232H.h), [HIH61300](src/libDevCom/HIH6130.h), [I2CFTDICom](src/libDevCom/I2CFTDICom.h) | |
 | temp_hum_monitor_example | [Yes](src/examples/temp_hum_monitor_example.py) | `libDevCom`, `libDataSink`, `libCom` | [NTCSensor](src/libDevCom/NTCSensor.h), [PtSensor](src/libDevCom/PtSensor.h), [HIH4000](src/libDevCom/HIH4000.h), [ADCDevComuino](src/libDevCom/ADCDevComuino.h) | [TextSerialCom](src/libCom/TextSerialCom.h)|
 | [devcomuino_example](#arduino-communication) | [Yes](src/examples/devcomuino_example.py) | `libCom` | | [TextSerialCom](src/libCom/TextSerialCom) |
-| chiller_example | [Yes](src/examples/chiller_example.py) | `libChiller` | [PolySciLM](src/libChiller/PolySciLM.h) | [TextSerialCom](src/libCom/TextSerialCom) |
 | Si7021_example | [Yes](src/examples/Si7021_example.py) | `libDevCom` | [Si7021](src/libDevCom/Si7021.h), [I2CDevComuino](src/libDevCom/I2CDevComuino.h) | |
 | fluke_example | No | `libMeter` | [Fluke8842](src/libMeter/Fluke8842.h) | |
 | scope_example | No | `libScope` | [PS6000](src/libScope/PS6000.h) | |

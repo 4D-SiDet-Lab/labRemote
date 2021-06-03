@@ -41,7 +41,8 @@ class IPowerSupply {
      * @param name Name of the power supply
      * @param models List of tested models (empty means no check is performed)
      */
-    IPowerSupply(const std::string& name, std::vector<std::string> models = {});
+    IPowerSupply(const std::string& name,
+                 const std::vector<std::string>& models = {});
 
     /** Set communication object
      *
