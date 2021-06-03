@@ -39,8 +39,8 @@ class PolySciLM : public IChiller {
      * \param com The serial communication interface connected
      *   to the chiller
      */
-    PolySciLM();
-    ~PolySciLM();
+    PolySciLM(const std::string& name);
+    ~PolySciLM() = default;
 
     //! Initialize the serial communication channel
     void init();

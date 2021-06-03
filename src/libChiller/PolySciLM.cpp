@@ -1,8 +1,10 @@
 #include "PolySciLM.h"
 
-PolySciLM::PolySciLM() : m_convert(false) {}
+#include "ChillerRegistry.h"
+REGISTER_CHILLER(PolySciLM)
 
-PolySciLM::~PolySciLM() {}
+PolySciLM::PolySciLM(const std::string& name)
+    : IChiller(name, {"PolySciLM"}), m_convert(false) {}
 
 void PolySciLM::init() { m_convert = !getTemperatureUnit(); }
 

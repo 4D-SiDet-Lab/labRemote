@@ -33,7 +33,7 @@
             "type": "object",
             "properties": {
                 "name": { "type": "string" },
-                "hw-type": { "type": "string", "enum": ["PS", "Meter"]},
+                "hw-type": { "type": "string", "enum": ["PS", "Meter", "Chiller"]},
                 "hw-model": { "type": "string" },
                 "communication" : { "$ref": "#/definitions/def_device_communication" },
                 "autoVoltageRange": { "type": "boolean" },

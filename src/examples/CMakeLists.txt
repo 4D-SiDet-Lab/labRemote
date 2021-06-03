@@ -29,11 +29,6 @@ if ( ${libScope_FOUND} )
     target_compile_definitions(scope_example PRIVATE SCOPE=1)
 endif()
 
-# chiller
-add_executable(chiller_example)
-target_sources(chiller_example PRIVATE chiller_example.cpp)
-target_link_libraries(chiller_example PRIVATE Utils Chiller Com)
-
 # datasink
 add_executable(datasink_example)
 target_sources(datasink_example PRIVATE datasink_example.cpp)

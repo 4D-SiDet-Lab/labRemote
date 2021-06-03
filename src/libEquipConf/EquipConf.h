@@ -8,6 +8,7 @@
 class ICom;
 class IPowerSupply;
 class IMeter;
+class IChiller;
 class PowerSupplyChannel;
 
 /** \brief Factory for discovering hardware resources and instantiate/configure
@@ -104,6 +105,18 @@ class EquipConf {
      */
     std::shared_ptr<IMeter> getMeter(const std::string& name);
 
+    /** Get Chiller object corresponding to name
+     *
+     * If this is the first time the chiller is requested by name:
+     *  1. Create the chiller object
+     *  2. Call IChiller initialization and connect routine
+     *  3. Call IChiller::checkCompatibilityList()
+     *
+     *  @param name label for the hardware object in the JSON configuration file
+     *  (*not* the model)
+     */
+    std::shared_ptr<IChiller> getChiller(const std::string& name);
+
     /** @} */
 
  private:
@@ -129,6 +142,13 @@ class EquipConf {
 
     /// Stored handles of IMeter pointers created
     std::unordered_map<std::string, std::shared_ptr<IMeter>> m_listMeter;
+
+    //
+    // Chillers
+    //
+
+    /// Stored handles of IChiller pointers created
+    std::unordered_map<std::string, std::shared_ptr<IChiller>> m_listChiller;
 
     /** \brief Create and initialize a ICom object based on JSON settings
      *

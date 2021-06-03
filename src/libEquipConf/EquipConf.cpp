@@ -5,8 +5,10 @@
 #include <iostream>
 #include <string>
 
+#include "ChillerRegistry.h"
 #include "ComRegistry.h"
 #include "FileUtils.h"  // labremote_schema_file
+#include "IChiller.h"
 #include "ICom.h"
 #include "IMeter.h"
 #include "IPowerSupply.h"
@@ -275,6 +277,55 @@ std::shared_ptr<IMeter> EquipConf::getMeter(const std::string& name) {
     m_listMeter[name] = meter;
 
     return meter;
+}
+
+std::shared_ptr<IChiller> EquipConf::getChiller(const std::string& name) {
+    // check fi we have already constructed the requested IChiller instance,
+    // and if so return that one
+    if (m_listChiller.find(name) != m_listChiller.end()) {
+        return m_listChiller[name];
+    }
+
+    // create the requested IChiller instance based on the loaded hardware
+    // configuration
+    json reqChillerConf = getDeviceConf(name);
+    if (reqChillerConf.empty()) {
+        logger(logWARNING)
+            << "Requested device not found in input configuration file: "
+            << name;
+        return nullptr;
+    }
+
+    if (reqChillerConf["hw-type"] != "Chiller") {
+        logger(logWARNING) << "Requested chiller device has wrong hw-type "
+                              "field in configuration (device name = "
+                           << name << ", provided hw-type = "
+                           << reqChillerConf["hw-type"]
+                           << ", expected hw-type = Chiller)";
+        return nullptr;
+    }
+
+    // setup the device
+    std::shared_ptr<IChiller> chiller =
+        EquipRegistry::createChiller(reqChillerConf["hw-model"], name);
+
+    // configure the meter
+    chiller->setConfiguration(reqChillerConf);
+
+    // setup the communication object for this chiller
+    if (!reqChillerConf.contains("communication")) {
+        // this check is implicitly handled by the schema checking...
+        logger(logWARNING)
+            << "Requested device is missing communication configuration";
+        return nullptr;
+    }
+
+    chiller->setCom(createCommunication(reqChillerConf["communication"]));
+
+    // update the cache of loaded chiller objects
+    m_listChiller[name] = chiller;
+
+    return chiller;
 }
 
 std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const {

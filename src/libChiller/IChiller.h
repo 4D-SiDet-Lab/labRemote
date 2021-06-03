@@ -2,8 +2,8 @@
 #define CHILLER_H
 
 #include <memory>
-#include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "ICom.h"
 
@@ -13,11 +13,14 @@
  */
 class IChiller {
  public:
-    IChiller();
-    virtual ~IChiller();
+    /** IChiller constructor
+     * @param name: name of the chiller
+     * @param models: List of tested models (empty means no check is performed)
+     */
+    IChiller(const std::string& name,
+             const std::vector<std::string>& models = {});
+    virtual ~IChiller() = default;
 
-    //! Initialize the chiller and the interface
-    virtual void init() = 0;
     //! Set the communication object
     /**
      *
@@ -26,6 +29,19 @@ class IChiller {
      * \param com ICom instance for communicating with the chiller
      */
     virtual void setCom(std::shared_ptr<ICom> com);
+
+    /** Store JSON hardware configuration
+     * @param config JSON configuration for the given chiller only
+     */
+    virtual void setConfiguration(const nlohmann::json& config);
+
+    /* Return list of supported models. */
+    virtual const std::vector<std::string> getListOfModels() const {
+        return m_models;
+    }
+
+    //! Initialize the chiller and the interface
+    virtual void init() = 0;
     //! Turn the chiller on
     virtual void turnOn() = 0;
     //! Turn the chiller off
@@ -47,6 +63,12 @@ class IChiller {
 
  protected:
     std::shared_ptr<ICom> m_com;
+
+    /** Store device name */
+    std::string m_name;
+
+    /** List of supported models */
+    std::vector<std::string> m_models;
 
     //! Convert Celcius to Fahrenheit
     float ctof(float t);

@@ -91,7 +91,7 @@ build_bare-python:
     - make
     - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote"
     - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
-    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testChiller = labRemote.chiller.PolySciLM();"
+    - PYTHONPATH=lib:$PYTHONPATH python3 -c "import _labRemote as labRemote; testChiller = labRemote.chiller.PolySciLM('testPolySciLMChiller');"
 
 build_pip-install:
   extends: .base
@@ -106,7 +106,7 @@ build_pip-install:
     - pip install .
     - python3 -c "import labRemote"
     - python3 -c "import labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
-    - python3 -c "import labRemote; testChiller = labRemote.chiller.PolySciLM();"
+    - python3 -c "import labRemote; testChiller = labRemote.chiller.PolySciLM('testPolySciLMChiller');"
     - python3 -c "import labRemote.com"
     - python3 -c "import labRemote.ps"
     - python3 -c "import labRemote.ec"

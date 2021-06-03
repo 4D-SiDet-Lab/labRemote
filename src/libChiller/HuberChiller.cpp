@@ -1,10 +1,12 @@
 #include "HuberChiller.h"
 
+#include "ChillerRegistry.h"
+REGISTER_CHILLER(HuberChiller)
+
 #include <cmath>
 
-HuberChiller::HuberChiller() {}
-
-HuberChiller::~HuberChiller() {}
+HuberChiller::HuberChiller(const std::string& name)
+    : IChiller(name, {"HuberChiller"}) {}
 
 void HuberChiller::init() {
     const std::string& termination = m_com->termination();
