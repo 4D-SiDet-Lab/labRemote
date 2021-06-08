@@ -199,6 +199,7 @@ deploy_doxygen:
     variables:
       - $CI_PROJECT_NAMESPACE == "berkeleylab"
   variables:
+    GIT_SUBMODULE_STRATEGY: recursive
     EOS_PATH: "/eos/user/l/labremote/www/${CI_COMMIT_REF_SLUG}"
   image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer
   script:
