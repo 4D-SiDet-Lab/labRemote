@@ -78,11 +78,11 @@ add_subdirectory(libDevCom)
 add_subdirectory(libEquipConf)
 add_subdirectory(libPS)
 add_subdirectory(libUtils)
+add_subdirectory(libMeter)
 
 # libs not needed/used for python bindings
 if (NOT SKBUILD)
   add_subdirectory(libLoad)
-  add_subdirectory(libMeter)
   add_subdirectory(libScope)
 endif()
 
