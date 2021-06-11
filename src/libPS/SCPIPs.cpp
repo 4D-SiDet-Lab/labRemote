@@ -35,6 +35,13 @@ void SCPIPs::turnOn(unsigned channel) { send("OUTPUT ON", channel); }
 
 void SCPIPs::turnOff(unsigned channel) { send("OUTPUT OFF", channel); }
 
+bool SCPIPs::isOn(unsigned channel) {
+    std::string response = SCPIPs::sendreceive(":OUTPUT?", channel);
+    utils::rtrim(response);
+
+    return response == "1";
+}
+
 void SCPIPs::setChannel(unsigned channel) {
     if (m_maxChannels > 0) {  // In-range channel check
         if (channel > m_maxChannels)
