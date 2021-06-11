@@ -39,3 +39,7 @@ void logIt::incrDebug() {
             break;
     }
 }
+
+void logIt::setLogLevel(loglevel_e level) {
+  loglevel = level;
+}
