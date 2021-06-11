@@ -40,6 +40,4 @@ void logIt::incrDebug() {
     }
 }
 
-void logIt::setLogLevel(loglevel_e level) {
-  loglevel = level;
-}
+void logIt::setLogLevel(loglevel_e level) { loglevel = level; }
