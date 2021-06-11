@@ -68,6 +68,12 @@ class SCPIPs : public IPowerSupply {
      */
     virtual void turnOff(unsigned channel);
 
+    /**
+     * Returns 1 if the channel's output is on, and 0 otherwise
+     *
+     */
+    virtual bool isOn(unsigned channel);
+
     /** @} */
 
     /** \name Current Control and Measurement
