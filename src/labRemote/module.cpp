@@ -37,4 +37,15 @@ PYBIND11_MODULE(_labRemote, m) {
     register_meter(meter);
 
     m.def("incrDebug", &logIt::incrDebug);
+    m.def("setLogLevel", &logIt::setLogLevel);
+
+    py::enum_<loglevel_e>(m, "loglevel_e")
+        .value("logERROR", logERROR)
+        .value("logWARNING", logWARNING)
+        .value("logINFO", logINFO)
+        .value("logDEBUG", logDEBUG)
+        .value("logDEBUG1", logDEBUG1)
+        .value("logDEBUG2", logDEBUG2)
+        .value("logDEBUG3", logDEBUG3)
+        .value("logDEBUG4", logDEBUG4);
 }
