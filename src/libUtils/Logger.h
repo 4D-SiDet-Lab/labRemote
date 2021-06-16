@@ -48,6 +48,7 @@ class logIt {
     /** \brief increment debug level of global logging up to maxium allowed
      */
     static void incrDebug();
+    static void setLogLevel(loglevel_e level);
 
  private:
     std::ostringstream _buffer;
