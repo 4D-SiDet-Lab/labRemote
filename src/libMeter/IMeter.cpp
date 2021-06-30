@@ -68,9 +68,10 @@ double IMeter::measureRES(unsigned channel, bool use4w) {
     return 0;
 }
 
-std::vector<double> IMeter::measureRES(const std::vector<unsigned>& channels) {
+std::vector<double> IMeter::measureRES(const std::vector<unsigned>& channels,
+                                       bool use4w) {
     logger(logWARNING)
-        << "IMeter::measureDCV() not implemented for this multimeter (name=\""
+        << "IMeter::measureRES() not implemented for this multimeter (name=\""
         << m_name << ").";
     return {};
 }

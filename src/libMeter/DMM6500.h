@@ -60,7 +60,7 @@ class DMM6500 : public IMeter {
     */
     virtual double measureRES(unsigned channel = 0, bool use4w = false);
     virtual std::vector<double> measureRES(
-        const std::vector<unsigned>& channels);
+        const std::vector<unsigned>& channels, bool use4w = false);
 
     /*
      measure capacitance (unit: F)

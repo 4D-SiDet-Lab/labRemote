@@ -129,10 +129,11 @@ double DMM6500::measureRES(unsigned channel, bool use4w) {
     return std::stod(this->sendreceive(":READ?"));
 }
 
-std::vector<double> DMM6500::measureRES(const std::vector<unsigned>& channels) {
+std::vector<double> DMM6500::measureRES(const std::vector<unsigned>& channels,
+                                        bool use4w) {
     std::vector<double> measurements(channels.size());
     for (unsigned channel : channels) {
-        measurements.push_back(measureRES(channel));
+        measurements.push_back(measureRES(channel, use4w));
     }
     return measurements;
 }
