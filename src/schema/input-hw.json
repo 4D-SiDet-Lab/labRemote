@@ -62,6 +62,15 @@
                 "termination": "\n",
                 "port": "/dev/ttyACM0" 
             }
+        },
+        {
+            "name": "KeysightMeter",
+            "hw-type": "Meter",
+            "hw-model": "KeysightDAQ970A",
+            "communication": {
+                "protocol": "CharDeviceCom",
+                "port": "/dev/usbtmc0"
+            }
         }
     ],
     "channels": [

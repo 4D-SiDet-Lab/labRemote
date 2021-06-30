@@ -78,7 +78,7 @@
                         "parityBit": { "type": "boolean" },
                         "twoStopBits": { "type": "boolean" },
                         "flowControl": { "type": "boolean" },
-                        "charsize": { "type": "integer" },
+                        "charsize": { "type": "string" },
                         "timeout": { "type": "number" }
                     },
                     "required": ["protocol", "port", "termination"],

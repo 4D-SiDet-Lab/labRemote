@@ -8,6 +8,7 @@ target_sources(Meter
   HP3478A.cpp
   PM6680.cpp
   DMM6500.cpp
+  KeysightDAQ970A.cpp
   )
 target_link_libraries(Meter PRIVATE Com Utils)
 target_include_directories(Meter PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

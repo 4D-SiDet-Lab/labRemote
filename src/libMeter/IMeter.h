@@ -90,15 +90,16 @@ class IMeter {
 
     /** measure resistance (unit: Ohm)
      * @param channel: channel ID to perform the measurement
-     * @param use4w: whether or not use 4-wire method
+     * @param use4w: whether or not to use 4-wire method
      */
     virtual double measureRES(unsigned channel = 0, bool use4w = false);
 
     /** measure resistance (unit: Ohm) across a set of channels
      * @param channels: list of channels to measure
+     * @param use4w: whether or not to use 4-wire method
      */
     virtual std::vector<double> measureRES(
-        const std::vector<unsigned>& channels);
+        const std::vector<unsigned>& channels, bool use4w = false);
 
     /** measure capacitance (unit: F)
      * @param channel: channel ID to perform the measurement
