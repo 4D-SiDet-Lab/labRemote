@@ -5,6 +5,7 @@ target_sources(Chiller
   ChillerRegistry.cpp
   HuberChiller.cpp
   PolySciLM.cpp
+  HuberComGate.cpp
   )
 target_link_libraries(Chiller PRIVATE Com Utils)
 target_include_directories(Chiller PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
