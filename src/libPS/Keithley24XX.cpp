@@ -11,7 +11,7 @@
 REGISTER_POWERSUPPLY(Keithley24XX)
 
 Keithley24XX::Keithley24XX(const std::string& name)
-    : IPowerSupply(name, {"2410", "2400"}) {}
+    : IPowerSupply(name, {"2410", "2400", "2401"}) {}
 
 void Keithley24XX::setConfiguration(const nlohmann::json& config) {
     for (const auto& kv : config.items()) {
