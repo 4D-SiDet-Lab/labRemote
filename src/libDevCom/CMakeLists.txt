@@ -54,6 +54,7 @@ target_sources(DevCom
   IOExpander.cpp
   MCP23008.cpp
   MCP23017.cpp
+  TCA9534.cpp
 
   MuxDevice.cpp
   PGA11x.cpp
