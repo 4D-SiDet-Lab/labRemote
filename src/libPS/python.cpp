@@ -22,6 +22,7 @@
 #include "TTIXXXDPPs.h"
 #include "TTIXXXSPPs.h"
 #include "TTIXXXTPPs.h"
+#include "Tenma722XXX.h"
 #include "nlohmann/json.hpp"
 #include "pybind11_json/pybind11_json.hpp"
 
@@ -309,6 +310,12 @@ void register_ps(py::module &m) {
     py::class_<SorensenPs, PyPS<SorensenPs>, IPowerSupply,
                std::shared_ptr<SorensenPs>>(m, "SorensenPs")
         .def(py::init<const std::string &>());
+
+    py::class_<Tenma722XXX, PyPS<Tenma722XXX>, IPowerSupply,
+               std::shared_ptr<Tenma722XXX>>(m, "Tenma722XXX")
+        .def(py::init<const std::string &>())
+        .def("saveSetting", &Tenma722XXX::saveSetting)
+        .def("recallSetting", &Tenma722XXX::recallSetting);
 
     py::class_<TTIPs, PyPS<TTIPs>, IPowerSupply, std::shared_ptr<TTIPs>>(
         m, "TTIPs")
