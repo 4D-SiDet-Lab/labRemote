@@ -3,6 +3,8 @@
 
 #include "DataSinkConf.h"
 #include "EquipConf.h"
+#include "IChiller.h"
+#include "IMeter.h"
 #include "IPowerSupply.h"
 #include "PowerSupplyChannel.h"
 #include "nlohmann/json.hpp"
@@ -23,7 +25,9 @@ void register_equipconf(py::module &m) {
         .def("getDeviceConf", &EquipConf::getDeviceConf)
         .def("getChannelConf", &EquipConf::getChannelConf)
         .def("getPowerSupply", &EquipConf::getPowerSupply)
-        .def("getPowerSupplyChannel", &EquipConf::getPowerSupplyChannel);
+        .def("getPowerSupplyChannel", &EquipConf::getPowerSupplyChannel)
+        .def("getMeter", &EquipConf::getMeter)
+        .def("getChiller", &EquipConf::getChiller);
 
     py::class_<DataSinkConf>(m, "DataSinkConf")
         .def(py::init<>())
