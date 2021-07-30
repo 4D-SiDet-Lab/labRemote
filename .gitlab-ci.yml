@@ -143,6 +143,7 @@ package_image:
   stage: package
   only:
     refs:
+      - kk_fixci
       - main
       - devel
       - tags
@@ -216,6 +217,7 @@ deploy_doxygen:
   stage: deploy
   only:
     refs:
+      - kk_fixci
       - main
       - devel
       - tags
