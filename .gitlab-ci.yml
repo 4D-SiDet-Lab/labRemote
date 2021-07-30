@@ -238,6 +238,7 @@ deploy_python:
   stage: deploy
   only:
     refs:
+      - kk_fixci
       - main
       - devel
       - tags
