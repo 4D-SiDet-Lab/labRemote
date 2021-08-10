@@ -110,7 +110,7 @@ void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
-    
+
     m_com->send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
     m_com->send(":SENSE:CURR:RANGE " + std::to_string(maxcur));
 }
