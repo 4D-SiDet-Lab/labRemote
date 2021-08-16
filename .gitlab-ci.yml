@@ -151,6 +151,7 @@ package_image:
     entrypoint: [""]
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
+  needs: []
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR
@@ -188,8 +189,31 @@ package_sdist:
     paths:
       - dist/
 
+build_doxygen:
+  image: centos:8
+  stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  artifacts:
+    paths:
+      - build/doc/html
+  script:
+    - dnf -y install dnf-plugins-core
+    - dnf -y config-manager --set-enabled powertools
+    - dnf -y install make
+                     gcc
+                     gcc-c++
+                     autoconf
+                     cmake
+                     libarchive
+    - dnf -y install doxygen
+    - sed -i '1 s/^#\(.*\)$/\1 {#mainpage}\n============/' README.md
+    - mkdir build
+    - cd build
+    - cmake ..
+    - make doxygen
+
 deploy_doxygen:
-  extends: .base
   stage: deploy
   only:
     refs:
@@ -199,17 +223,11 @@ deploy_doxygen:
     variables:
       - $CI_PROJECT_NAMESPACE == "berkeleylab"
   variables:
-    GIT_SUBMODULE_STRATEGY: recursive
     EOS_PATH: "/eos/user/l/labremote/www/${CI_COMMIT_REF_SLUG}"
   image: gitlab-registry.cern.ch/ci-tools/ci-web-deployer
+  needs: ["build_doxygen"]
   script:
-    - yum -y install doxygen
-    - sed -i '1 s/^#\(.*\)$/\1 {#mainpage}\n============/' README.md
-    - mkdir build
-    - cd build
-    - cmake3 ..
-    - make doxygen
-    - cd doc/html
+    - cd build/doc/html
     - CI_OUTPUT_DIR=./ deploy-eos
 
 deploy_python:

@@ -40,6 +40,12 @@
 #include "MCP4801.h"
 #include "TextSerialCom.h"
 
+// IOExpander
+#include "IOExpander.h"
+#include "MCP23008.h"
+#include "MCP23017.h"
+#include "TCA9534.h"
+
 namespace py = pybind11;
 
 class PyClimateSensor : public ClimateSensor {
@@ -576,6 +582,25 @@ class PyDACDev : public DACDev {
 
 };  // class PyDACDev
 
+template <class IOExpander>
+class PyIOExpander : public IOExpander {
+    using IOExpander::IOExpander;
+
+ public:
+    uint32_t getIO() override {
+        PYBIND11_OVERLOAD_PURE(uint32_t, IOExpander, getIO);
+    }
+    void setIO(uint32_t output) override {
+        PYBIND11_OVERLOAD_PURE(void, IOExpander, setIO, output);
+    }
+    void write(uint32_t value) override {
+        PYBIND11_OVERLOAD_PURE(void, IOExpander, write, value);
+    }
+    uint32_t read() override {
+        PYBIND11_OVERLOAD_PURE(uint32_t, IOExpander, read);
+    }
+};  // class PyIOExpander
+
 void register_devcom(py::module& m) {
     py::class_<ClimateSensor, PyClimateSensor, std::shared_ptr<ClimateSensor>>(
         m, "ClimateSensor")
@@ -946,5 +971,39 @@ void register_devcom(py::module& m) {
     py::class_<MCP4801, DACDevice, std::shared_ptr<MCP4801>>(m, "MCP4801")
         .def(py::init<std::shared_ptr<SPICom>>());
 
+    //
+    // IOExpander classes
+    py::class_<IOExpander, PyIOExpander<IOExpander>,
+               std::shared_ptr<IOExpander>>(m, "IOExpander")
+        .def(py::init<>())
+        .def("setIO", static_cast<void (IOExpander::*)(uint32_t, bool)>(
+                          &IOExpander::setIO))
+        .def("write", static_cast<void (IOExpander::*)(uint32_t, bool)>(
+                          &IOExpander::write))
+        .def("read",
+             static_cast<bool (IOExpander::*)(uint32_t)>(&IOExpander::read))
+        .def("getIO",
+             static_cast<uint32_t (IOExpander::*)()>(&IOExpander::getIO))
+        .def("setIO",
+             static_cast<void (IOExpander::*)(uint32_t)>(&IOExpander::setIO))
+        .def("write",
+             static_cast<void (IOExpander::*)(uint32_t)>(&IOExpander::write))
+        .def("read",
+             static_cast<uint32_t (IOExpander::*)()>(&IOExpander::read));
+
+    py::class_<MCP23008, PyIOExpander<MCP23008>, IOExpander,
+               std::shared_ptr<MCP23008>>(m, "MCP23008")
+        .def(py::init<std::shared_ptr<I2CCom>>());
+
+    py::class_<MCP23017, PyIOExpander<MCP23017>, IOExpander,
+               std::shared_ptr<MCP23017>>(m, "MCP23017")
+        .def(py::init<std::shared_ptr<I2CCom>>());
+
+    py::class_<TCA9534, PyIOExpander<TCA9534>, IOExpander,
+               std::shared_ptr<TCA9534>>(m, "TCA9534")
+        .def(py::init<std::shared_ptr<I2CCom>>());
+
+    //
+    // Registry functions
     m.def("listDevCom", &DeviceComRegistry::listDevCom);
 }

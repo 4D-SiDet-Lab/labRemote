@@ -11,7 +11,7 @@
 REGISTER_POWERSUPPLY(Keithley24XX)
 
 Keithley24XX::Keithley24XX(const std::string& name)
-    : IPowerSupply(name, {"2410", "2400"}) {}
+    : IPowerSupply(name, {"2410", "2400", "2401"}) {}
 
 void Keithley24XX::setConfiguration(const nlohmann::json& config) {
     for (const auto& kv : config.items()) {
@@ -111,8 +111,8 @@ void Keithley24XX::setCurrentProtect(double maxcur, unsigned channel) {
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send(":SENSE:CURR:RANGE " + std::to_string(maxcur));
     m_com->send(":SENSE:CURR:PROTECTION " + std::to_string(maxcur));
+    m_com->send(":SENSE:CURR:RANGE " + std::to_string(maxcur));
 }
 
 double Keithley24XX::getCurrentProtect(unsigned channel) {

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <string>
+#include <vector>
 
 namespace utils {
 //
@@ -43,6 +44,30 @@ static inline void rtrim(std::string &s) {
 static inline void trim(std::string &s) {
     ltrim(s);
     rtrim(s);
+}
+
+//! \brief Split a string around a specified delimeter string
+/**
+ * See:
+ * https://stackoverflow.com/questions/14265581/parse-split-a-string-in-c-using-string-delimiter-standard-c
+ *
+ * \param input: Input string to split
+ * \param delim: Character/sub-string to split by
+ * \return Vector of substrings
+ */
+std::vector<std::string> split(const std::string &input,
+                               const std::string &delim) {
+    std::vector<std::string> tokens;
+    auto start = 0U;
+    auto end = input.find(delim);
+    while (end != std::string::npos) {
+        std::string sub = input.substr(start, end - start);
+        tokens.push_back(sub);
+        start = end + delim.length();
+        end = input.find(delim, start);
+    }
+    tokens.push_back(input.substr(start, end));
+    return tokens;
 }
 
 //! \brief Convert number to scientific notation

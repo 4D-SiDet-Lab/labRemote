@@ -31,7 +31,10 @@ class NTCSensor : public ClimateSensor {
      * temperature conversion is used. \param Bntc_C The B value of the NTC. Or
      * Steinhart coefficient C if Steinhart-Hart temperature conversion is used.
      * \param readoverntc Whether the voltage drop over the NTC or the divider
-     * resistor is read by the ADC. Please see e.g.
+     * resistor is read by the ADC.
+     * False if NTC is top resistor in divider (connected to Vin),
+     * True if NTC is bottom (connected to GND).
+     * Please see e.g
      * https://www.petervis.com/electronics%20guides/calculators/thermistor/thermistor.html
      * \param Rdiv The resistance of the resistor in the voltage divider
      * \param Vsup The total supply voltage across the voltage divider circuit

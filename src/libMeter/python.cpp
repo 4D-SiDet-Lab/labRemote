@@ -11,6 +11,7 @@
 #include "DMM6500.h"
 #include "ICom.h"
 #include "IMeter.h"
+#include "KeysightDAQ970A.h"
 
 namespace py = pybind11;
 
@@ -53,9 +54,10 @@ class PyIMeter : public IMeter {
     double measureRES(unsigned channel, bool use4w) override {
         PYBIND11_OVERLOAD(double, IMeter, measureRES, channel, use4w);
     }
-    std::vector<double> measureRES(
-        const std::vector<unsigned>& channels) override {
-        PYBIND11_OVERLOAD(std::vector<double>, IMeter, measureRES, channels);
+    std::vector<double> measureRES(const std::vector<unsigned>& channels,
+                                   bool use4w) override {
+        PYBIND11_OVERLOAD(std::vector<double>, IMeter, measureRES, channels,
+                          use4w);
     }
     double measureCAP(unsigned channel) override {
         PYBIND11_OVERLOAD(double, IMeter, measureCAP, channel);
@@ -90,7 +92,7 @@ void register_meter(py::module& m) {
                                &IMeter::measureRES))
         .def("measureRES",
              static_cast<std::vector<double> (IMeter::*)(
-                 const std::vector<unsigned>&)>(&IMeter::measureRES))
+                 const std::vector<unsigned>&, bool)>(&IMeter::measureRES))
         .def("measureCAP",
              static_cast<double (IMeter::*)(unsigned)>(&IMeter::measureCAP))
         .def("measureCAP",
@@ -117,10 +119,54 @@ void register_meter(py::module& m) {
                                &DMM6500::measureRES))
         .def("measureRES",
              static_cast<std::vector<double> (DMM6500::*)(
-                 const std::vector<unsigned>&)>(&DMM6500::measureRES))
+                 const std::vector<unsigned>&, bool)>(&DMM6500::measureRES))
         .def("measureCAP",
              static_cast<double (DMM6500::*)(unsigned)>(&DMM6500::measureCAP))
         .def("measureCAP",
              static_cast<std::vector<double> (DMM6500::*)(
                  const std::vector<unsigned>&)>(&DMM6500::measureCAP));
+
+    // KeysightDAQ970A
+    py::class_<KeysightDAQ970A, IMeter, std::shared_ptr<KeysightDAQ970A>>
+        daq970a(m, "KeysightDAQ970A");
+    daq970a.def(py::init<const std::string&>())
+        .def("ping", &KeysightDAQ970A::ping)
+        .def("identify", &KeysightDAQ970A::identify)
+        .def("reset", &KeysightDAQ970A::reset)
+        .def("measureDCV", static_cast<double (KeysightDAQ970A::*)(unsigned)>(
+                               &KeysightDAQ970A::measureDCV))
+        .def("measureDCV",
+             static_cast<std::vector<double> (KeysightDAQ970A::*)(
+                 const std::vector<unsigned>&)>(&KeysightDAQ970A::measureDCV))
+        .def("measureDCI", static_cast<double (KeysightDAQ970A::*)(unsigned)>(
+                               &KeysightDAQ970A::measureDCI))
+        .def("measureDCI",
+             static_cast<std::vector<double> (KeysightDAQ970A::*)(
+                 const std::vector<unsigned>&)>(&KeysightDAQ970A::measureDCI))
+        .def("measureRES",
+             static_cast<double (KeysightDAQ970A::*)(unsigned, bool)>(
+                 &KeysightDAQ970A::measureRES))
+        .def("measureRES", static_cast<std::vector<double> (KeysightDAQ970A::*)(
+                               const std::vector<unsigned>&, bool)>(
+                               &KeysightDAQ970A::measureRES))
+        .def("measureCAP", static_cast<double (KeysightDAQ970A::*)(unsigned)>(
+                               &KeysightDAQ970A::measureCAP))
+        .def("measureCAP",
+             static_cast<std::vector<double> (KeysightDAQ970A::*)(
+                 const std::vector<unsigned>&)>(&KeysightDAQ970A::measureCAP))
+        .def("setMeasurementStat", &KeysightDAQ970A::setMeasurementStat)
+        .def("setTrigCount", &KeysightDAQ970A::setTrigCount)
+        .def("getAverage", &KeysightDAQ970A::getAverage)
+        .def("getStdDeviation", &KeysightDAQ970A::getStdDeviation)
+        .def("getMaximum", &KeysightDAQ970A::getMaximum)
+        .def("getMinimum", &KeysightDAQ970A::getMinimum);
+
+    py::enum_<KeysightDAQ970A::Statistic>(daq970a, "Statistic")
+        .value("All", KeysightDAQ970A::Statistic::All)
+        .value("Average", KeysightDAQ970A::Statistic::Average)
+        .value("StdDeviation", KeysightDAQ970A::Statistic::StdDeviation)
+        .value("Minimum", KeysightDAQ970A::Statistic::Minimum)
+        .value("Maximum", KeysightDAQ970A::Statistic::Maximum)
+        .value("PeakToPeak", KeysightDAQ970A::Statistic::PeakToPeak);
+
 }  // register_meter
