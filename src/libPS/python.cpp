@@ -22,6 +22,7 @@
 #include "TTIXXXDPPs.h"
 #include "TTIXXXSPPs.h"
 #include "TTIXXXTPPs.h"
+#include "Tenma72133XX.h"
 #include "Tenma722XXX.h"
 #include "nlohmann/json.hpp"
 #include "pybind11_json/pybind11_json.hpp"
@@ -310,6 +311,25 @@ void register_ps(py::module &m) {
     py::class_<SorensenPs, PyPS<SorensenPs>, IPowerSupply,
                std::shared_ptr<SorensenPs>>(m, "SorensenPs")
         .def(py::init<const std::string &>());
+
+    py::class_<Tenma72133XX, PyPS<Tenma72133XX>, IPowerSupply,
+               std::shared_ptr<Tenma72133XX>>(m, "Tenma72133XX")
+        .def(py::init<const std::string &>())
+        .def("isOCP", &Tenma72133XX::isOCP)
+        .def("isOVP", &Tenma72133XX::isOVP)
+        .def("getStatus", &Tenma72133XX::getStatus)
+        .def("saveSetting", &Tenma72133XX::saveSetting)
+        .def("recallSetting", &Tenma72133XX::recallSetting)
+        .def("OCPOn", &Tenma72133XX::OCPOn)
+        .def("OCPOff", &Tenma72133XX::OCPOff)
+        .def("setCurrentSlope", &Tenma72133XX::setCurrentSlope)
+        .def("getCurrentSlope", &Tenma72133XX::getCurrentSlope)
+        .def("setCurrentPriority", &Tenma72133XX::setCurrentPriority)
+        .def("OVPOn", &Tenma72133XX::OVPOn)
+        .def("OVPOff", &Tenma72133XX::OVPOff)
+        .def("setVoltageSlope", &Tenma72133XX::setVoltageSlope)
+        .def("getVoltageSlope", &Tenma72133XX::getVoltageSlope)
+        .def("setVoltagePriority", &Tenma72133XX::setVoltagePriority);
 
     py::class_<Tenma722XXX, PyPS<Tenma722XXX>, IPowerSupply,
                std::shared_ptr<Tenma722XXX>>(m, "Tenma722XXX")
