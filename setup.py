@@ -1,6 +1,5 @@
 import sys
 import setuptools_scm  # noqa: F401
-import toml  # noqa: F401
 
 try:
     from skbuild import setup
