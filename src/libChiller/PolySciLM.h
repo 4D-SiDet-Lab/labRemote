@@ -57,6 +57,10 @@ class PolySciLM : public IChiller {
     float getTargetTemperature();
     //! Return the current temperature of the chiller in Celsius
     float measureTemperature();
+    //! Return the current pressure of the chiller in PSI
+    float measurePressure();
+    //! Return chiller flow in LPM
+    float measureFlow();
     //! Get the status of the chiller
     /**
      * \return true if chiller is in "run" mode, and false if
