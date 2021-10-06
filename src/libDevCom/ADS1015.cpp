@@ -15,6 +15,8 @@
 #include "Logger.h"
 REGISTER_DEVCOM(ADS1015, ADCDevice)
 
+const uint32_t ADS1015::m_maxValue = 0x7FF;
+
 const std::map<ADS1015::FullScaleRange, double> ADS1015::fsrToValMap = {
     {ADS1015::FullScaleRange::FSR_6_144, 6.144},
     {ADS1015::FullScaleRange::FSR_4_096, 4.096},
