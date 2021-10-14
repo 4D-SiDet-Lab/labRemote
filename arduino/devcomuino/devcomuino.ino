@@ -109,23 +109,23 @@ void runcommand() {
 //
 // Print
 void cmdHELP() {
-    Serial.println("Hello World from DevComuino!");
+    Serial.println(F("Hello World from DevComuino!"));
     Serial.println("");
-    Serial.println("Commands:");
-    Serial.println("\tHELP - This help");
-    Serial.println("\tADC ch - Read ADC channel ch");
-    Serial.println(
+    Serial.println(F("Commands:"));
+    Serial.println(F("\tHELP - This help"));
+    Serial.println(F("\tADC ch - Read ADC channel ch"));
+    Serial.println(F(
         "\tI2C WRITE addr byte-string - Write byte-string to I2C addr, "
-        "MSB first");
-    Serial.println("\tI2C READ addr nbytes - Read nbytes from I2C addr");
-    Serial.println("\tEEPROM WRITE addr value - Write to addr in EEPROM");
-    Serial.println("\tEEPROM READ addr - Read addr from EEPROM");
-    Serial.println("\tDGT OUT ch - Set digital pin ch as output");
-    Serial.println("\tDGT IN ch - Set digital pin ch as input");
-    Serial.println("\tDGT PULLUP ch - Set digital pin ch as input w/pullup");
-    Serial.println("\tDGT READ ch - Read channel ch");
-    Serial.println("\tDGT HIGH ch - Set channel ch HIGH");
-    Serial.println("\tDGT LOW ch - Set channel ch LOW");
+        "MSB first"));
+    Serial.println(F("\tI2C READ addr nbytes - Read nbytes from I2C addr"));
+    Serial.println(F("\tEEPROM WRITE addr value - Write to addr in EEPROM"));
+    Serial.println(F("\tEEPROM READ addr - Read addr from EEPROM"));
+    Serial.println(F("\tDGT OUT ch - Set digital pin ch as output"));
+    Serial.println(F("\tDGT IN ch - Set digital pin ch as input"));
+    Serial.println(F("\tDGT PULLUP ch - Set digital pin ch as input w/pullup"));
+    Serial.println(F("\tDGT READ ch - Read channel ch"));
+    Serial.println(F("\tDGT HIGH ch - Set channel ch HIGH"));
+    Serial.println(F("\tDGT LOW ch - Set channel ch LOW"));
 }
 
 //
@@ -259,7 +259,7 @@ void cmdDGTread(int channel) {
 //
 // Setup serial
 void setup() {
-    Serial.begin(9600);
+    Serial.begin(115200);
     Wire.begin();
 }
 
