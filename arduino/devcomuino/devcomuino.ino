@@ -76,26 +76,26 @@ void runcommand() {
         }
 
     } else if (strncmp("DGT", argv[0], 3) == 0) {  // DGT commands
-        if (argc != 3) {
+        if (argc == 3) {
+            int chan = atoi(argv[2]);
+            if (strncmp("OUT", argv[1], 3) == 0) {
+                cmdDGToutput(chan);
+            } else if (strncmp("IN", argv[1], 2) == 0) {
+                cmdDGTinput(chan);
+            } else if (strncmp("PULLUP", argv[1], 6) == 0) {
+                cmdDGTinputpullup(chan);
+            } else if (strncmp("READ", argv[1], 4) == 0) {
+                cmdDGTread(chan);
+            } else {
+                Serial.println("ERR unknown DGT command");
+            }
+        } else if (argc == 4 && strncmp("WRITE", argv[1], 5) == 0) {
+            int chan = atoi(argv[2]);
+            int value = atoi(argv[3]);
+            cmdDGTwrite(chan, value);
+        } else {
             Serial.println("ERR wrong number of args to DGT");
             return;
-        }
-
-        int chan = atoi(argv[2]);
-        if (strncmp("OUT", argv[1], 3) == 0) {
-            cmdDGToutput(chan);
-        } else if (strncmp("IN", argv[1], 2) == 0) {
-            cmdDGTinput(chan);
-        } else if (strncmp("PULLUP", argv[1], 6) == 0) {
-            cmdDGTinputpullup(chan);
-        } else if (strncmp("HIGH", argv[1], 4) == 0) {
-            cmdDGThigh(chan);
-        } else if (strncmp("LOW", argv[1], 3) == 0) {
-            cmdDGTlow(chan);
-        } else if (strncmp("READ", argv[1], 4) == 0) {
-            cmdDGTread(chan);
-        } else {
-            Serial.println("ERR unknown DGT command");
         }
     } else {
         Serial.println("ERR unknown command");
@@ -124,8 +124,7 @@ void cmdHELP() {
     Serial.println(F("\tDGT IN ch - Set digital pin ch as input"));
     Serial.println(F("\tDGT PULLUP ch - Set digital pin ch as input w/pullup"));
     Serial.println(F("\tDGT READ ch - Read channel ch"));
-    Serial.println(F("\tDGT HIGH ch - Set channel ch HIGH"));
-    Serial.println(F("\tDGT LOW ch - Set channel ch LOW"));
+    Serial.println(F("\tDGT WRITE ch 0|1 - Set channel ch to LOW (0) or HIGH (0)"));
 }
 
 //
@@ -224,21 +223,14 @@ void cmdDGToutput(int channel) {
 }
 
 //
-// DGT high
-void cmdDGThigh(int channel) {
+// DGT write
+void cmdDGTwrite(int channel, int value) {
     if (channel < n_digital_pins) {
-        digitalWrite(channel, HIGH);
-        Serial.println("OK");
-    } else {
-        Serial.println("ERR invalid channel");
-    }
-}
-
-//
-// DGT low
-void cmdDGTlow(int channel) {
-    if (channel < n_digital_pins) {
-        digitalWrite(channel, LOW);
+        if (value == 0) {
+            digitalWrite(channel, LOW);
+        } else {
+            digitalWrite(channel, HIGH);
+        }
         Serial.println("OK");
     } else {
         Serial.println("ERR invalid channel");
