@@ -114,9 +114,9 @@ void cmdHELP() {
     Serial.println(F("Commands:"));
     Serial.println(F("\tHELP - This help"));
     Serial.println(F("\tADC ch - Read ADC channel ch"));
-    Serial.println(F(
-        "\tI2C WRITE addr byte-string - Write byte-string to I2C addr, "
-        "MSB first"));
+    Serial.println(
+        F("\tI2C WRITE addr byte-string - Write byte-string to I2C addr, "
+          "MSB first"));
     Serial.println(F("\tI2C READ addr nbytes - Read nbytes from I2C addr"));
     Serial.println(F("\tEEPROM WRITE addr value - Write to addr in EEPROM"));
     Serial.println(F("\tEEPROM READ addr - Read addr from EEPROM"));
@@ -124,7 +124,8 @@ void cmdHELP() {
     Serial.println(F("\tDGT IN ch - Set digital pin ch as input"));
     Serial.println(F("\tDGT PULLUP ch - Set digital pin ch as input w/pullup"));
     Serial.println(F("\tDGT READ ch - Read channel ch"));
-    Serial.println(F("\tDGT WRITE ch 0|1 - Set channel ch to LOW (0) or HIGH (0)"));
+    Serial.println(
+        F("\tDGT WRITE ch 0|1 - Set channel ch to LOW (0) or HIGH (0)"));
 }
 
 //
