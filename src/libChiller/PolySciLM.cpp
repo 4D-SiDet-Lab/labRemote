@@ -101,7 +101,6 @@ float PolySciLM::measureFlow() {
     return flow;
 }
 
-
 bool PolySciLM::getStatus() {
     std::string response = m_com->sendreceive("RW");
     if (response == "1")
