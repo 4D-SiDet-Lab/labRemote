@@ -8,6 +8,7 @@ REGISTER_DEVCOM(HYT271, ClimateSensor)
 
 #include "ChecksumException.h"
 #include "NotSupportedException.h"
+#include "ScopeLock.h"
 
 HYT271::HYT271(std::shared_ptr<I2CCom> i2c) : m_i2c(i2c) {}
 
@@ -18,6 +19,8 @@ void HYT271::init() {}
 void HYT271::reset() {}
 
 void HYT271::read() {
+    ScopeLock lock(m_i2c);
+
     m_i2c->write_reg8(0x00);  // Send any value to start measurement
     usleep(120e3);            // Conversion time is between 60ms to 100ms
 
