@@ -44,6 +44,8 @@ class logIt {
 
  public:
     static loglevel_e loglevel;
+    static bool includeTimestamp;
+    static void setTimestamp(bool doit);
 
     /** \brief increment debug level of global logging up to maxium allowed
      */
@@ -53,6 +55,7 @@ class logIt {
  private:
     std::ostringstream _buffer;
     static const std::string logString[8];
+    static const std::string logStringColor[8];
 };
 
 #define logger(level)            \

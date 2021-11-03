@@ -7,6 +7,7 @@ __Project Maintainers:__
 - Simone Pagan Griso
 - Karol Krizka
 - Elisabetta Pianori
+- Daniel Antrim
 
 ## Definition of Roles
 

@@ -38,6 +38,7 @@ PYBIND11_MODULE(_labRemote, m) {
 
     m.def("incrDebug", &logIt::incrDebug);
     m.def("setLogLevel", &logIt::setLogLevel);
+    m.def("setTimestamp", &logIt::setTimestamp);
 
     py::enum_<loglevel_e>(m, "loglevel_e")
         .value("logERROR", logERROR)
