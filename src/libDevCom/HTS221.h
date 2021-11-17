@@ -19,7 +19,7 @@ class HTS221 : public ClimateSensor {
     virtual void reset();
     virtual void read();
 
-    virtual unsigned status() const;
+    virtual uint8_t status() const;
     virtual float temperature() const;
     virtual float humidity() const;
     virtual float pressure() const;
@@ -53,7 +53,7 @@ class HTS221 : public ClimateSensor {
 
     //
     // Data
-    int m_status;
+    uint8_t m_status;
     float m_temperature;
     float m_humidity;
 };
