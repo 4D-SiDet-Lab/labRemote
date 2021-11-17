@@ -39,7 +39,7 @@ void AD56X9::setCount(uint8_t ch, int32_t counts) {
 
 void AD56X9::setCount(const std::vector<uint8_t>& chs,
                       const std::vector<int32_t>& data) {
-    for (uint i = 0; i < chs.size(); i++) setCount(chs[i], data[i]);
+    for (std::size_t i = 0; i < chs.size(); i++) setCount(chs[i], data[i]);
 }
 
 int32_t AD56X9::readCount() {

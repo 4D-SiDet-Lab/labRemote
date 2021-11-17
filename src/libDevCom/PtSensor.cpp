@@ -24,7 +24,7 @@ void PtSensor::reset() {}
 
 void PtSensor::read() {
     m_temperature = 0.;
-    for (uint i = 0; i < 10; i++)
+    for (std::size_t i = 0; i < 10; i++)
         m_temperature += (float)m_adcdev->read(m_chan);
     m_temperature /= 10;
     m_temperature = raw_to_C(m_temperature);
