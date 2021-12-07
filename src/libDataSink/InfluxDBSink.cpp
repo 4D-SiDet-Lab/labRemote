@@ -7,6 +7,7 @@
 REGISTER_DATASINK(InfluxDBSink)
 
 InfluxDBSink::InfluxDBSink(const std::string& name) : IDataSink(name) {}
+
 void InfluxDBSink::setConfiguration(const nlohmann::json& config) {
     // Read the DB configuration (port, host and database) from 'config'
     if (config.find("port") == config.end() ||
@@ -33,6 +34,9 @@ void InfluxDBSink::setConfiguration(const nlohmann::json& config) {
 
     // Get the precision, if provided
     if (config.find("precision") != config.end()) m_prec = config["precision"];
+
+    // Get the timeout, if provided
+    if (config.find("timeout") != config.end()) m_timeout = config["timeout"];
 }
 
 void InfluxDBSink::init() {
@@ -42,7 +46,7 @@ void InfluxDBSink::init() {
             m_host, m_port, m_dbName, m_usr, m_pwd, "ns"));
 
     // Check whether the provided database exists
-    m_retval = influxdb_cpp::query(m_resp, "show databases", *m_si);
+    m_retval = influxdb_cpp::query(m_resp, "show databases", *m_si, m_timeout);
     errorCheck(m_retval, m_resp);
 
     if (m_resp.find(m_dbName) == std::string::npos)
@@ -160,7 +164,7 @@ void InfluxDBSink::endMeasurement() {
 }
 
 void InfluxDBSink::query(std::string& m_resp, const std::string& query) {
-    m_retval = influxdb_cpp::query(m_resp, query, *m_si);
+    m_retval = influxdb_cpp::query(m_resp, query, *m_si, m_timeout);
     errorCheck(m_retval, m_resp);
 }
 

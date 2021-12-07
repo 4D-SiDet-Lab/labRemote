@@ -44,6 +44,7 @@ class InfluxDBSink : public IDataSink {
      *  - `username`: [optional] Username to connect to the server
      *  - `password`: [optional] Password to connect to the server
      *  - `precision`: [optional] Precision of double values, default is 5
+     *  - `timeout`: [optional] Timeout (s) for HTTP requests, default is 0
      *
      * * \param config JSON configuration
      */
@@ -119,6 +120,9 @@ class InfluxDBSink : public IDataSink {
 
     // Precision of "double" values in fields
     int m_prec = 5;
+
+    // Timeout (seconds) for HTTP requests
+    unsigned int m_timeout = 0;
 
     unsigned long long m_timestamp;
 
