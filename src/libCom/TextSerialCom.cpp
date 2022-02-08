@@ -22,19 +22,38 @@ TextSerialCom::TextSerialCom(const std::string& port, SerialCom::BaudRate baud,
 
 TextSerialCom::TextSerialCom() : SerialCom() {}
 
-void TextSerialCom::setTermination(const std::string& termination) {
+void TextSerialCom::setTermination(const std::string& termination,
+                                   const std::string& returnTermination) {
     m_termination = termination;
+    if (returnTermination.empty()) {
+        m_returnTermination = m_termination;
+    } else {
+        m_returnTermination = returnTermination;
+    }
 }
 
 std::string TextSerialCom::termination() const { return m_termination; }
 
+std::string TextSerialCom::returnTermination() const {
+    return m_returnTermination;
+}
+
 void TextSerialCom::setConfiguration(const nlohmann::json& config) {
     SerialCom::setConfiguration(config);
+
+    bool return_termination_specified{false};
 
     for (const auto& kv : config.items()) {
         if (kv.key() == "termination") {
             m_termination = kv.value();
+        } else if (kv.key() == "returnTermination") {
+            m_returnTermination = kv.value();
+            return_termination_specified = true;
         }
+    }
+
+    if (!return_termination_specified) {
+        m_returnTermination = m_termination;
     }
 }
 
@@ -59,11 +78,12 @@ std::string TextSerialCom::receive() {
                 "TextSerialCom: Read timeout reached without seeing "
                 "termination.");
         buf += newbuf;
-    } while (buf.size() < m_termination.size() ||
-             buf.substr(buf.size() - m_termination.size()) != m_termination);
+    } while (buf.size() < m_returnTermination.size() ||
+             buf.substr(buf.size() - m_returnTermination.size()) !=
+                 m_returnTermination);
 
-    // rstrip termination
-    buf = buf.substr(0, buf.size() - m_termination.size());
+    // rstrip the returnTermination
+    buf = buf.substr(0, buf.size() - m_returnTermination.size());
 
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
 
@@ -82,12 +102,13 @@ uint32_t TextSerialCom::receive(char* buf, size_t length) {
                 "TextSerialCom: Read timeout reached without seeing "
                 "termination.");
         n_read += tmp_n_read;
-    } while (n_read < m_termination.size() ||
-             strncmp(buf + n_read - m_termination.size(), m_termination.c_str(),
-                     m_termination.size()) != 0);
+    } while (n_read < m_returnTermination.size() ||
+             strncmp(buf + n_read - m_returnTermination.size(),
+                     m_returnTermination.c_str(),
+                     m_returnTermination.size()) != 0);
 
     // rstrip new lines from end
-    n_read -= m_termination.size();
+    n_read -= m_returnTermination.size();
 
     return n_read;
 }
