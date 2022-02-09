@@ -39,6 +39,7 @@ class MCP23017 : public IOExpander {
 
     virtual uint32_t getIO();
     virtual void setIO(uint32_t input);
+    virtual void setInternalPullUp(uint32_t value);
     virtual void write(uint32_t value);
     virtual uint32_t read();
 
