@@ -190,7 +190,7 @@ package_sdist:
       - dist/
 
 build_doxygen:
-  image: centos:8
+  image: quay.io/centos/centos:stream8
   stage: build
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
