@@ -1,5 +1,7 @@
 #include "IOExpander.h"
 
+#include "Logger.h"
+
 void IOExpander::setIO(uint32_t bit, bool input) {
     uint8_t value = getIO();
     if (input)
@@ -7,6 +9,12 @@ void IOExpander::setIO(uint32_t bit, bool input) {
     else
         value &= ~(1 << bit);
     setIO(value);
+}
+
+void IOExpander::setInternalPullUp(uint32_t output) {
+    logger(logWARNING)
+        << "setInternalPullUp not implemented for this IOExpander.";
+    return;
 }
 
 void IOExpander::write(uint32_t bit, bool value) {

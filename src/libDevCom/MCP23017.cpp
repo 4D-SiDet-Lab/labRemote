@@ -19,6 +19,11 @@ void MCP23017::setIO(uint32_t output) {
     m_com->write_reg8(MCP23017_IODIRB, (output >> 8) & 0xFF);
 }
 
+void MCP23017::setInternalPullUp(uint32_t value) {
+    m_com->write_reg8(MCP23017_GPPUA, (value >> 0) & 0xFF);
+    m_com->write_reg8(MCP23017_GPPUB, (value >> 8) & 0xFF);
+}
+
 void MCP23017::write(uint32_t value) {
     m_com->write_reg8(MCP23017_GPIOA, (value >> 0) & 0xFF);
     m_com->write_reg8(MCP23017_GPIOB, (value >> 8) & 0xFF);
