@@ -46,6 +46,13 @@ class IChiller {
     virtual void turnOn() = 0;
     //! Turn the chiller off
     virtual void turnOff() = 0;
+    //! Set the ramp rate (degree/minute) of the chiller
+    /**
+     * \param RR The target ramp rate in degree/minute
+     */
+    virtual void setRampRate(float RR);
+    //! Return the ramp rate that the chiller is set to in degree/minute
+    virtual float getRampRate();
     //! Set the target temperature of the chiller
     /**
      * \param temp The target temperature in Celsius

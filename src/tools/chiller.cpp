@@ -25,6 +25,9 @@ void usage(char* argv[]) {
         << std::endl;
     std::cerr << " get-temp         Get the set target temperature"
               << std::endl;
+    std::cerr << " set-ramp -- R    Set the ramp rate in degrees-Celsius/minute"
+              << std::endl;
+    std::cerr << " get-ramp         Get the ramp rate" << std::endl;
     std::cerr << " meas-temp        Get reading of current temperature in "
                  "degrees-Celsius"
               << std::endl;
@@ -135,17 +138,6 @@ int main(int argc, char* argv[]) {
     // interpret the command
     logger(logDEBUG) << "Sending command to chiller.";
 
-    std::cerr
-        << " set-temp -- T    Set the target temperature in degrees-Celsius"
-        << std::endl;
-    std::cerr << " get-temp         Get the set target temperature"
-              << std::endl;
-    std::cerr << " meas-temp        Get reading of current temperature in "
-                 "degrees-Celsius"
-              << std::endl;
-    std::cerr << " turn-on          Turn on the chiller" << std::endl;
-    std::cerr << " turn-off         Turn off the chiller" << std::endl;
-    std::cerr << "List of options:" << std::endl;
     if (command == "set-temp") {
         if (params.size() != 1) {
             logger(logERROR)
@@ -160,6 +152,20 @@ int main(int argc, char* argv[]) {
         if (logIt::loglevel >= logDEBUG) std::cout << "Target-temp: ";
         std::cout << chiller->getTargetTemperature();
         if (logIt::loglevel >= logDEBUG) std::cout << " deg-C";
+        std::cout << std::endl;
+    } else if (command == "set-ramp") {
+        if (params.size() != 1) {
+            logger(logERROR)
+                << "Invalid number of parameters to set-ramp command.";
+            usage(argv);
+            return 1;
+        }
+        logger(logDEBUG) << "Set ramp rate to " << params[0] << " deg-C/minute";
+        chiller->setRampRate(std::stof(params[0]));
+    } else if (command == "get-ramp") {
+        if (logIt::loglevel >= logDEBUG) std::cout << "Ramp-Rate: ";
+        std::cout << chiller->getRampRate();
+        if (logIt::loglevel >= logDEBUG) std::cout << " deg-C/minute";
         std::cout << std::endl;
     } else if (command == "meas-temp") {
         if (logIt::loglevel >= logDEBUG) std::cout << "Measured-temp: ";
