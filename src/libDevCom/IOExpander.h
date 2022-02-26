@@ -86,6 +86,15 @@ class IOExpander {
      */
     virtual void setIO(uint32_t output) = 0;
 
+    //! Set internal pull-up
+    /**
+     * Bit position in `output`  corresponds to the bit
+     * number.
+     *
+     * \param output true=high, false=low
+     */
+    virtual void setInternalPullUp(uint32_t output);
+
     //! Write value of output pins
     /**
      * Bit position in `value` corresponds to the bit
