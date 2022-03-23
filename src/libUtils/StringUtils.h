@@ -55,8 +55,8 @@ static inline void trim(std::string &s) {
  * \param delim: Character/sub-string to split by
  * \return Vector of substrings
  */
-std::vector<std::string> split(const std::string &input,
-                               const std::string &delim) {
+static inline std::vector<std::string> split(const std::string &input,
+                                             const std::string &delim) {
     std::vector<std::string> tokens;
     auto start = 0U;
     auto end = input.find(delim);
@@ -78,7 +78,8 @@ std::vector<std::string> split(const std::string &input,
  * \return x.xxxxxxEyy
  */
 template <typename T>
-std::string to_string_with_precision(const T a_value, const int n = 3) {
+static inline std::string to_string_with_precision(const T a_value,
+                                                   const int n = 3) {
     std::ostringstream out;
     out << std::setprecision(n) << a_value;
     return out.str();
