@@ -5,6 +5,7 @@
 Bk85xx::Bk85xx(std::string dev) {
     m_address = 0;
     m_com = new SerialCom(dev);
+    m_com->init();
     if (!m_com->is_open()) {
         logger(logERROR) << __PRETTY_FUNCTION__
                          << " -> Could not open com port: " << dev;
