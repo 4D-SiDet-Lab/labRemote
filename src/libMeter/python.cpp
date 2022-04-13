@@ -11,6 +11,7 @@
 #include "DMM6500.h"
 #include "ICom.h"
 #include "IMeter.h"
+#include "Keithley2000.h"
 #include "KeysightDAQ970A.h"
 
 namespace py = pybind11;
@@ -125,6 +126,30 @@ void register_meter(py::module& m) {
         .def("measureCAP",
              static_cast<std::vector<double> (DMM6500::*)(
                  const std::vector<unsigned>&)>(&DMM6500::measureCAP));
+
+    // KEITHLEY2000
+    py::class_<Keithley2000, IMeter, std::shared_ptr<Keithley2000>>(
+        m, "Keithley2000")
+        .def(py::init<const std::string&>())
+        .def("ping", &Keithley2000::ping)
+        .def("identify", &Keithley2000::identify)
+        .def("reset", &Keithley2000::reset)
+        .def("measureDCV", static_cast<double (Keithley2000::*)(unsigned)>(
+                               &Keithley2000::measureDCV))
+        .def("measureDCV",
+             static_cast<std::vector<double> (Keithley2000::*)(
+                 const std::vector<unsigned>&)>(&Keithley2000::measureDCV))
+        .def("measureDCI", static_cast<double (Keithley2000::*)(unsigned)>(
+                               &Keithley2000::measureDCI))
+        .def("measureDCI",
+             static_cast<std::vector<double> (Keithley2000::*)(
+                 const std::vector<unsigned>&)>(&Keithley2000::measureDCI))
+        .def("measureRES",
+             static_cast<double (Keithley2000::*)(unsigned, bool)>(
+                 &Keithley2000::measureRES))
+        .def("measureRES", static_cast<std::vector<double> (Keithley2000::*)(
+                               const std::vector<unsigned>&, bool)>(
+                               &Keithley2000::measureRES));
 
     // KeysightDAQ970A
     py::class_<KeysightDAQ970A, IMeter, std::shared_ptr<KeysightDAQ970A>>
