@@ -127,7 +127,7 @@ An example `labRemote-app` is provided for by [ExampleLabRemoteProject](https://
 <!---------------------------------------------------------------------------->
 # Python Bindings
 
-Python bindings to the `labRemote` target can be enabled either by setting a flag
+Python bindings to the `labRemote` target can be enabled either by setting the flag `-DUSE_PYTHON=on`
 during the [cmake compilation step](#compiling-labremote) or via `pip`.
 
 ## Requirements for Python Bindings
