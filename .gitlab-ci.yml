@@ -33,8 +33,8 @@ stages:
     DOCKER_DRIVER: overlay2
     # See https://github.com/docker-library/docker/pull/166
     DOCKER_TLS_CERTDIR: ""
-    CIBW_PLATFORM: linux
     CIBW_ARCHS_LINUX: x86_64
+    CIBW_ARCHS_MACOS: x86_64
     GIT_SUBMODULE_STRATEGY: recursive
   script:
     - curl -sSL https://get.docker.com/ | sh
@@ -158,25 +158,65 @@ package_image:
                        --dockerfile $CI_PROJECT_DIR/ci/Dockerfile
                        --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
 
-package_cpy36:
+package_linux_cpy36:
   extends: .cibuildwheel
   variables:
     CIBW_BUILD: cp36-*
+    CIBW_PLATFORM: linux
 
-package_py37:
+package_linux_py37:
   extends: .cibuildwheel
   variables:
     CIBW_BUILD: cp37-*
+    CIBW_PLATFORM: linux
 
-package_py38:
+package_linux_py38:
   extends: .cibuildwheel
   variables:
     CIBW_BUILD: cp38-*
+    CIBW_PLATFORM: linux
 
-package_py39:
+package_linux_py39:
   extends: .cibuildwheel
   variables:
     CIBW_BUILD: cp39-*
+    CIBW_PLATFORM: linux
+
+package_linux_py310:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp310-*
+    CIBW_PLATFORM: linux
+
+package_macos_cpy36:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp36-*
+    CIBW_PLATFORM: linux
+
+package_macos_py37:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp37-*
+    CIBW_PLATFORM: linux
+
+package_macos_py38:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp38-*
+    CIBW_PLATFORM: linux
+
+package_macos_py39:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp39-*
+    CIBW_PLATFORM: linux
+
+package_macos_py310:
+  extends: .cibuildwheel
+  variables:
+    CIBW_BUILD: cp310-*
+    CIBW_PLATFORM: linux
 
 package_sdist:
   image: python:3.8
