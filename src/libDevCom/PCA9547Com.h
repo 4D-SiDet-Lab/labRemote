@@ -39,7 +39,7 @@ class PCA9547Com : public I2CCom {
      * to \param com Internal `com` device targettign the PCA9547.
      */
     PCA9547Com(uint8_t deviceAddr, uint8_t channel,
-                std::shared_ptr<I2CCom> com);
+               std::shared_ptr<I2CCom> com);
     virtual ~PCA9547Com();
 
     /** Write commands @{ */

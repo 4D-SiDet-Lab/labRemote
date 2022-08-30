@@ -8,7 +8,7 @@ REGISTER_DEVCOM(PCA9547, I2CCom)
 #include "ScopeLock.h"
 
 PCA9547Com::PCA9547Com(uint8_t deviceAddr, uint8_t channel,
-                         std::shared_ptr<I2CCom> com)
+                       std::shared_ptr<I2CCom> com)
     : I2CCom(deviceAddr),
       m_com(com),
       m_muxAddr(com->deviceAddr()),
@@ -107,7 +107,7 @@ void PCA9547Com::write_reg8(uint8_t data) {
 }
 
 void PCA9547Com::write_block(uint32_t address,
-                              const std::vector<uint8_t>& data) {
+                             const std::vector<uint8_t>& data) {
     ScopeLock lock(m_com);
 
     m_com->write_reg8(0xF8 + m_channel);
