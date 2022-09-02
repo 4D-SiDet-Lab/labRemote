@@ -15,6 +15,7 @@ target_sources(DevCom
   I2CCom.cpp
   I2CDevComuino.cpp
   PCA9548ACom.cpp
+  PCA9547Com.cpp
 
   SPICom.cpp
 
