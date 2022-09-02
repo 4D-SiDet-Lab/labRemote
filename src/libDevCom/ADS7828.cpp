@@ -14,7 +14,7 @@ ADS7828::ADS7828(double reference, std::shared_ptr<I2CCom> com)
 
 ADS7828::~ADS7828() {}
 
-int32_t ADS7828::readCount() { return m_com->read_reg16() & 0xFFFF; }
+int32_t ADS7828::readCount() { return m_com->read_reg16() & m_maxValue; }
 
 int32_t ADS7828::readCount(uint8_t ch) {
     uint8_t SD = 0;
@@ -56,7 +56,7 @@ int32_t ADS7828::readCount(uint8_t ch) {
 
     m_com->write_reg8(command);
 
-    return m_com->read_reg16() & 0xFFFF;
+    return m_com->read_reg16() & m_maxValue;
 }
 
 void ADS7828::readCount(const std::vector<uint8_t>& chs,

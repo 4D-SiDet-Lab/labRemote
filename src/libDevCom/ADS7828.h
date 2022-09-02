@@ -3,7 +3,6 @@
 
 #include <stdint.h>
 
-#include <map>
 #include <memory>
 
 #include "ADCDevice.h"
@@ -13,7 +12,16 @@
 /** \brief ADS7828: 12-Bit, 8-Channel ADC with I2C
  *
  * [Datasheet](https://www.ti.com/lit/ds/symlink/ads7828.pdf).
- * 
+ *
+ * Channel number definition when using differential mode:
+ * 0: CH0 vs CH1 (CH0 on +, CH1 on -) 
+ * 1: CH1 vs CH0
+ * 2: CH2 vs CH3
+ * 3: CH3 vs CH2
+ * 4: CH4 vs CH5
+ * 5: CH5 vs CH4
+ * 6: CH6 vs CH7
+ * 7: CH7 vs CH6
  */
 // clang-format on
 class ADS7828 : public ADCDevice {
