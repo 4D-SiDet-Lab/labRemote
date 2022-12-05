@@ -4,6 +4,7 @@ target_sources(Meter
   IMeter.cpp
   MeterRegistry.cpp
   Keithley2000.cpp
+  Keithley199.cpp
   Fluke8842.cpp
   HP3478A.cpp
   PM6680.cpp

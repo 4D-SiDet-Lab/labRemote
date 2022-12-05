@@ -40,9 +40,9 @@ void IMeter::checkCompatibilityList() {
     for (const std::string& model : models) {
         if (idn.find(model) != std::string::npos) return;
     }
-
-    logger(logERROR) << "Unknown meter: " << idn;
-    throw std::runtime_error("Unknown meter: " + idn);
+    return;
+    // logger(logERROR) << "Unknown meter: " << idn;
+    // throw std::runtime_error("Unknown meter: " + idn);
 }
 
 std::vector<std::string> IMeter::getListOfModels() { return m_models; }
