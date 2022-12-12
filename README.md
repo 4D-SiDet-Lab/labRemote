@@ -184,3 +184,24 @@ source myenv/bin/activate # start the virtual environment
 
 Examples of how to use the `labRemote` `python` bindings are provided in the [examples](src/examples) directory,
 where you will find `python` versions of existing `C++` `labRemote` examples.
+
+## Run clang-format before committing changes
+
+Below are the commands for runing clang-fomat in order to pass the pipeline.
+```Shell
+# use the venv 
+cd /path/to/labRemote
+source myenv/bin/activate
+
+python -m pip install clang-format==9.0.0
+# in the labRemote directory 
+./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino 
+
+# if it works, like output of git diff 
+# --- ./src/examples/fluke45_example.cpp  (original)
+# +++ ./src/examples/fluke45_example.cpp  (reformatted)
+
+# add the option -i 
+# the files are edited in-place 
+./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino -i 
+```
