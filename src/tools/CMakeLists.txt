@@ -39,6 +39,13 @@ target_link_libraries(meter PRIVATE Utils Com Meter EquipConf)
 install(TARGETS meter)
 
 #
+# NTC
+add_executable(TfromNTC)
+target_sources(TfromNTC PRIVATE TfromNTC.cpp)
+target_link_libraries(TfromNTC PRIVATE Utils Com DevCom Meter EquipConf)
+install(TARGETS TfromNTC)
+
+#
 # listSupportedPS
 add_executable(listSupportedPS)
 target_sources(listSupportedPS PRIVATE listSupportedPS.cpp)
