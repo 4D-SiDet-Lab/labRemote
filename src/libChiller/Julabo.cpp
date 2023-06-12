@@ -26,19 +26,19 @@ void Julabo::command(const std::string& cmd) {
     throw std::runtime_error("Unexpected response from chiller");
 }
 
-void Julabo::turnOn() { command("SO1"); }
+void Julabo::turnOn() { command("out_mode_05 1"); }
 
-void Julabo::turnOff() { command("SO0"); }
+void Julabo::turnOff() { command("out_mode_05 1"); }
 
 void Julabo::setTargetTemperature(float temp) {
-    std::string cmd = "SS";
+    std::string cmd = "out_sp_00";
     if (m_convert) temp = ctof(temp);
     cmd.append(std::to_string(temp));
     command(cmd);
 }
 
 float Julabo::getTargetTemperature() {
-    std::string response = m_com->sendreceive("RS");
+    std::string response = m_com->sendreceive("in_sp_00");
     float temp;
     if (response.substr(0, 1) == "+")
         temp = std::stof(response.substr(1));
@@ -54,7 +54,7 @@ float Julabo::getTargetTemperature() {
 }
 
 float Julabo::measureTemperature() {
-    std::string response = m_com->sendreceive("RT");
+    std::string response = m_com->sendreceive("in_pv_00");
     float temp;
     if (response.substr(0, 1) == "+")
         temp = std::stof(response.substr(1));
@@ -102,7 +102,7 @@ float Julabo::measureFlow() {
 }
 
 bool Julabo::getStatus() {
-    std::string response = m_com->sendreceive("RW");
+    std::string response = m_com->sendreceive("status");
     if (response == "1")
         return true;
     else if (response == "0")
