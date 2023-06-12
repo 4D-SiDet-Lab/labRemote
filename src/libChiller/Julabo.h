@@ -9,7 +9,7 @@
 #include "Logger.h"
 #include "TextSerialCom.h"
 
-//! \brief Object to interface with a PolyScience LM series chiller
+//! \brief Object to interface with a Julabo series chiller
 /**
  * The TextSerialCom passed to this object should already be
  * initialized, be set to the same baud rate as the chiller,
@@ -19,11 +19,11 @@
  *
  * ```
  * std::shared_ptr<TextSerialCom> com =
- *   std::make_shared<TextSerialCom>("/dev/ttyUSB0",SerialCom::BaudRate::Baud9600);
+ *   std::make_shared<TextSerialCom>("/dev/ttyUSB0",SerialCom::BaudRate::Baud4800);
  * com->setTermination("\r");
  * com->init();
  *
- * PolySciLM chiller;
+ * Julabo chiller;
  *
  * chiller.setCom(com);
  * chiller.init();
@@ -31,7 +31,7 @@
  * ```
  *
  * The operator's manual for these chillers can be found at
- * https://www.polyscience.com/chillers/lm-series-benchtop-chiller-centrifugal-pump-0
+ *  https://www.julabo.com/en-us/products/recirculating-coolers/fl-recirculating-coolers/fl1201
  */
 class Julabo : public IChiller {
  public:
@@ -57,21 +57,12 @@ class Julabo : public IChiller {
     float getTargetTemperature();
     //! Return the current temperature of the chiller in Celsius
     float measureTemperature();
-    //! Return the current pressure of the chiller in PSI
-    float measurePressure();
-    //! Return chiller flow in LPM
-    float measureFlow();
     //! Get the status of the chiller
     /**
      * \return true if chiller is in "run" mode, and false if
      *   it's in "standby" mode
      */
     bool getStatus();
-    //! Returns error fault codes
-    /**
-     * \return "00" if system OK, and an error code otherwise
-     */
-    std::string getFaultStatus();
 
  private:
     //! True if conversion is necessary, false otherwise
@@ -79,11 +70,6 @@ class Julabo : public IChiller {
 
     //! Send a command to the chiller
     void command(const std::string& cmd);
-    //! Get the temperature units used by the chiller
-    /**
-     * \return true for Celsius and false for Fahrenheit
-     */
-    bool getTemperatureUnit();
 };
 
 #endif
