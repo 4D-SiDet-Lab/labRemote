@@ -67,9 +67,6 @@ class Julabo : public IChiller {
  private:
     //! True if conversion is necessary, false otherwise
     bool m_convert;
-
-    //! Send a command to the chiller
-    void command(const std::string& cmd);
 };
 
 #endif
