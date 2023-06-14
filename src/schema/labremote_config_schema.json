@@ -82,7 +82,7 @@
                         "charsize": { "type": "string" },
                         "timeout": { "type": "number" }
                     },
-                    "required": ["protocol", "port"],
+                    "required": ["protocol", "port", "termination"],
                     "additionalProperties": false
                 }
             ]
