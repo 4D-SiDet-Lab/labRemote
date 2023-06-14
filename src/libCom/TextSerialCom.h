@@ -48,8 +48,9 @@ class TextSerialCom : public SerialCom {
     void setTerminationReceive(const std::string& termination);
 
     /**
-     * \return Current termination string for both sending and receiving commands.
-     * Only works if m_terminationSend and m_terminationReceive are the same.
+     * \return Current termination string for both sending and receiving
+     * commands. Only works if m_terminationSend and m_terminationReceive are
+     * the same.
      */
     std::string termination() const;
 

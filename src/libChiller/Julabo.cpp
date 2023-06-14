@@ -1,9 +1,9 @@
 #include "Julabo.h"
+
 #include "ChillerRegistry.h"
 REGISTER_CHILLER(Julabo)
 
-Julabo::Julabo(const std::string& name)
-    : IChiller(name, {"Julabo"}) {}
+Julabo::Julabo(const std::string& name) : IChiller(name, {"Julabo"}) {}
 
 void Julabo::init() {}
 
@@ -15,7 +15,7 @@ void Julabo::setTargetTemperature(float temp) {
     std::string cmd = "out_sp_00";
     std::stringstream ss;
     ss << temp;
-    cmd.append(" "+ss.str());
+    cmd.append(" " + ss.str());
     m_com->send(cmd);
 }
 
@@ -52,4 +52,3 @@ bool Julabo::getStatus() {
         return false;
     }
 }
-

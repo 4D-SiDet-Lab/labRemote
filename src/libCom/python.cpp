@@ -131,13 +131,13 @@ void register_com(py::module &m) {
         .def("init", &ICom::init)
         .def("is_open", &ICom::is_open)
         .def("setConfiguration", &ICom::setConfiguration)
-        .def("send", (void (ICom::*)(char *, size_t)) & ICom::send)
-        .def("send", (void (ICom::*)(const std::string &)) & ICom::send)
+        .def("send", (void(ICom::*)(char *, size_t)) & ICom::send)
+        .def("send", (void(ICom::*)(const std::string &)) & ICom::send)
         .def("receive", (std::string(ICom::*)()) & ICom::receive)
         .def("receive", (uint32_t(ICom::*)(char *, size_t)) & ICom::receive)
         .def("sendreceive",
              (std::string(ICom::*)(const std::string &)) & ICom::sendreceive)
-        .def("sendreceive", (void (ICom::*)(char *, size_t, char *, size_t)) &
+        .def("sendreceive", (void(ICom::*)(char *, size_t, char *, size_t)) &
                                 ICom::sendreceive)
         .def("lock", &ICom::lock)
         .def("unlock", &ICom::unlock);

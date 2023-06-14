@@ -33,14 +33,18 @@ void TextSerialCom::setTermination(const std::string& termination) {
     setTerminationReceive(termination);
 }
 
-std::string TextSerialCom::termination() const { 
-  if (m_terminationSend != m_terminationReceive){
-    throw std::runtime_error("m_terminationSend is not the same as m_terminationReceive. Please use termiationSend() or terminatonReceive() functions instead.");
-  }
-  else return m_terminationSend; 
+std::string TextSerialCom::termination() const {
+    if (m_terminationSend != m_terminationReceive) {
+        throw std::runtime_error(
+            "m_terminationSend is not the same as m_terminationReceive. Please "
+            "use termiationSend() or terminatonReceive() functions instead.");
+    } else
+        return m_terminationSend;
 }
 std::string TextSerialCom::terminationSend() const { return m_terminationSend; }
-std::string TextSerialCom::terminationReceive() const { return m_terminationReceive; }
+std::string TextSerialCom::terminationReceive() const {
+    return m_terminationReceive;
+}
 
 void TextSerialCom::setConfiguration(const nlohmann::json& config) {
     SerialCom::setConfiguration(config);
@@ -49,11 +53,9 @@ void TextSerialCom::setConfiguration(const nlohmann::json& config) {
         if (kv.key() == "termination") {
             m_terminationSend = kv.value();
             m_terminationReceive = kv.value();
-        }
-        else if (kv.key() == "terminationSend") {
+        } else if (kv.key() == "terminationSend") {
             m_terminationSend = kv.value();
-        }
-        else if (kv.key() == "terminationReceive") {
+        } else if (kv.key() == "terminationReceive") {
             m_terminationReceive = kv.value();
         }
     }
@@ -81,13 +83,13 @@ std::string TextSerialCom::receive() {
                 "termination.");
         buf += newbuf;
     } while (buf.size() < m_terminationReceive.size() ||
-             buf.substr(buf.size() - m_terminationReceive.size()) != m_terminationReceive);
+             buf.substr(buf.size() - m_terminationReceive.size()) !=
+                 m_terminationReceive);
 
     // rstrip termination
     buf = buf.substr(0, buf.size() - m_terminationReceive.size());
 
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
-
 
     return buf;
 }
@@ -105,7 +107,8 @@ uint32_t TextSerialCom::receive(char* buf, size_t length) {
                 "termination.");
         n_read += tmp_n_read;
     } while (n_read < m_terminationReceive.size() ||
-             strncmp(buf + n_read - m_terminationReceive.size(), m_terminationReceive.c_str(),
+             strncmp(buf + n_read - m_terminationReceive.size(),
+                     m_terminationReceive.c_str(),
                      m_terminationReceive.size()) != 0);
 
     // rstrip new lines from end
