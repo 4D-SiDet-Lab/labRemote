@@ -5,6 +5,7 @@
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
+#include <bitset>
 
 #include <cerrno>
 #include <cstring>
@@ -210,8 +211,20 @@ std::string SerialCom::receive() {
     ScopeLock lock(this);
     int n_read = ::read(m_dev, m_tmpbuf, MAX_READ);
 
-    if (n_read >= 0)
-        return std::string(m_tmpbuf, n_read);
+    if (n_read >= 0){
+        std::string response = std::string(m_tmpbuf, n_read);
+
+        // Convert response if communication uses charsize different from 8
+        if (m_charsize == mapCHARSIZE.at("CS7")){
+            std::string decoded_response;
+            for (size_t i=0; i<response.length(); i++){
+              std::bitset<7> b(response[i]);
+              decoded_response.push_back(char(b.to_ulong()));
+            }
+            response = decoded_response;
+        }
+        return response;
+    }
     else
         throw std::runtime_error("Error reading from " + m_port + ": " +
                                  std::strerror(errno));

@@ -1,5 +1,4 @@
 #include "Julabo.h"
-
 #include "ChillerRegistry.h"
 REGISTER_CHILLER(Julabo)
 
@@ -10,8 +9,6 @@ void Julabo::init() {}
 
 void Julabo::command(const std::string& cmd) {
     std::string response = m_com->sendreceive(cmd);
-    std::cout << "Response: " << std::endl;
-    std::cout << response << std::endl;
     if (!response.empty()) {
         if (response[0] == '!')
             return;
@@ -30,7 +27,7 @@ void Julabo::command(const std::string& cmd) {
 
 void Julabo::turnOn() { command("out_mode_05 1"); }
 
-void Julabo::turnOff() { command("out_mode_05 1"); }
+void Julabo::turnOff() { command("out_mode_05 0"); }
 
 void Julabo::setTargetTemperature(float temp) {
     std::string cmd = "out_sp_00";
@@ -56,15 +53,10 @@ float Julabo::getTargetTemperature() {
 float Julabo::measureTemperature() {
     std::string response = m_com->sendreceive("in_pv_00");
     float temp;
-    if (response.substr(0, 1) == "+")
-        temp = std::stof(response.substr(1));
-    else if (response.substr(0, 1) == "-")
+    if (response.substr(0, 1) == "-")
         temp = -std::stof(response.substr(1));
-    else {
-        logger(logDEBUG) << __PRETTY_FUNCTION__
-                         << " -> Unexpected response: " << response;
-        throw std::runtime_error("Unexpected response from chiller");
-    }
+    else
+        temp = std::stof(response);
     return temp;
 }
 
