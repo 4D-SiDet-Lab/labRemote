@@ -11,10 +11,10 @@ add_executable(spam_powersupply)
 target_sources(spam_powersupply PRIVATE spam_powersupply.cpp)
 target_link_libraries(spam_powersupply PRIVATE Utils PS EquipConf)
 
-# fluke
-add_executable(fluke_example)
-target_sources(fluke_example PRIVATE fluke_example.cpp)
-target_link_libraries(fluke_example PRIVATE Utils Meter Com)
+# fluke8842
+add_executable(fluke8842_example)
+target_sources(fluke8842_example PRIVATE fluke8842_example.cpp)
+target_link_libraries(fluke8842_example PRIVATE Utils Meter Com)
 
 # multimeter
 add_executable(multimeter_example)

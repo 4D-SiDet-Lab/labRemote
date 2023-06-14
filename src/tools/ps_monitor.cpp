@@ -17,16 +17,18 @@
 //------ SETTINGS
 uint32_t tsleep = 10;
 std::string configFile;
-std::string channelName;
+std::vector<std::string> channelNames;
 std::string streamName;
 //---------------
 
 bool quit = false;
 void cleanup(int signum) { quit = true; }
 
-void usage(char *argv[]) {
-    std::cerr << "Usage: " << argv[0]
-              << " configfile.json datastreamName channelname" << std::endl;
+void usage(char* argv[]) {
+    std::cerr
+        << "Usage: " << argv[0]
+        << " configfile.json datastreamName channelname0 [channelname1 ...]"
+        << std::endl;
     std::cerr << "" << std::endl;
     std::cerr << "List of options:" << std::endl;
     std::cerr
@@ -39,7 +41,7 @@ void usage(char *argv[]) {
     std::cerr << "" << std::endl;
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
     if (argc < 1) {
         usage(argv);
         return 1;
@@ -80,12 +82,14 @@ int main(int argc, char *argv[]) {
 
     configFile = argv[optind++];
     streamName = argv[optind++];
-    channelName = argv[optind++];
+    channelNames = std::vector<std::string>(&argv[optind], &argv[argc]);
 
     logger(logDEBUG) << "Settings:";
     logger(logDEBUG) << " Config file: " << configFile;
     logger(logDEBUG) << " stream name: " << streamName;
-    logger(logDEBUG) << " PS channel: " << channelName;
+    logger(logDEBUG) << " Channels: ";
+    for (const std::string& channelName : channelNames)
+        logger(logDEBUG) << "   " << channelName;
 
     // Register interrupt for cleanup
     signal(SIGINT, cleanup);
@@ -95,25 +99,30 @@ int main(int argc, char *argv[]) {
     ds.setHardwareConfig(configFile);
     std::shared_ptr<IDataSink> stream = ds.getDataStream(streamName);
 
-    stream->setTag("Channel", channelName);
-
     //
     // Create hardware database
     EquipConf hw;
     hw.setHardwareConfig(configFile);
 
     logger(logDEBUG) << "Configuring power-supply.";
-    std::shared_ptr<PowerSupplyChannel> PS =
-        hw.getPowerSupplyChannel(channelName);
+    std::vector<std::shared_ptr<PowerSupplyChannel>> PSs;
+    std::transform(channelNames.begin(), channelNames.end(),
+                   std::back_inserter(PSs),
+                   [&hw](const std::string& channelName) {
+                       return hw.getPowerSupplyChannel(channelName);
+                   });
 
-    stream->setTag("Channel", channelName);
     while (!quit) {
-        stream->startMeasurement("powersupply",
-                                 std::chrono::system_clock::now());
-        stream->setField("Voltage", PS->measureVoltage());
-        stream->setField("Current", PS->measureCurrent());
-        stream->recordPoint();
-        stream->endMeasurement();
+        std::chrono::time_point<std::chrono::system_clock> time =
+            std::chrono::system_clock::now();
+        for (std::shared_ptr<PowerSupplyChannel> PS : PSs) {
+            stream->setTag("Channel", PS->getName());
+            stream->startMeasurement("powersupply", time);
+            stream->setField("Voltage", PS->measureVoltage());
+            stream->setField("Current", PS->measureCurrent());
+            stream->recordPoint();
+            stream->endMeasurement();
+        }
         std::this_thread::sleep_for(std::chrono::milliseconds(tsleep));
     }
 

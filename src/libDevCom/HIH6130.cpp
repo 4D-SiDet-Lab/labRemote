@@ -17,7 +17,7 @@ void HIH6130::init() {}
 void HIH6130::reset() {}
 
 void HIH6130::read() {
-    unsigned int humidata, tempdata;
+    uint16_t humidata, tempdata;
 
     m_i2c->write_reg8(0x0);
     usleep(500e3);
@@ -33,7 +33,7 @@ void HIH6130::read() {
     m_temperature = ((float)tempdata) / (pow(2, 14) - 2.) * 165. - 40.;
 }
 
-uint HIH6130::status() const { return m_status; }
+uint8_t HIH6130::status() const { return m_status; }
 
 float HIH6130::temperature() const { return m_temperature; }
 

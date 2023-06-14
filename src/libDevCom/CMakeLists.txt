@@ -15,6 +15,7 @@ target_sources(DevCom
   I2CCom.cpp
   I2CDevComuino.cpp
   PCA9548ACom.cpp
+  PCA9547Com.cpp
 
   SPICom.cpp
 
@@ -44,6 +45,7 @@ target_sources(DevCom
 
   ADCDevice.cpp
   ADS1015.cpp
+  ADS7828.cpp
   AD799X.cpp
   MAX11619.cpp
   MCP3425.cpp

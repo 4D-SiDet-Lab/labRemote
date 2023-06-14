@@ -35,9 +35,10 @@ void HIH4000::read() {
     m_tempSens->read();
     m_temperature = m_tempSens->temperature();
     m_humidity = 0.;
-    const uint navg = 5;
+    const std::size_t navg = 5;
     // output voltage
-    for (uint i = 0; i < navg; i++) m_humidity += (float)m_adcdev->read(m_chan);
+    for (std::size_t i = 0; i < navg; i++)
+        m_humidity += (float)m_adcdev->read(m_chan);
     m_humidity /= (float)navg;
     // sensor humidity
     if (m_calib)

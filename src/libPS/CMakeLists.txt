@@ -10,6 +10,7 @@ target_sources(PS
   AgilentE364xAPs.cpp
   AgilentE3631APs.cpp
   AgilentE3634APs.cpp
+  AgilentE3648APs.cpp
   AgilentE36300APs.cpp
   DT54xxPs.cpp
   DT5471NPs.cpp
@@ -20,6 +21,7 @@ target_sources(PS
   Keithley22XX.cpp
   RS_HMP4040.cpp
   RS_HMP2020.cpp
+  Tenma72133XX.cpp
   Tenma722XXX.cpp
   TTIPs.cpp
   TTIXXXTPPs.cpp

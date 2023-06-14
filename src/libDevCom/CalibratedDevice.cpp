@@ -33,7 +33,7 @@ void CalibratedDevice::read(const std::vector<uint8_t>& chs,
     readCount(chs, counts);
 
     data.clear();
-    for (uint i = 0; i < chs.size(); i++)
+    for (std::size_t i = 0; i < chs.size(); i++)
         data.push_back(findCalibration(chs[i])->calibrate(counts[i]));
 }
 

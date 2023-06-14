@@ -100,7 +100,7 @@ class PySensor : public Sensor {
     }
 };
 
-template <class Sensor = SHT85>
+template <class Sensor = HTS221>
 class PySensor_w_status : public Sensor {
  public:
     using Sensor::Sensor;
@@ -111,7 +111,7 @@ class PySensor_w_status : public Sensor {
 
     void read() override { PYBIND11_OVERLOAD(void, Sensor, read); }
 
-    unsigned status() const override {
+    uint8_t status() const override {
         PYBIND11_OVERLOAD(unsigned const, Sensor, status);
     }
 
@@ -627,15 +627,13 @@ void register_devcom(py::module& m) {
                std::shared_ptr<Si7021>>(m, "Si7021")
         .def(py::init<std::shared_ptr<I2CCom>>());
 
-    py::class_<SHT85, PySensor_w_status<SHT85>, ClimateSensor,
-               std::shared_ptr<SHT85>>(m, "SHT85")
-        .def(py::init<std::shared_ptr<I2CCom>>())
-        .def("status", &SHT85::status);
+    py::class_<SHT85, PySensor<SHT85>, ClimateSensor, std::shared_ptr<SHT85>>(
+        m, "SHT85")
+        .def(py::init<std::shared_ptr<I2CCom>>());
 
-    py::class_<HYT271, PySensor_w_status<HYT271>, ClimateSensor,
+    py::class_<HYT271, PySensor<HYT271>, ClimateSensor,
                std::shared_ptr<HYT271>>(m, "HYT271")
-        .def(py::init<std::shared_ptr<I2CCom>>())
-        .def("status", &HYT271::status);
+        .def(py::init<std::shared_ptr<I2CCom>>());
 
     py::class_<HIH4000, PySensor<HIH4000>, ClimateSensor,
                std::shared_ptr<HIH4000>>(m, "HIH4000")

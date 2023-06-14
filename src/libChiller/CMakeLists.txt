@@ -4,6 +4,7 @@ target_sources(Chiller
   IChiller.cpp
   ChillerRegistry.cpp
   HuberChiller.cpp
+  SPSRC211.cpp
   PolySciLM.cpp
   Julabo.cpp
   HuberComGate.cpp

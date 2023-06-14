@@ -22,48 +22,44 @@ TextSerialCom::TextSerialCom(const std::string& port, SerialCom::BaudRate baud,
 
 TextSerialCom::TextSerialCom() : SerialCom() {}
 
-void TextSerialCom::setTerminationSend(const std::string& termination) {
-    m_terminationSend = termination;
-}
-void TextSerialCom::setTerminationReceive(const std::string& termination) {
-    m_terminationReceive = termination;
-}
-void TextSerialCom::setTermination(const std::string& termination) {
-    setTerminationSend(termination);
-    setTerminationReceive(termination);
+void TextSerialCom::setTermination(const std::string& termination,
+                                   const std::string& returnTermination) {
+    m_termination = termination;
+    if (returnTermination.empty()) {
+        m_returnTermination = m_termination;
+    } else {
+        m_returnTermination = returnTermination;
+    }
 }
 
-std::string TextSerialCom::termination() const {
-    if (m_terminationSend != m_terminationReceive) {
-        throw std::runtime_error(
-            "m_terminationSend is not the same as m_terminationReceive. Please "
-            "use termiationSend() or terminatonReceive() functions instead.");
-    } else
-        return m_terminationSend;
-}
-std::string TextSerialCom::terminationSend() const { return m_terminationSend; }
-std::string TextSerialCom::terminationReceive() const {
-    return m_terminationReceive;
+std::string TextSerialCom::termination() const { return m_termination; }
+
+std::string TextSerialCom::returnTermination() const {
+    return m_returnTermination;
 }
 
 void TextSerialCom::setConfiguration(const nlohmann::json& config) {
     SerialCom::setConfiguration(config);
 
+    bool return_termination_specified{false};
+
     for (const auto& kv : config.items()) {
         if (kv.key() == "termination") {
-            m_terminationSend = kv.value();
-            m_terminationReceive = kv.value();
-        } else if (kv.key() == "terminationSend") {
-            m_terminationSend = kv.value();
-        } else if (kv.key() == "terminationReceive") {
-            m_terminationReceive = kv.value();
+            m_termination = kv.value();
+        } else if (kv.key() == "returnTermination") {
+            m_returnTermination = kv.value();
+            return_termination_specified = true;
         }
+    }
+
+    if (!return_termination_specified) {
+        m_returnTermination = m_termination;
     }
 }
 
 void TextSerialCom::send(const std::string& buf) {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << buf;
-    SerialCom::send(buf + m_terminationSend);
+    SerialCom::send(buf + m_termination);
 }
 
 void TextSerialCom::send(char* buf, size_t length) {
@@ -82,12 +78,12 @@ std::string TextSerialCom::receive() {
                 "TextSerialCom: Read timeout reached without seeing "
                 "termination.");
         buf += newbuf;
-    } while (buf.size() < m_terminationReceive.size() ||
-             buf.substr(buf.size() - m_terminationReceive.size()) !=
-                 m_terminationReceive);
+    } while (buf.size() < m_returnTermination.size() ||
+             buf.substr(buf.size() - m_returnTermination.size()) !=
+                 m_returnTermination);
 
-    // rstrip termination
-    buf = buf.substr(0, buf.size() - m_terminationReceive.size());
+    // rstrip the returnTermination
+    buf = buf.substr(0, buf.size() - m_returnTermination.size());
 
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Received: " << buf;
 
@@ -106,13 +102,13 @@ uint32_t TextSerialCom::receive(char* buf, size_t length) {
                 "TextSerialCom: Read timeout reached without seeing "
                 "termination.");
         n_read += tmp_n_read;
-    } while (n_read < m_terminationReceive.size() ||
-             strncmp(buf + n_read - m_terminationReceive.size(),
-                     m_terminationReceive.c_str(),
-                     m_terminationReceive.size()) != 0);
+    } while (n_read < m_returnTermination.size() ||
+             strncmp(buf + n_read - m_returnTermination.size(),
+                     m_returnTermination.c_str(),
+                     m_returnTermination.size()) != 0);
 
     // rstrip new lines from end
-    n_read -= m_terminationReceive.size();
+    n_read -= m_returnTermination.size();
 
     return n_read;
 }

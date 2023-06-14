@@ -67,7 +67,7 @@ class TTIPs : public IPowerSupply {
     /** @} */
 
  private:
-    uint m_nchan;
+    unsigned m_nchan;
 };
 
 #endif

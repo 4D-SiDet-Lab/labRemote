@@ -9,8 +9,10 @@
 
 // labRemote
 #include "DMM6500.h"
+#include "Fluke8842.h"
 #include "ICom.h"
 #include "IMeter.h"
+#include "Keithley2000.h"
 #include "KeysightDAQ970A.h"
 
 namespace py = pybind11;
@@ -126,6 +128,30 @@ void register_meter(py::module& m) {
              static_cast<std::vector<double> (DMM6500::*)(
                  const std::vector<unsigned>&)>(&DMM6500::measureCAP));
 
+    // KEITHLEY2000
+    py::class_<Keithley2000, IMeter, std::shared_ptr<Keithley2000>>(
+        m, "Keithley2000")
+        .def(py::init<const std::string&>())
+        .def("ping", &Keithley2000::ping)
+        .def("identify", &Keithley2000::identify)
+        .def("reset", &Keithley2000::reset)
+        .def("measureDCV", static_cast<double (Keithley2000::*)(unsigned)>(
+                               &Keithley2000::measureDCV))
+        .def("measureDCV",
+             static_cast<std::vector<double> (Keithley2000::*)(
+                 const std::vector<unsigned>&)>(&Keithley2000::measureDCV))
+        .def("measureDCI", static_cast<double (Keithley2000::*)(unsigned)>(
+                               &Keithley2000::measureDCI))
+        .def("measureDCI",
+             static_cast<std::vector<double> (Keithley2000::*)(
+                 const std::vector<unsigned>&)>(&Keithley2000::measureDCI))
+        .def("measureRES",
+             static_cast<double (Keithley2000::*)(unsigned, bool)>(
+                 &Keithley2000::measureRES))
+        .def("measureRES", static_cast<std::vector<double> (Keithley2000::*)(
+                               const std::vector<unsigned>&, bool)>(
+                               &Keithley2000::measureRES));
+
     // KeysightDAQ970A
     py::class_<KeysightDAQ970A, IMeter, std::shared_ptr<KeysightDAQ970A>>
         daq970a(m, "KeysightDAQ970A");
@@ -169,4 +195,14 @@ void register_meter(py::module& m) {
         .value("Maximum", KeysightDAQ970A::Statistic::Maximum)
         .value("PeakToPeak", KeysightDAQ970A::Statistic::PeakToPeak);
 
+    // Fluke8842
+    py::class_<Fluke8842, IMeter, std::shared_ptr<Fluke8842>>(m, "Fluke8842")
+        .def(py::init<const std::string&>())
+        .def("ping", &Fluke8842::ping)
+        .def("identify", &Fluke8842::identify)
+        .def("reset", &Fluke8842::reset)
+        .def("measureDCV", static_cast<double (Fluke8842::*)(unsigned)>(
+                               &Fluke8842::measureDCV))
+        .def("measureDCI", static_cast<double (Fluke8842::*)(unsigned)>(
+                               &Fluke8842::measureDCI));
 }  // register_meter

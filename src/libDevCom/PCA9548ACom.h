@@ -17,6 +17,15 @@
  *  2. Change `com` target device address to `deviceAddr`
  *  3. Perform requested I2C operation using `com`
  *  4. Restore `com` target device address to PCA9548A
+ *  5. Disable all PCA9548A's channels
+ *
+ * The implementation assumes that the state of the PCA9548A control
+ * register can be changed externally (ie: in parallel process). This
+ * is why it always enables the desired channel.
+ *
+ * All channels are disabled at the end in case of parallel PCA9548A
+ * devices. This way only a single multiplexed I2C bus is available
+ * for any communication request to any parallel PCA9548A device.
  *
  * The internal `com` object should target the PCA9548A device. The
  * device address should not be changed after creating the object, as
@@ -88,6 +97,13 @@ class PCA9548ACom : public I2CCom {
     std::shared_ptr<I2CCom> m_com;
     uint8_t m_muxAddr;
     uint8_t m_channel;
+
+    //! Restore multiplexer communication into default state
+    /**
+     * Sets the `m_com` device address to the mux address
+     * and disables all of the channels.
+     */
+    void restore_com();
 };
 
 #endif  // PCA9548ACOM_H

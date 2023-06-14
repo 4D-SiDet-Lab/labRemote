@@ -15,7 +15,7 @@ class HIH6130 : public ClimateSensor {
     virtual void reset();
     virtual void read();
 
-    virtual unsigned status() const;
+    virtual uint8_t status() const;
     virtual float temperature() const;
     virtual float humidity() const;
     virtual float pressure() const;
@@ -23,7 +23,7 @@ class HIH6130 : public ClimateSensor {
  private:
     std::shared_ptr<I2CCom> m_i2c;
 
-    int m_status;
+    uint8_t m_status;
     float m_temperature;
     float m_humidity;
 };

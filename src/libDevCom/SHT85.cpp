@@ -40,8 +40,6 @@ void SHT85::read() {
     m_temperature = -45 + 175 * ((float)tdata) / (pow(2, 16) - 1.);
 }
 
-uint SHT85::status() const { return m_status; }
-
 float SHT85::temperature() const { return m_temperature; }
 
 float SHT85::humidity() const { return m_humidity; }

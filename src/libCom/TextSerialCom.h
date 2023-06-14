@@ -11,6 +11,14 @@
  * All data packets are deliminiated with a configurable termination
  * string that is stripped internally. The termination is configurable
  * via the `termination` JSON paramater. By default, it is a single `\n`.
+ *
+ * In order to handle "asymmetric" termination in which the termination
+ * characters for messages being sent and received are different, there
+ * is the `returnTermination` JSON parameter which specifies what
+ * termination character to expect when receiving data packets from a device.
+ * By default it is `\n` and if it is not specified in the JSON configuration
+ * for the TextSerialCom instance, it will be set to match the `termination`
+ * JSON parameter.
  */
 class TextSerialCom : public SerialCom {
  public:
@@ -32,42 +40,32 @@ class TextSerialCom : public SerialCom {
 
     ~TextSerialCom() = default;
 
-    /** \brief Set termination string for both sending and receiving commands
+    /** \brief Set termination string
+     *
+     * If `returnTermination` is not provided, then the termination string
+     * used for received data packets will be set to `termination`.
+     *
      * \param termination New termination string
+     * \param returnTermination New return termination string
      */
-    void setTermination(const std::string& termination);
-
-    /** \brief Set termination string for sending commands
-     * \param termination New termination string
-     */
-    void setTerminationSend(const std::string& termination);
-
-    /** \brief Set termination string for receiving commands
-     * \param termination New termination string
-     */
-    void setTerminationReceive(const std::string& termination);
+    void setTermination(const std::string& termination,
+                        const std::string& returnTermination = "");
 
     /**
-     * \return Current termination string for both sending and receiving
-     * commands. Only works if m_terminationSend and m_terminationReceive are
-     * the same.
+     * \return Current termination string
      */
     std::string termination() const;
 
     /**
-     * \return Current termination string (sending commands)
+     * \return Current returnTermination string
      */
-    std::string terminationSend() const;
-
-    /**
-     * \return Current termination string (receiving commands)
-     */
-    std::string terminationReceive() const;
+    std::string returnTermination() const;
 
     /** \brief Configure serial device based on JSON object
      *
      * Valid keys:
      *  - `termination`: terminating string for data packets
+     *  - `returnTermination`: termination string for received data packets
      *
      * \param config JSON configuration
      */
@@ -102,7 +100,7 @@ class TextSerialCom : public SerialCom {
 
     /** Read data from device
      *
-     * The serial port is read until the termination is detected.
+     * The serial port is read until the returnTermination is detected.
      *
      * Throw `std::runtime_error` on error.
      *
@@ -114,9 +112,9 @@ class TextSerialCom : public SerialCom {
     virtual uint32_t receive(char* buf, size_t length);
 
  private:
-    //! Termination string for data packets
-    std::string m_terminationSend = "\n";
-    std::string m_terminationReceive = "\n";
+    //! Termination strings for data packets
+    std::string m_termination = "\n";
+    std::string m_returnTermination = "\n";
 };
 
 #endif

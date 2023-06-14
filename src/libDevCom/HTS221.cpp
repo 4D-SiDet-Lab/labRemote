@@ -68,7 +68,7 @@ void HTS221::read() {
     m_humidity /= 2;
 }
 
-uint HTS221::status() const { return m_status; }
+uint8_t HTS221::status() const { return m_status; }
 
 float HTS221::temperature() const { return m_temperature; }
 

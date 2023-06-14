@@ -238,7 +238,7 @@ class ADS1015 : public ADCDevice {
     // Note that for ADS1015, single-ended mode has 11-bit resolution (max val =
     // 0x7ff). Only when performing differential measurements do you get the
     // full 12-bit resolution with the sign bit taking the 12th bit.
-    static const uint32_t m_maxValue = 0x7FF;
+    static const uint32_t m_maxValue;
     FullScaleRange m_fullscale_range = FullScaleRange::FSR_2_048;  // volts
     ChannelMode m_channelMode = ChannelMode::SingleEnded;
 

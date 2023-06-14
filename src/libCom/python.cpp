@@ -206,11 +206,7 @@ void register_com(py::module &m) {
              py::arg("parityBit") = false, py::arg("twoStopBits") = false,
              py::arg("flowControl") = false,
              py::arg("charsize") = SerialCom::CharSize::CharSize8)
-        .def("setTerminationReceive", &TextSerialCom::setTerminationReceive)
-        .def("setTerminationSend", &TextSerialCom::setTerminationSend)
         .def("setTermination", &TextSerialCom::setTermination)
-        .def("terminationReceive", &TextSerialCom::terminationReceive)
-        .def("terminationSend", &TextSerialCom::terminationSend)
         .def("termination", &TextSerialCom::termination);
 
     py::class_<GPIBSerialCom, PyGPIBSerialCom, TextSerialCom,

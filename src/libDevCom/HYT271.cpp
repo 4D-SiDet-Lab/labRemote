@@ -43,8 +43,6 @@ void HYT271::read() {
         40.;
 }
 
-uint HYT271::status() const { return m_status; }
-
 float HYT271::temperature() const { return m_temperature; }
 
 float HYT271::humidity() const { return m_humidity; }
