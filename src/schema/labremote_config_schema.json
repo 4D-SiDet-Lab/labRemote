@@ -74,6 +74,8 @@
                         "protocol": { "const": "TextSerialCom" },
                         "port": { "type": "string" },
                         "termination": { "type": "string" },
+                        "terminationSend": { "type": "string" },
+                        "terminationReceive": { "type": "string" },
                         "baudrate": { "type": "string" },
                         "parityBit": { "type": "boolean" },
                         "twoStopBits": { "type": "boolean" },
@@ -81,7 +83,7 @@
                         "charsize": { "type": "string" },
                         "timeout": { "type": "number" }
                     },
-                    "required": ["protocol", "port", "termination"],
+                    "required": ["protocol", "port"],
                     "additionalProperties": false
                 }
             ]

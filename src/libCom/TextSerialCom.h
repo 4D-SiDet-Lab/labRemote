@@ -32,15 +32,36 @@ class TextSerialCom : public SerialCom {
 
     ~TextSerialCom() = default;
 
-    /** \brief Set termination string
+    /** \brief Set termination string for both sending and receiving commands
      * \param termination New termination string
      */
     void setTermination(const std::string& termination);
 
+    /** \brief Set termination string for sending commands
+     * \param termination New termination string
+     */
+    void setTerminationSend(const std::string& termination);
+
+    /** \brief Set termination string for receiving commands
+     * \param termination New termination string
+     */
+    void setTerminationReceive(const std::string& termination);
+
     /**
-     * \return Current termination string
+     * \return Current termination string for both sending and receiving commands.
+     * Only works if m_terminationSend and m_terminationReceive are the same.
      */
     std::string termination() const;
+
+    /**
+     * \return Current termination string (sending commands)
+     */
+    std::string terminationSend() const;
+
+    /**
+     * \return Current termination string (receiving commands)
+     */
+    std::string terminationReceive() const;
 
     /** \brief Configure serial device based on JSON object
      *
@@ -93,7 +114,8 @@ class TextSerialCom : public SerialCom {
 
  private:
     //! Termination string for data packets
-    std::string m_termination = "\n";
+    std::string m_terminationSend = "\n";
+    std::string m_terminationReceive = "\n";
 };
 
 #endif
