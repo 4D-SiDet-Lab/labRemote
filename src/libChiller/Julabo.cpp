@@ -41,10 +41,13 @@ float Julabo::measureTemperature() {
 
 bool Julabo::getStatus() {
     std::string response = m_com->sendreceive("status");
-    if (response == "01 MANUAL START" || response == "03 REMOTE START")
-        return true;
-    else if (response == "00 MANUAL STOP" || response == "02 REMOTE STOP")
-        return false;
+    // Return codes:
+    // 01 MANUAL START --> chiller is on and can be operated manually
+    // 02 MANUAL STOP --> chiller is off and can be operated manually
+    // 03 REMOTE START --> chiller is on and can be operated remotely
+    // 04 REMOTE STOP --> chiller is off and can be operated remotely
+    if (response.find("START") != std::string::npos) return true;
+    else if (response.find("STOP") != std::string::npos) return false;
     else {
         logger(logDEBUG) << __PRETTY_FUNCTION__
                          << " -> Unexpected response: " << response;
