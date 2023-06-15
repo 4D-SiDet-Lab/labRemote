@@ -8,6 +8,7 @@ namespace py = pybind11;
 #include "HuberChiller.h"
 #include "IChiller.h"
 #include "PolySciLM.h"
+#include "Julabo.h"
 
 class PyIChiller : public IChiller {
  public:
@@ -80,4 +81,14 @@ void register_chiller(py::module& m) {
         .def("measureFlow", &PolySciLM::measureFlow)
         .def("getStatus", &PolySciLM::getStatus)
         .def("getFaultStatus", &PolySciLM::getFaultStatus);
+
+    py::class_<Julabo, IChiller, std::shared_ptr<Julabo>>(m, "Julabo")
+        .def(py::init<const std::string&>())
+        .def("init", &Julabo::init)
+        .def("turnOn", &Julabo::turnOn)
+        .def("turnOff", &Julabo::turnOff)
+        .def("setTargetTemperature", &Julabo::setTargetTemperature)
+        .def("getTargetTemperature", &Julabo::getTargetTemperature)
+        .def("measureTemperature", &Julabo::measureTemperature)
+        .def("getStatus", &Julabo::getStatus);
 }
