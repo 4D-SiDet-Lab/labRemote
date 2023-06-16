@@ -46,8 +46,10 @@ bool Julabo::getStatus() {
     // 02 MANUAL STOP --> chiller is off and can be operated manually
     // 03 REMOTE START --> chiller is on and can be operated remotely
     // 04 REMOTE STOP --> chiller is off and can be operated remotely
-    if (response.find("START") != std::string::npos) return true;
-    else if (response.find("STOP") != std::string::npos) return false;
+    if (response.find("START") != std::string::npos)
+        return true;
+    else if (response.find("STOP") != std::string::npos)
+        return false;
     else {
         logger(logDEBUG) << __PRETTY_FUNCTION__
                          << " -> Unexpected response: " << response;

@@ -7,8 +7,8 @@ namespace py = pybind11;
 
 #include "HuberChiller.h"
 #include "IChiller.h"
-#include "PolySciLM.h"
 #include "Julabo.h"
+#include "PolySciLM.h"
 
 class PyIChiller : public IChiller {
  public:
