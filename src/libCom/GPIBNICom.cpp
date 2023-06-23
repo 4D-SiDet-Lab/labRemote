@@ -62,7 +62,7 @@ void GPIBNICom::setConfiguration(const nlohmann::json &config) {
         }
     }
 }
-void GPIBNICom::send(char *buf, size_t length) {
+void GPIBNICom::send(char *buf, size_t length, bool critical = false) {
     if (!m_good)
         throw std::runtime_error(
             "GPIBNICom::send(char*,size_t) : device in bad state!");
@@ -76,7 +76,7 @@ void GPIBNICom::send(char *buf, size_t length) {
         throw std::runtime_error("GPIBNICom::send error from ibwrt");
     }
 }
-void GPIBNICom::send(const std::string &buf) {
+void GPIBNICom::send(const std::string &buf, bool critical = false) {
     char *mybuf = new char[buf.length()];
     strcpy(mybuf, buf.c_str());
     send(mybuf, buf.length());
@@ -118,14 +118,14 @@ uint32_t GPIBNICom::receive(char *buf, size_t length) {
     }
     return retval;
 }
-std::string GPIBNICom::sendreceive(const std::string &cmd) {
+std::string GPIBNICom::sendreceive(const std::string &cmd, bool critical = false) {
     ScopeLock lock(this);
 
     send(cmd);
     return receive();
 }
 void GPIBNICom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                            size_t rlength) {
+                            size_t rlength, bool critical = false) {
     ScopeLock lock(this);
 
     send(wbuf, wlength);

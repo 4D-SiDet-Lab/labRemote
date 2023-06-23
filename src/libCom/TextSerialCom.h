@@ -78,7 +78,7 @@ class TextSerialCom : public SerialCom {
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
      */
-    virtual void send(char* buf, size_t length);
+    virtual void send(char* buf, size_t length, bool critical = false);
 
     /** Send data to device
      *
@@ -86,7 +86,7 @@ class TextSerialCom : public SerialCom {
      *
      * \param buf Data to be sent
      */
-    virtual void send(const std::string& buf);
+    virtual void send(const std::string& buf, bool critical = false);
 
     /** Read data from device
      *

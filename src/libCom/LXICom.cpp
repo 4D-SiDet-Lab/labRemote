@@ -154,12 +154,12 @@ void LXICom::init() {
     m_good = true;
 }
 
-void LXICom::send(const std::string &buf) {
+void LXICom::send(const std::string &buf, bool critical = false) {
     logger(logDEBUG) << "LXICom::send " << buf;
     tcp_send(buf.c_str());
 }
 
-void LXICom::send(char *buf, size_t length) { send(std::string(buf, length)); }
+void LXICom::send(char *buf, size_t length, bool critical = false) { send(std::string(buf, length)); }
 
 std::string LXICom::receive() {
     tcp_recv(m_receive_buf);
@@ -180,7 +180,7 @@ uint32_t LXICom::receive(char *buf, size_t length) {
     return (received.size() < length ? received.size() : length);
 }
 
-std::string LXICom::sendreceive(const std::string &cmd) {
+std::string LXICom::sendreceive(const std::string &cmd, bool critical = false) {
     send(cmd);
     std::string ret = receive();
 
@@ -188,7 +188,7 @@ std::string LXICom::sendreceive(const std::string &cmd) {
 }
 
 void LXICom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                         size_t rlength) {
+                         size_t rlength, bool critical = false) {
     send(wbuf, wlength);
     receive(rbuf, rlength);
 }

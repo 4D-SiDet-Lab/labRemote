@@ -57,12 +57,12 @@ void TextSerialCom::setConfiguration(const nlohmann::json& config) {
     }
 }
 
-void TextSerialCom::send(const std::string& buf) {
+void TextSerialCom::send(const std::string& buf, bool critical = false) {
     logger(logDEBUG2) << __PRETTY_FUNCTION__ << " -> Sending: " << buf;
     SerialCom::send(buf + m_termination);
 }
 
-void TextSerialCom::send(char* buf, size_t length) {
+void TextSerialCom::send(char* buf, size_t length, bool critical = false) {
     send(std::string(buf, length));
 }
 
