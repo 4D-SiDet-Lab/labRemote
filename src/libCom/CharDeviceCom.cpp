@@ -33,7 +33,7 @@ void CharDeviceCom::init() {
     m_good = true;
 }
 
-void CharDeviceCom::send(const std::string &buf, bool critical = false) {
+void CharDeviceCom::send(const std::string &buf, bool critical) {
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf.c_str(), buf.size());
 
@@ -42,7 +42,7 @@ void CharDeviceCom::send(const std::string &buf, bool critical = false) {
                                  std::strerror(errno));
 }
 
-void CharDeviceCom::send(char *buf, size_t length, bool critical = false) {
+void CharDeviceCom::send(char *buf, size_t length, bool critical) {
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf, length);
 
@@ -73,20 +73,20 @@ uint32_t CharDeviceCom::receive(char *buf, size_t length) {
     return n_read;
 }
 
-std::string CharDeviceCom::sendreceive(const std::string &cmd, bool critical = false) {
+std::string CharDeviceCom::sendreceive(const std::string &cmd, bool critical) {
     ScopeLock lock(this);
 
-    send(cmd);
+    send(cmd, critical);
     std::string ret = receive();
 
     return ret;
 }
 
 void CharDeviceCom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                                size_t rlength, bool critical = false) {
+                                size_t rlength, bool critical) {
     ScopeLock lock(this);
 
-    send(wbuf, wlength);
+    send(wbuf, wlength, critical);
     receive(rbuf, rlength);
 }
 

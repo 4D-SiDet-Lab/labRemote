@@ -59,7 +59,7 @@ class GPIBNICom : public ICom {
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
      */
-    void send(char *buf, size_t length, bool critical = false);
+    void send(char *buf, size_t length, bool critical);
 
     /** Send data to device
      *
@@ -67,7 +67,7 @@ class GPIBNICom : public ICom {
      *
      * \param buf Data to be sent
      */
-    void send(const std::string &buf, bool critical = false);
+    void send(const std::string &buf, bool critical);
 
     /** Read data from device
      *
@@ -96,7 +96,7 @@ class GPIBNICom : public ICom {
      *
      * \return Returned data
      */
-    std::string sendreceive(const std::string &cmd, bool critical = false);
+    std::string sendreceive(const std::string &cmd, bool critical);
 
     /** Send data to device and receive reply
      *
@@ -109,7 +109,7 @@ class GPIBNICom : public ICom {
      *
      * \return Number of characters received
      */
-    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength, bool critical = false);
+    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength, bool critical);
 
  protected:
     /** Request exlusive access to device.
