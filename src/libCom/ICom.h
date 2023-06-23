@@ -118,7 +118,7 @@ class ICom : public ILockable {
      * \return Number of characters received
      */
     virtual void sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                             size_t rlength) = 0;
+                             size_t rlength, bool critical = false) = 0;
 
  protected:
     //! Good if communication is opened and configured correctly
