@@ -2,10 +2,17 @@
 
 #include <algorithm>
 #include <thread>
-
 #include "Logger.h"
 #include "ScopeLock.h"
 #include "StringUtils.h"
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/file.h>
+#include <iostream> 
 
 // Register power supply
 #include "PowerSupplyRegistry.h"
@@ -73,7 +80,7 @@ double SCPIPs::measureCurrent(unsigned channel) {
 }
 
 void SCPIPs::setVoltageLevel(double volt, unsigned channel) {
-    send("VOLTAGE " + std::to_string(volt), channel);
+    send("VOLTAGE " + std::to_string(volt), channel, true);
 }
 
 double SCPIPs::getVoltageLevel(unsigned channel) {
@@ -81,7 +88,7 @@ double SCPIPs::getVoltageLevel(unsigned channel) {
 }
 
 void SCPIPs::setVoltageProtect(double maxvolt, unsigned channel) {
-    send("VOLTAGE " + std::to_string(maxvolt), channel);
+    send("VOLTAGE " + std::to_string(maxvolt), channel, true);
 }
 
 double SCPIPs::getVoltageProtect(unsigned channel) { return getVoltageLevel(); }
@@ -90,33 +97,32 @@ double SCPIPs::measureVoltage(unsigned channel) {
     return std::stod(sendreceive("MEAS:VOLT?", channel));
 }
 
-void SCPIPs::send(const std::string& cmd) {
+void SCPIPs::send(const std::string& cmd, bool critical) {
     ScopeLock lock(m_com);
 
-    m_com->send(cmd);
+    m_com->send(cmd, critical);
     std::string opcreply = m_com->sendreceive("*OPC?");
     utils::rtrim(opcreply);
     if (opcreply != "1") throw std::runtime_error("SCPI command not completed");
 }
 
-void SCPIPs::send(const std::string& cmd, unsigned channel) {
+void SCPIPs::send(const std::string& cmd, unsigned channel, bool critical) {
     if (m_maxChannels > 0) {  // In-range channel check
         if (channel > m_maxChannels)
             throw std::runtime_error("Invalid channel: " +
                                      std::to_string(channel));
     }
-
     ScopeLock lock(m_com);
     if (m_maxChannels != 1) m_com->send("INST:NSEL " + std::to_string(channel));
 
-    send(cmd);
+    send(cmd, critical);
 }
 
-std::string SCPIPs::sendreceive(const std::string& cmd) {
+std::string SCPIPs::sendreceive(const std::string& cmd, bool critical) {
     return m_com->sendreceive(cmd);
 }
 
-std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel) {
+std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel, bool critical) {
     if (m_maxChannels > 0) {  // In-range channel check
         if (channel > m_maxChannels)
             throw std::runtime_error("Invalid channel: " +
@@ -126,6 +132,7 @@ std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel) {
     ScopeLock lock(m_com);
     if (m_maxChannels != 1) m_com->send("INST:NSEL " + std::to_string(channel));
 
-    std::string ret = sendreceive(cmd);
+    std::string ret = sendreceive(cmd, critical);
+    std::cout << ret;
     return ret;
 }

@@ -190,6 +190,21 @@ void SerialCom::setDTR(bool on) {
 }
 
 void SerialCom::send(const std::string &buf, bool critical) {
+    if (critical && !m_interlock.empty()) {
+        std::string path = m_interlock;
+        int fd = open(path.c_str(), O_RDWR, 0666);
+        std::cout << "Checking if critical file is locked\r\n";
+        //std::cout << flock(fd, LOCK_SH | LOCK_NB);
+        if (flock(fd, LOCK_SH | LOCK_NB) == 0) {
+            std::cout << "Interlock is currently active. Please inspect the testing apparatus \r\n";
+            flock(fd, LOCK_UN);
+            close(fd);
+            exit(EXIT_FAILURE);
+        } else {
+            flock(fd, LOCK_UN);
+            close(fd);
+        }
+    }
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf.c_str(), buf.size());
 
@@ -199,6 +214,20 @@ void SerialCom::send(const std::string &buf, bool critical) {
 }
 
 void SerialCom::send(char *buf, size_t length, bool critical) {
+    if (critical && !m_interlock.empty()) {
+        std::string path = m_interlock;
+        int fd = open(path.c_str(), O_RDWR, 0666);
+        std::cout << "Checking if critical file is locked\r\n";
+        if (flock(fd, LOCK_SH | LOCK_NB) == 0) {
+            std::cout << "Interlock is currently active. Please inspect the testing apparatus \r\n";
+            flock(fd, LOCK_UN);
+            close(fd);
+            exit(EXIT_FAILURE);
+        } else {
+            flock(fd, LOCK_UN);
+            close(fd);
+        }
+    }
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf, length);
 

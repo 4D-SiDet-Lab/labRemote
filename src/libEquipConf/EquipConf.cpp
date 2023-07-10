@@ -335,6 +335,17 @@ std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const {
 
     std::shared_ptr<ICom> com = EquipRegistry::createCom(config["protocol"]);
     com->setConfiguration(config);
+    // Check if interlock file option exists in config
+    if (config.contains("interlock-file")) {
+        std::string file = config["interlock-file"];
+        if (file.at(0) == '/')
+            com->setInterlock(config["interlock-file"]);
+        else {
+            logger(logWARNING) << "Interlock-file parameter must be an absolute path, please check your configuration file.";
+            logger(logWARNING) << "Path with issue: " + file;
+        }
+    } else
+        com->setInterlock("");
     com->init();
 
     return com;

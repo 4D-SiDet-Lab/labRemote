@@ -56,7 +56,8 @@
                         "twoStopBits": { "type": "boolean" },
                         "flowControl": { "type": "boolean" },
                         "charsize": { "type": "integer" },
-                        "timeout": { "type": "number" }
+                        "timeout": { "type": "number" },
+                        "interlock-file": { "type": "string"}
                     },
                     "required": ["protocol", "port", "gpib_addr"],
                     "additionalProperties": false
@@ -80,7 +81,8 @@
                         "twoStopBits": { "type": "boolean" },
                         "flowControl": { "type": "boolean" },
                         "charsize": { "type": "string" },
-                        "timeout": { "type": "number" }
+                        "timeout": { "type": "number" },
+                        "interlock-file": { "type": "string"}
                     },
                     "required": ["protocol", "port", "termination"],
                     "additionalProperties": false

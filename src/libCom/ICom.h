@@ -75,6 +75,16 @@ class ICom : public ILockable {
      *
      * \param buf Data to be sent
      */
+
+   void setInterlock(std::string file);
+
+    /** Get interlock file name and save it to ICom object
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param file Name of interlock file
+     */
+
     virtual void send(const std::string &buf, bool critical = false) = 0;
 
     /** Read data from device
@@ -123,6 +133,8 @@ class ICom : public ILockable {
  protected:
     //! Good if communication is opened and configured correctly
     bool m_good = false;
+    //! Interlock file definition
+    std::string m_interlock;
 };
 
 #endif
