@@ -65,7 +65,8 @@
                 {
                     "properties": {
                         "protocol": { "const": "CharDeviceCom" },
-                        "port": { "type": "string" }
+                        "port": { "type": "string" },
+                        "interlock-file": { "type": "string"}
                     },
                     "required": ["protocol", "port"],
                     "additionalProperties": false
