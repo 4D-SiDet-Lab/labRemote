@@ -338,13 +338,18 @@ std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const {
     // Check if interlock file option exists in config
     if (config.contains("interlock-file")) {
         std::string file = config["interlock-file"];
-        if (file.at(0) == '/')
+        std::ifstream filestr;
+        filestr.open(file);
+        // Checks if the parameter sent is an absolute file path and can be opened
+        if (file.at(0) == '/' && filestr)
             com->setInterlock(config["interlock-file"]);
         else {
-            logger(logWARNING) << "Interlock-file parameter must be an absolute path, please check your configuration file.";
+            logger(logWARNING) << "Interlock-file parameter is either not an absolute path, or interlock script has not been run yet";
             logger(logWARNING) << "Path with issue: " + file;
         }
+        filestr.close();
     } else
+        logger(logWARNING) << "No interlock file set, critical commands won't be monitored by software interlock";
         com->setInterlock("");
     com->init();
 

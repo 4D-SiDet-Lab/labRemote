@@ -63,23 +63,7 @@ void GPIBNICom::setConfiguration(const nlohmann::json &config) {
     }
 }
 void GPIBNICom::send(char *buf, size_t length, bool critical = false) {
-    if (critical && !m_interlock.empty()) {
-        std::string path = m_interlock;
-        int fd = open(path.c_str(), O_RDWR, 0666);
-        std::cout << "Checking if critical file is locked\r\n";
-        std::cout << m_interlock + "\r\n";
-        //std::cout << flock(fd, LOCK_SH | LOCK_NB);
-        if (flock(fd, LOCK_SH | LOCK_NB) == 0) {
-            std::cout << "Interlock is currently active. Please inspect the testing apparatus \r\n";
-            flock(fd, LOCK_UN);
-            close(fd);
-            exit(EXIT_FAILURE);
-        } else {
-            flock(fd, LOCK_UN);
-            close(fd);
-        }
-    }
-    
+    checkInterlock(critical);
     if (!m_good)
         throw std::runtime_error(
             "GPIBNICom::send(char*,size_t) : device in bad state!");
@@ -94,22 +78,7 @@ void GPIBNICom::send(char *buf, size_t length, bool critical = false) {
     }
 }
 void GPIBNICom::send(const std::string &buf, bool critical = false) {
-    if (critical && !m_interlock.empty()) {
-        std::string path = m_interlock;
-        int fd = open(path.c_str(), O_RDWR, 0666);
-        std::cout << "Checking if critical file is locked\r\n";
-        std::cout << m_interlock + "\r\n";
-        //std::cout << flock(fd, LOCK_SH | LOCK_NB);
-        if (flock(fd, LOCK_SH | LOCK_NB) == 0) {
-            std::cout << "Interlock is currently active. Please inspect the testing apparatus \r\n";
-            flock(fd, LOCK_UN);
-            close(fd);
-            exit(EXIT_FAILURE);
-        } else {
-            flock(fd, LOCK_UN);
-            close(fd);
-        }
-    }
+    checkInterlock(critical);
     char *mybuf = new char[buf.length()];
     strcpy(mybuf, buf.c_str());
     send(mybuf, buf.length());

@@ -30,6 +30,16 @@
  *
  * Applications can request exclusive lock to a communication class via the
  * `ILockable` interface.
+ *
+ * ## Interlock Function
+ *
+ * Send functions have the option of providing a critical boolean variable. If this
+ * is set to true and an interlock file is configured in the src/configs directory
+ * for the device, a check will be done on the interlock file to make sure the
+ * software interlock isn't triggered. If the software interlock isn't triggered,
+ * the send command will be executed normally. Otherwise, the command will be
+ * blocked and an error will be returned.
+ *
  */
 class ICom : public ILockable {
  public:
@@ -58,6 +68,22 @@ class ICom : public ILockable {
      *
      * \param config JSON configuration
      */
+
+    void checkInterlock(bool critical);
+
+    /** Monitor interlock file status if critical is set to true
+     *
+     * Throw `std::runtime_error` on error.
+     *
+     * \param critical True if command needs to be monitored via interlock
+     */
+
+    void setInterlock(std::string file);
+
+    /** Get interlock file name and save it to ICom object
+     *
+     * \param file Name of interlock file
+     */
     virtual void setConfiguration(const nlohmann::json &config) = 0;
 
     /** Send data to device
@@ -74,15 +100,6 @@ class ICom : public ILockable {
      * Throw `std::runtime_error` on error.
      *
      * \param buf Data to be sent
-     */
-
-   void setInterlock(std::string file);
-
-    /** Get interlock file name and save it to ICom object
-     *
-     * Throw `std::runtime_error` on error.
-     *
-     * \param file Name of interlock file
      */
 
     virtual void send(const std::string &buf, bool critical = false) = 0;
