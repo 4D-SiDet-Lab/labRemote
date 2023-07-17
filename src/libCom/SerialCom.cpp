@@ -218,8 +218,9 @@ std::string SerialCom::receive() {
         if (m_charsize == mapCHARSIZE.at("CS7")) {
             std::string decoded_response;
             for (size_t i = 0; i < response.length(); i++) {
-                std::bitset<7> b(response[i]);
-                decoded_response.push_back(char(b.to_ulong()));
+                unsigned char original = static_cast<unsigned char>(response[i]);
+                unsigned char fixed = original & 0x7F;
+                decoded_response.push_back(fixed);
             }
             response = decoded_response;
         }
