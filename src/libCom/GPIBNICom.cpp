@@ -81,7 +81,7 @@ void GPIBNICom::send(const std::string &buf, bool critical = false) {
     checkInterlock(critical);
     char *mybuf = new char[buf.length()];
     strcpy(mybuf, buf.c_str());
-    send(mybuf, buf.length());
+    send(mybuf, buf.length(), critical);
     delete[] mybuf;
 }
 
@@ -123,14 +123,14 @@ uint32_t GPIBNICom::receive(char *buf, size_t length) {
 std::string GPIBNICom::sendreceive(const std::string &cmd, bool critical = false) {
     ScopeLock lock(this);
 
-    send(cmd);
+    send(cmd, critical);
     return receive();
 }
 void GPIBNICom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
                             size_t rlength, bool critical = false) {
     ScopeLock lock(this);
 
-    send(wbuf, wlength);
+    send(wbuf, wlength, critical);
     receive(rbuf, rlength);
 }
 void GPIBNICom::procGPIBErr() {

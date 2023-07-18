@@ -133,6 +133,5 @@ std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel, bool c
     if (m_maxChannels != 1) m_com->send("INST:NSEL " + std::to_string(channel));
 
     std::string ret = sendreceive(cmd, critical);
-    std::cout << ret;
     return ret;
 }

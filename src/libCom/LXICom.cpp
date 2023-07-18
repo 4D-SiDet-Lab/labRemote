@@ -16,7 +16,6 @@
 #include <netdb.h>        //hostent
 #include <netinet/tcp.h>  // linux extension: socket options (timeout)
 #include <sys/socket.h>
-#include <fcntl.h>    /* For O_RDWR */
 #include <sys/file.h>
 #include <sys/ioctl.h>
 

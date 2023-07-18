@@ -341,15 +341,15 @@ std::shared_ptr<ICom> EquipConf::createCommunication(const json& config) const {
         std::ifstream filestr;
         filestr.open(file);
         // Checks if the parameter sent is an absolute file path and can be opened
-        if (file.at(0) == '/' && filestr)
-            com->setInterlock(config["interlock-file"]);
-        else {
-            logger(logWARNING) << "Interlock-file parameter is either not an absolute path, or interlock script has not been run yet";
-            logger(logWARNING) << "Path with issue: " + file;
-        }
+        if (file.at(0) == '/')
+            if (filestr)
+                com->setInterlock(config["interlock-file"]);
+            else
+                throw std::runtime_error("Interlock-file parameter is set to \"" + file + "\", but the file does not exist. Please start the interlock application.");
+        else
+            throw std::runtime_error("Interlock-file parameter is not an absolute path \"" + file + "\". Please update it in the labRemote json configuration file");
         filestr.close();
     } else
-        logger(logWARNING) << "No interlock file set, critical commands won't be monitored by software interlock";
         com->setInterlock("");
     com->init();
 

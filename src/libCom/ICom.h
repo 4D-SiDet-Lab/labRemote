@@ -33,12 +33,13 @@
  *
  * ## Interlock Function
  *
- * Send functions have the option of providing a critical boolean variable. If this
- * is set to true and an interlock file is configured in the src/configs directory
- * for the device, a check will be done on the interlock file to make sure the
- * software interlock isn't triggered. If the software interlock isn't triggered,
- * the send command will be executed normally. Otherwise, the command will be
- * blocked and an error will be returned.
+ * For each send/sendreceive communication functions it's possible to set the 'critical' boolean variable.
+ * If for a given command the 'critical' variable is set to true and an interlock file is specified in the
+ * json configuration file for the communication protocol of a given device, then it is possible to prevent the
+ * command to be sent to the device, in case a software interlock is triggered.
+ * When the software interlocked is active but not triggered, the interlock file will be locked, and all send/sendreceive
+ * commands will be sent. Otherwise, if the interlocked is triggered, the file is unlocked and the commands for which 'critical'
+ * is set to true will not be sent.
  *
  */
 class ICom : public ILockable {
@@ -64,13 +65,6 @@ class ICom : public ILockable {
      */
     bool is_open();
 
-    /** \brief Set communication settings from JSON object
-     *
-     * \param config JSON configuration
-     */
-
-    void checkInterlock(bool critical);
-
     /** Monitor interlock file status if critical is set to true
      *
      * Throw `std::runtime_error` on error.
@@ -78,11 +72,18 @@ class ICom : public ILockable {
      * \param critical True if command needs to be monitored via interlock
      */
 
-    void setInterlock(std::string file);
+    void checkInterlock(bool critical);
 
     /** Get interlock file name and save it to ICom object
      *
      * \param file Name of interlock file
+     */
+
+    void setInterlock(std::string file);
+
+    /** \brief Set communication settings from JSON object
+     *
+     * \param config JSON configuration
      */
     virtual void setConfiguration(const nlohmann::json &config) = 0;
 
@@ -92,6 +93,7 @@ class ICom : public ILockable {
      *
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
+     * \param critical Interlock flag, true if interlock is monitoring the command
      */
     virtual void send(char *buf, size_t length, bool critical = false) = 0;
 
@@ -100,6 +102,7 @@ class ICom : public ILockable {
      * Throw `std::runtime_error` on error.
      *
      * \param buf Data to be sent
+     * \param critical Interlock flag, true if interlock is monitoring the command
      */
 
     virtual void send(const std::string &buf, bool critical = false) = 0;
@@ -150,7 +153,7 @@ class ICom : public ILockable {
  protected:
     //! Good if communication is opened and configured correctly
     bool m_good = false;
-    //! Interlock file definition
+    //! Interlock file absolute path.
     std::string m_interlock;
 };
 

@@ -17,12 +17,15 @@ void ICom::checkInterlock(bool critical) {
         std::string path = m_interlock;
         int fd = open(path.c_str(), O_RDWR, 0666);
         logger(logDEBUG) << "Checking if interlock is on lockdown";
+        // Check if file is open, if it is, don't send any commands
         if (flock(fd, LOCK_SH | LOCK_NB) == 0) {
+            // Open file behavior
             logger(logERROR) << "Interlock is currently active. Please inspect the testing apparatus";
             flock(fd, LOCK_UN);
             close(fd);
             exit(EXIT_FAILURE);
         } else {
+            // Lock file behavior
             logger(logDEBUG) << "Interlock is not on lockdown, proceeding with send command";
             flock(fd, LOCK_UN);
             close(fd);
