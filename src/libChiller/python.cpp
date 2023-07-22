@@ -76,6 +76,8 @@ void register_chiller(py::module& m) {
         .def("setTargetTemperature", &PolySciLM::setTargetTemperature)
         .def("getTargetTemperature", &PolySciLM::getTargetTemperature)
         .def("measureTemperature", &PolySciLM::measureTemperature)
+        .def("measurePressure", &PolySciLM::measurePressure)
+        .def("measureFlow", &PolySciLM::measureFlow)
         .def("getStatus", &PolySciLM::getStatus)
         .def("getFaultStatus", &PolySciLM::getFaultStatus);
 }

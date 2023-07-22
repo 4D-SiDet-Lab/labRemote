@@ -69,6 +69,38 @@ float PolySciLM::measureTemperature() {
     return temp;
 }
 
+float PolySciLM::measurePressure() {
+    std::string response = m_com->sendreceive("RP");
+    float press;
+    if (response.substr(0, 1) == "+")
+        press = std::stof(response.substr(1));
+    else if (response.substr(0, 1) == "-")
+        press = -std::stof(response.substr(1));
+    else {
+        logger(logDEBUG) << __PRETTY_FUNCTION__
+                         << " -> Unexpected response: " << response;
+        throw std::runtime_error("Unexpected response from chiller");
+    }
+    if (m_convert) press = ftoc(press);
+    return press;
+}
+
+float PolySciLM::measureFlow() {
+    std::string response = m_com->sendreceive("RL");
+    float flow;
+    if (response.substr(0, 1) == "+")
+        flow = std::stof(response.substr(1));
+    else if (response.substr(0, 1) == "-")
+        flow = -std::stof(response.substr(1));
+    else {
+        logger(logDEBUG) << __PRETTY_FUNCTION__
+                         << " -> Unexpected response: " << response;
+        throw std::runtime_error("Unexpected response from chiller");
+    }
+    if (m_convert) flow = ftoc(flow);
+    return flow;
+}
+
 bool PolySciLM::getStatus() {
     std::string response = m_com->sendreceive("RW");
     if (response == "1")
