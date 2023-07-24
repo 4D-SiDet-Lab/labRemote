@@ -9,5 +9,4 @@
 #include "PowerSupplyRegistry.h"
 REGISTER_POWERSUPPLY(RS_NGP804)
 
-RS_NGP804::RS_NGP804(const std::string& name)
-    : SCPIPs(name, {"NGP804"}, 4) {}
+RS_NGP804::RS_NGP804(const std::string& name) : SCPIPs(name, {"NGP804"}, 4) {}
