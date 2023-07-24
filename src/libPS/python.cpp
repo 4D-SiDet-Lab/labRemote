@@ -16,6 +16,7 @@
 #include "PowerSupplyRegistry.h"
 #include "RS_HMP2020.h"
 #include "RS_HMP4040.h"
+#include "RS_NGP804.h"
 #include "RigolDP832.h"
 #include "SCPIPs.h"
 #include "SorensenPs.h"
@@ -303,6 +304,9 @@ void register_ps(py::module &m) {
         .def(py::init<const std::string &>());
 
     py::class_<RS_HMP2020, SCPIPs, std::shared_ptr<RS_HMP2020>>(m, "RS_HMP2020")
+        .def(py::init<const std::string &>());
+
+    py::class_<RS_NGP804, SCPIPs, std::shared_ptr<RS_NGP804>>(m, "RS_NGP804")
         .def(py::init<const std::string &>());
 
     py::class_<RigolDP832, SCPIPs, std::shared_ptr<RigolDP832>>(m, "RigolDP832")

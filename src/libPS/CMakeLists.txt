@@ -21,6 +21,7 @@ target_sources(PS
   Keithley22XX.cpp
   RS_HMP4040.cpp
   RS_HMP2020.cpp
+  RS_NGP804.cpp
   Tenma72133XX.cpp
   Tenma722XXX.cpp
   TTIPs.cpp
