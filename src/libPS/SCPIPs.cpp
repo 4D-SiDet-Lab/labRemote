@@ -2,10 +2,11 @@
 
 #include <algorithm>
 #include <thread>
+
 #include "Logger.h"
 #include "ScopeLock.h"
 #include "StringUtils.h"
-#include <stdio.h>
+
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -38,7 +39,7 @@ std::string SCPIPs::identify() {
     return idn;
 }
 
-void SCPIPs::turnOn(unsigned channel) { send("OUTPUT ON", channel); }
+void SCPIPs::turnOn(unsigned channel) { send("OUTPUT ON", channel, true); }
 
 void SCPIPs::turnOff(unsigned channel) { send("OUTPUT OFF", channel); }
 
@@ -62,11 +63,11 @@ void SCPIPs::setChannel(unsigned channel) {
 }
 
 void SCPIPs::setCurrentLevel(double cur, unsigned channel) {
-    send("CURRENT " + std::to_string(cur), channel);
+    send("CURRENT " + std::to_string(cur), channel, true);
 }
 
 double SCPIPs::getCurrentLevel(unsigned channel) {
-    return std::stod(sendreceive("CURRENT?", channel));
+    return std::stod(sendreceive("CURRENT?", channel, true));
 }
 
 void SCPIPs::setCurrentProtect(double maxcur, unsigned channel) {
