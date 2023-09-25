@@ -5,15 +5,14 @@
 
 #include "ComException.h"
 
-class NotSupportedException : public ComException
-{
-public:
-  NotSupportedException(const std::string& msg);
+class NotSupportedException : public ComException {
+ public:
+    NotSupportedException(const std::string& msg);
 
-  virtual const char* what() const throw();
+    virtual const char* what() const throw();
 
-private:
-  std::string m_msg;
+ private:
+    std::string m_msg;
 };
 
-#endif // NOTSUPPORTEDEXCEPTION_H
+#endif  // NOTSUPPORTEDEXCEPTION_H

@@ -15,6 +15,7 @@ target_sources(DevCom
   I2CCom.cpp
   I2CDevComuino.cpp
   PCA9548ACom.cpp
+  PCA9547Com.cpp
 
   SPICom.cpp
 
@@ -31,6 +32,7 @@ target_sources(DevCom
   HIH4000.cpp
   HTS221.cpp
   SHT85.cpp
+  HYT271.cpp
   Si7021.cpp  
   NTCSensor.cpp
   PtSensor.cpp
@@ -42,6 +44,8 @@ target_sources(DevCom
   AD56X9.cpp
 
   ADCDevice.cpp
+  ADS1015.cpp
+  ADS7828.cpp
   AD799X.cpp
   MAX11619.cpp
   MCP3425.cpp
@@ -52,14 +56,13 @@ target_sources(DevCom
   IOExpander.cpp
   MCP23008.cpp
   MCP23017.cpp
+  TCA9534.cpp
 
   MuxDevice.cpp
   PGA11x.cpp
 
   Potentiometer.cpp
   AD5245.cpp
-
-  AMAC.cpp
 
   DeviceCalibration.cpp
   DummyCalibration.cpp

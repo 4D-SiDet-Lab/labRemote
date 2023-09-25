@@ -11,10 +11,15 @@ add_executable(spam_powersupply)
 target_sources(spam_powersupply PRIVATE spam_powersupply.cpp)
 target_link_libraries(spam_powersupply PRIVATE Utils PS EquipConf)
 
-# fluke
-add_executable(fluke_example)
-target_sources(fluke_example PRIVATE fluke_example.cpp)
-target_link_libraries(fluke_example PRIVATE Utils Meter Com)
+# fluke8842
+add_executable(fluke8842_example)
+target_sources(fluke8842_example PRIVATE fluke8842_example.cpp)
+target_link_libraries(fluke8842_example PRIVATE Utils Meter Com)
+
+# multimeter
+add_executable(multimeter_example)
+target_sources(multimeter_example PRIVATE multimeter_example.cpp)
+target_link_libraries(multimeter_example PRIVATE Utils Meter Com)
 
 # scope
 if ( ${libScope_FOUND} )
@@ -23,11 +28,6 @@ if ( ${libScope_FOUND} )
     target_link_libraries(scope_example PRIVATE Utils Scope)
     target_compile_definitions(scope_example PRIVATE SCOPE=1)
 endif()
-
-# chiller
-add_executable(chiller_example)
-target_sources(chiller_example PRIVATE chiller_example.cpp)
-target_link_libraries(chiller_example PRIVATE Utils Chiller Com)
 
 # datasink
 add_executable(datasink_example)

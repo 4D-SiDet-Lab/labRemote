@@ -10,16 +10,15 @@
  *
  * [Datasheet](https://www.ti.com/lit/ds/symlink/pga117.pdf)
  */
-class PGA11x : public MuxDevice
-{
-public:
-  PGA11x(std::shared_ptr<SPICom> com);
-  ~PGA11x() =default;
+class PGA11x : public MuxDevice {
+ public:
+    PGA11x(std::shared_ptr<SPICom> com);
+    ~PGA11x() = default;
 
-  virtual void select(uint32_t ch);
+    virtual void select(uint32_t ch);
 
-private:
-  std::shared_ptr<SPICom> m_com;
+ private:
+    std::shared_ptr<SPICom> m_com;
 };
 
-#endif // PGA11x_H
+#endif  // PGA11x_H

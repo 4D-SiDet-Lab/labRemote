@@ -1,5 +1,9 @@
-prune *
+prune **
 graft src/labRemote
+include README.md
+include setup.py
+include MANIFEST.in
+include pyproject.toml
 include LICENSE
 
-global-exclude __pycache__ *.py[cod] .*
+global-exclude __pycache__ *.py[cod] CMakeLists.txt

@@ -7,46 +7,46 @@
 // Prologix GPIB Comm
 //###############
 
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <thread>
-#include <chrono>
+
 #include "GenericLoad.h"
+class SerialCom;
 
-#include "SerialCom.h"
+class TTILD400P : public GenericLoad {
+ public:
+    TTILD400P(std::string dev, unsigned addr);
+    ~TTILD400P();
 
-class TTILD400P : public GenericLoad{
-    public:
-        TTILD400P(std::string dev, unsigned addr);
-        ~TTILD400P();
+    void init();
+    void setVoltage(double volt);
+    std::string getVoltage();
+    void setCurrent(double cur);
+    std::string getCurrent();
+    void turnOn();
+    void turnOff();
 
-        void init();
-	void setVoltage(double volt);
-        std::string getVoltage();
-        void setCurrent(double cur);
-        std::string getCurrent();
-        void turnOn();
-        void turnOff();
+    void setCurrentLim(double cur);
+    void setVoltageLim(double vol);
 
-	void setCurrentLim(double cur);	
-	void setVoltageLim(double vol);
+    void setModeCC();
+    void setModeCV();
+    void setModeCW();
+    void setModeCR();
+    std::string getMode();
 
-	void setModeCC();
-        void setModeCV();
-        void setModeCW();
-        void setModeCR();
-	std::string getMode();
-	
-    private:
-        SerialCom *m_com;
-        unsigned m_addr;
-        unsigned m_channel;
+ private:
+    SerialCom *m_com;
+    unsigned m_addr;
+    unsigned m_channel;
 
-        void send(std::string cmd);
- 
-	std::string receive(std::string cmd);
-        
-        std::chrono::milliseconds m_wait{500};
+    void send(std::string cmd);
+
+    std::string receive(std::string cmd);
+
+    std::chrono::milliseconds m_wait{500};
 };
 
 #endif

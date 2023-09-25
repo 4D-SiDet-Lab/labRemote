@@ -1,3 +1,4 @@
+import labRemote
 from labRemote import devcom, com
 
 import time
@@ -32,7 +33,7 @@ def ntc_example(device, pin) :
     ## initialize the communication line
     ##
     try :
-        serial = com.TextSerialCom(device, 9600)
+        serial = com.TextSerialCom(device, com.SerialCom.BaudRate.Baud9600)
     except :
         logger.error(f"Unable to initialize serial communication with device at port \"{device}\"")
         sys.exit(1)
@@ -71,5 +72,13 @@ if __name__ == "__main__":
     parser.add_argument("pin", type = str,
         help = "Pin on the sensor to sample from"
     )
+    parser.add_argument("-d", "--debug", action = "count", default = 0,
+        help = "Enable more verbose printout from labRemote"
+    )
+
     args = parser.parse_args()
+
+    for _ in range(args.debug) :
+        labRemote.incrDebug()
+
     ntc_example(args.device_port, args.pin)
