@@ -181,6 +181,7 @@ if __name__ == "__main__":
 
     if args.debug:
         logger.setLevel(logging.DEBUG)
+        labRemote.incrDebug()
 
     logging.debug("Debug mode is on")
 

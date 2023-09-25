@@ -1,3 +1,4 @@
+import labRemote
 from labRemote import ec
 
 from datetime import datetime
@@ -52,7 +53,13 @@ if __name__ == "__main__":
     parser.add_argument("stream-name", type = str,
         help = "Name of the datastream to use"
     )
+    parser.add_argument("-d", "--debug", action = "count", default = 0,
+        help = "Enable more verbose printout"
+    )
     args = parser.parse_args()
+
+    for _ in range(args.debug) :
+        labRemote.incrDebug()
 
     config_path = Path(args.config_file)
     if not config_path.exists() or not config_path.is_file() :

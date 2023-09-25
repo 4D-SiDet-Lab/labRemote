@@ -78,8 +78,6 @@ that the user is responsible for installing them on their system if required.
 | [libmpsse](https://github.com/l29ah/libmpsse) | Library that implements common communication protocols (I2C, SPI) using the MPSSE framework on FTDI chips | FTDICom | **NO** |
 | [linux-gpib](https://linux-gpib.sourceforge.io/) | Support for GPIB hardware | [libPS](src/libPS) | **NO** |
 | [Qt 5.9.2](https://www.qt.io/download-qt-for-application-development) | GUI fun in C++ | [Probe Station](src/libWaferProb) | **NO** |
-| [OpenCV 3.3.1](https://docs.opencv.org/3.3.1/d7/d9f/tutorial_linux_install.html) | | [Probe Station](src/libWaferProb) | **NO** |
-| [gclib](http://galilmc.com/sw/pub/all/doc/gclib/html/osx.html) | | [Probe Station](src/libWaferProb) | **NO** |
 | [graphviz](https://graphviz.org/) | Requirement for `doxygen`, provides `dot` utility | | **NO** |
 
 One can also refer to the [.gitlab-ci.yml](.gitlab-ci.yml) file for a complete listing
@@ -186,3 +184,24 @@ source myenv/bin/activate # start the virtual environment
 
 Examples of how to use the `labRemote` `python` bindings are provided in the [examples](src/examples) directory,
 where you will find `python` versions of existing `C++` `labRemote` examples.
+
+## Run clang-format before committing changes
+
+Below are the commands for runing clang-fomat in order to pass the pipeline.
+```Shell
+# use the venv 
+cd /path/to/labRemote
+source myenv/bin/activate
+
+python -m pip install clang-format==9.0.0
+# in the labRemote directory 
+./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino 
+
+# if it works, like output of git diff 
+# --- ./src/examples/fluke45_example.cpp  (original)
+# +++ ./src/examples/fluke45_example.cpp  (reformatted)
+
+# add the option -i 
+# the files are edited in-place 
+./ci/run-clang-format.py -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino -i 
+```

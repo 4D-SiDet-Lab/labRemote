@@ -1,0 +1,7 @@
+# labRemote external dependencies
+./src/exts/*
+./src/libGalil/*
+./src/libZaber/*
+
+# labRemote configuration files
+./src/configs/*

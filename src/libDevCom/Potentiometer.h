@@ -11,14 +11,15 @@
  * The read and write functions correspond to setting the wiper-to-B
  * resistance.
  */
-class Potentiometer : public CalibratedDevice
-{
-public:
-  /**
-   * \param calibration Device calibration to convert resistances to tap positon
-   */
-  Potentiometer(std::shared_ptr<DeviceCalibration> calibration=std::make_shared<DummyCalibration>());
-  virtual ~Potentiometer() =default;
+class Potentiometer : public CalibratedDevice {
+ public:
+    /**
+     * \param calibration Device calibration to convert resistances to tap
+     * positon
+     */
+    Potentiometer(std::shared_ptr<DeviceCalibration> calibration =
+                      std::make_shared<DummyCalibration>());
+    virtual ~Potentiometer() = default;
 };
 
-#endif // POTENTIOMETER_H
+#endif  // POTENTIOMETER_H

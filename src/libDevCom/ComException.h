@@ -3,7 +3,6 @@
 
 #include <exception>
 
-class ComException : public std::exception
-{ };
+class ComException : public std::exception {};
 
-#endif // COMEXCEPTION_H
+#endif  // COMEXCEPTION_H

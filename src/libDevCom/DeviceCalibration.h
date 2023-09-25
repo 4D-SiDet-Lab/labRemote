@@ -12,27 +12,26 @@
  * of the device. If the voltage value of interest is fed to an ADC input using
  * a voltage divider, then the calibration can already account for it.
  */
-class DeviceCalibration
-{
-public:
-  DeviceCalibration();
-  virtual ~DeviceCalibration();
+class DeviceCalibration {
+ public:
+    DeviceCalibration();
+    virtual ~DeviceCalibration();
 
-  //! \brief Convert counts to a physical value
-  /**
-   * \param counts Counts used by the device.
-   *
-   * \return Physical value
-   */
-  virtual double calibrate(int32_t counts) =0;
+    //! \brief Convert counts to a physical value
+    /**
+     * \param counts Counts used by the device.
+     *
+     * \return Physical value
+     */
+    virtual double calibrate(int32_t counts) = 0;
 
-  //! \brief Convert physical value to counts
-  /**
-   * \param value Physical value
-   *
-   * \return Counts used by the device.
-   */  
-  virtual int32_t uncalibrate(double value) =0;
+    //! \brief Convert physical value to counts
+    /**
+     * \param value Physical value
+     *
+     * \return Counts used by the device.
+     */
+    virtual int32_t uncalibrate(double value) = 0;
 };
 
-#endif // DEVICECALIBRATION_H
+#endif  // DEVICECALIBRATION_H

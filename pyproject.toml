@@ -1,2 +1,18 @@
 [build-system]
-requires = ["setuptools", "wheel", "scikit-build", "cmake", "ninja"]
+requires = ["setuptools>=42", "wheel", "scikit-build==0.13.1", "cmake", "ninja", "setuptools_scm[toml]>=3.4"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+write_to = "src/labRemote/version.py"
+
+[tool.check-manifest]
+ignore = [
+  '.clang-format',
+  '.clang-format-ignore',
+  '.gitlab-ci.yml',
+  '.gitmodules',
+  '.pypirc',
+  '.syntastic_cpp_config',
+  'CMakeLists.txt',
+  'CONTRIBUTING.md',
+]

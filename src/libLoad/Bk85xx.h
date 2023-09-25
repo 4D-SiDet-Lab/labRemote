@@ -5,13 +5,15 @@
 // BK85xx Programmable DC load
 // Author: Timon Heim
 // Date: Feb 2017
-// Notes: https://bkpmedia.s3.amazonaws.com/downloads/manuals/en-us/85xx_manual.pdf
+// Notes:
+// https://bkpmedia.s3.amazonaws.com/downloads/manuals/en-us/85xx_manual.pdf
 // ###################
 
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <thread>
-#include <chrono>
+
 #include "SerialCom.h"
 
 #define CMD_STATUS 0x12
@@ -65,40 +67,40 @@ struct values {
 };
 
 class Bk85xx {
-    public:
-        Bk85xx(std::string dev);
-        ~Bk85xx();
+ public:
+    Bk85xx(std::string dev);
+    ~Bk85xx();
 
-        void setRemote();
+    void setRemote();
 
-        void turnOn();
-        void turnOff();
+    void turnOn();
+    void turnOff();
 
-        void setModeCC();
-        void setModeCV();
-        void setModeCW();
-        void setModeCR();
+    void setModeCC();
+    void setModeCV();
+    void setModeCW();
+    void setModeCR();
 
-        void setRemoteSense(bool enableRemoteSense=true);
+    void setRemoteSense(bool enableRemoteSense = true);
 
-        void setCurrent(double current); // mA
-        double getCurrent();
-        struct values getValues();
+    void setCurrent(double current);  // mA
+    double getCurrent();
+    struct values getValues();
 
-    private:
-        SerialCom *m_com;
-        uint8_t m_address;
+ private:
+    SerialCom *m_com;
+    uint8_t m_address;
 
-        void send(union u_packet packet);
-        union u_packet receive();
-        void checkStatus(struct s_packet packet);
-        
-        union u_packet genPacket();
-        struct s_packet sendCommand(uint8_t cmd, uint8_t data[22]);
-        struct s_packet sendCommand(uint8_t cmd);
-        void setChecksum(union u_packet &packet);
+    void send(union u_packet packet);
+    union u_packet receive();
+    void checkStatus(struct s_packet packet);
 
-        const std::chrono::milliseconds m_wait{200};
+    union u_packet genPacket();
+    struct s_packet sendCommand(uint8_t cmd, uint8_t data[22]);
+    struct s_packet sendCommand(uint8_t cmd);
+    void setChecksum(union u_packet &packet);
+
+    const std::chrono::milliseconds m_wait{200};
 };
 
 #endif
