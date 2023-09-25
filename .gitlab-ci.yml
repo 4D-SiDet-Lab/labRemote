@@ -114,7 +114,7 @@ deploy:
   stage: deploy
   only:
     refs:
-      - main
+      - master
       - devel
       - tags
     variables:
