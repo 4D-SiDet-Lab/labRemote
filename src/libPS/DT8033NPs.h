@@ -245,9 +245,6 @@ class DT8033NPs : public IPowerSupply {
     //! \brief Specify whether power supply outputs a negative voltage (N vs P
     //! model)
     Polarity m_output = Polarity::Negative;
-
-    //! \brief Specify maximum current [A] for low IMon range
-    double m_imaxl = 105e-6;
 };
 
 #endif  // DT8033NPS_H

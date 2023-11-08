@@ -52,13 +52,6 @@ void DT8033NPs::turnOff(unsigned channel) {
 }
 
 void DT8033NPs::setCurrentLevel(double cur, unsigned channel) {
-    // Set the optimal range for the requested maximum current
-    // if (cur < m_imaxl)  // set low range for small currents
-    //    setIMonRange(IMonRange::Low, channel);
-    // else  // use high range for large currents
-    //    setIMonRange(IMonRange::High, channel);
-
-    // Set the maximum current
     command("SET", "ISET", channel, std::to_string(cur));
 }
 
@@ -67,18 +60,10 @@ double DT8033NPs::getCurrentLevel(unsigned channel) {
 }
 
 void DT8033NPs::setCurrentProtect(double maxcur, unsigned channel) {
-    if (channel != 1)
-        throw std::runtime_error(
-            "Set the channel to 1 for single channel power-supply");
-
     setCurrentLevel(maxcur, channel);
 }
 
 double DT8033NPs::getCurrentProtect(unsigned channel) {
-    if (channel != 1)
-        throw std::runtime_error(
-            "Set the channel to 1 for single channel power-supply");
-
     return std::fabs(getCurrentLevel(channel));
 }
 
@@ -96,18 +81,10 @@ double DT8033NPs::getVoltageLevel(unsigned channel) {
 }
 
 void DT8033NPs::setVoltageProtect(double maxvolt, unsigned channel) {
-    if (channel != 1)
-        throw std::runtime_error(
-            "Set the channel to 1 for single channel power-supply");
-
     setVoltageLevel(maxvolt, channel);
 }
 
 double DT8033NPs::getVoltageProtect(unsigned channel) {
-    if (channel != 1)
-        throw std::runtime_error(
-            "Set the channel to 1 for single channel power-supply");
-
     return std::fabs(getVoltageLevel(channel));
 }
 
@@ -138,10 +115,6 @@ DT8033NPs::IMonRange DT8033NPs::getIMonRange(unsigned channel) {
 }
 
 void DT8033NPs::waitRamp(unsigned channel) {
-    if (channel != 1)
-        throw std::runtime_error(
-            "Set the channel to 1 for single channel power-supply");
-
     do {
         std::this_thread::sleep_for(std::chrono::seconds(1));
         logger(logDEBUG) << __PRETTY_FUNCTION__
