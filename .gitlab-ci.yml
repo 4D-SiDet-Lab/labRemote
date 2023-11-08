@@ -23,7 +23,7 @@ stages:
   stage: package
   # make a docker daemon available for cibuildwheel to use
   tags:
-    - docker-privileged
+    - docker-privileged-xl
   services:
     - name: docker:dind
       entrypoint: ["env", "-u", "DOCKER_HOST"]
