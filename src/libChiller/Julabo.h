@@ -62,7 +62,6 @@ class Julabo : public IChiller {
      *   it's in "standby" mode
      */
     bool getStatus();
-
 };
 
 #endif
