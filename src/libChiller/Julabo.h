@@ -11,24 +11,23 @@
 
 //! \brief Object to interface with a Julabo series chiller
 /**
- * The TextSerialCom passed to this object should already be
- * initialized, be set to the same baud rate as the chiller,
- * and have the termination set to "\r".
+ * # Example configuration for a Julabo Chiller:
  *
- * # Example
- *
- * ```
- * std::shared_ptr<TextSerialCom> com =
- *   std::make_shared<TextSerialCom>("/dev/ttyUSB0",SerialCom::BaudRate::Baud4800);
- * com->setTermination("\r");
- * com->init();
- *
- * Julabo chiller;
- *
- * chiller.setCom(com);
- * chiller.init();
- * chiller.setSetTemperature(15.0);
- * ```
+ *   {
+ *     "name": "myJulaboChiller",
+ *     "hw-type": "Chiller",
+ *     "hw-model": "Julabo",
+ *     "communication": {
+ *        "protocol": "TextSerialCom",
+ *        "termination": "\r",
+ *        "returnTermination": "\n",
+ *        "baudrate": "B4800",
+ *        "port": "/dev/ttyUSB0",
+ *        "charsize": "CS7",
+ *        "parityBit": false,
+ *        "flowControl": true
+ *     }
+ *   }
  *
  * The operator's manual for these chillers can be found at
  *  https://www.julabo.com/en-us/products/recirculating-coolers/fl-recirculating-coolers/fl1201
@@ -64,9 +63,6 @@ class Julabo : public IChiller {
      */
     bool getStatus();
 
- private:
-    //! True if conversion is necessary, false otherwise
-    bool m_convert;
 };
 
 #endif
