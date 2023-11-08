@@ -11,6 +11,18 @@
 /**
  * CAEN DT8033NPs USB High Voltage Power Supplies.
  *
+ *  Example configuration for a DT8033N PS:
+ *
+ *   "name": "myDT8033NPs",
+ *   "hw-type": "PS",
+ *   "hw-model": "DT8033NPs",
+ *   "communication": {
+ *      "protocol" : "TextSerialCom",
+ *      "termination" : "\r\n",
+ *      "baudrate" : "B9600",
+ *      "port": "/dev/ttyACM1"
+ *   }
+ *
  * [Programming Manual](https://www.caen.it/products/dt8033/)
  */
 class DT8033NPs : public IPowerSupply {
