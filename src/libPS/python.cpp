@@ -9,6 +9,7 @@
 #include "DT5471NPs.h"
 #include "DT5472NPs.h"
 #include "DT54xxPs.h"
+#include "DT8033NPs.h"
 #include "IPowerSupply.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
@@ -286,6 +287,10 @@ void register_ps(py::module &m) {
         .def(py::init<const std::string &>());
 
     py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT8033NPs, PyPS<DT8033NPs>, IPowerSupply,
+               std::shared_ptr<DT8033NPs>>(m, "DT8033NPs")
         .def(py::init<const std::string &>());
 
     py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply,
