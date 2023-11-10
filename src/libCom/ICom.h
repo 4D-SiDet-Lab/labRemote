@@ -33,13 +33,15 @@
  *
  * ## Interlock Function
  *
- * For each send/sendreceive communication functions it's possible to set the 'critical' boolean variable.
- * If for a given command the 'critical' variable is set to true and an interlock file is specified in the
- * json configuration file for the communication protocol of a given device, then it is possible to prevent the
- * command to be sent to the device, in case a software interlock is triggered.
- * When the software interlocked is active but not triggered, the interlock file will be locked, and all send/sendreceive
- * commands will be sent. Otherwise, if the interlocked is triggered, the file is unlocked and the commands for which 'critical'
- * is set to true will not be sent.
+ * For each send/sendreceive communication functions it's possible to set the
+ * 'critical' boolean variable. If for a given command the 'critical' variable
+ * is set to true and an interlock file is specified in the json configuration
+ * file for the communication protocol of a given device, then it is possible to
+ * prevent the command to be sent to the device, in case a software interlock is
+ * triggered. When the software interlocked is active but not triggered, the
+ * interlock file will be locked, and all send/sendreceive commands will be
+ * sent. Otherwise, if the interlocked is triggered, the file is unlocked and
+ * the commands for which 'critical' is set to true will not be sent.
  *
  */
 class ICom : public ILockable {
@@ -93,7 +95,8 @@ class ICom : public ILockable {
      *
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
     virtual void send(char *buf, size_t length, bool critical = false) = 0;
 
@@ -102,7 +105,8 @@ class ICom : public ILockable {
      * Throw `std::runtime_error` on error.
      *
      * \param buf Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
 
     virtual void send(const std::string &buf, bool critical = false) = 0;
@@ -131,11 +135,13 @@ class ICom : public ILockable {
      * Throw `std::runtime_error` on error.
      *
      * \param cmd Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Returned data
      */
-    virtual std::string sendreceive(const std::string &cmd, bool critical = false) = 0;
+    virtual std::string sendreceive(const std::string &cmd,
+                                    bool critical = false) = 0;
 
     /** Send data to device and receive reply
      *
@@ -145,7 +151,8 @@ class ICom : public ILockable {
      * \param wlength Number of characters in `wbuf` that should be sent
      * \param rbuf Buffer where to store results
      * \param rlength Number of characters to receive.
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Number of characters received
      */

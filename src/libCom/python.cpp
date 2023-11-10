@@ -36,8 +36,8 @@ class PyICom : public ICom {
     std::string sendreceive(const std::string &cmd, bool critical) override {
         PYBIND11_OVERLOAD_PURE(std::string, ICom, sendreceive, cmd, critical);
     }
-    void sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                     size_t rlength, bool critical) override {
+    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength,
+                     bool critical) override {
         PYBIND11_OVERLOAD_PURE(void, ICom, sendreceive, wbuf, wlength, rbuf,
                                rlength, critical);
     }
@@ -71,8 +71,8 @@ class PyCom : public ComBase {
     std::string sendreceive(const std::string &cmd, bool critical) override {
         PYBIND11_OVERLOAD(std::string, ComBase, sendreceive, cmd, critical);
     }
-    void sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                     size_t rlength, bool critical) override {
+    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength,
+                     bool critical) override {
         PYBIND11_OVERLOAD(void, ComBase, sendreceive, wbuf, wlength, rbuf,
                           rlength, critical);
     }
@@ -135,10 +135,11 @@ void register_com(py::module &m) {
         .def("send", (void (ICom::*)(const std::string &, bool)) & ICom::send)
         .def("receive", (std::string(ICom::*)()) & ICom::receive)
         .def("receive", (uint32_t(ICom::*)(char *, size_t)) & ICom::receive)
-        .def("sendreceive",
-             (std::string(ICom::*)(const std::string &, bool)) & ICom::sendreceive)
-        .def("sendreceive", (void (ICom::*)(char *, size_t, char *, size_t, bool)) &
+        .def("sendreceive", (std::string(ICom::*)(const std::string &, bool)) &
                                 ICom::sendreceive)
+        .def("sendreceive",
+             (void (ICom::*)(char *, size_t, char *, size_t, bool)) &
+                 ICom::sendreceive)
         .def("lock", &ICom::lock)
         .def("unlock", &ICom::unlock);
 

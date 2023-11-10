@@ -123,7 +123,8 @@ class SerialCom : public ICom {
      *
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
     virtual void send(char* buf, size_t length, bool critical = false);
 
@@ -132,7 +133,8 @@ class SerialCom : public ICom {
      * Throw `std::runtime_error` on error.
      *
      * \param buf Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
     virtual void send(const std::string& buf, bool critical = false);
 
@@ -166,11 +168,13 @@ class SerialCom : public ICom {
      * Throw `std::runtime_error` on error.
      *
      * \param cmd Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Returned data
      */
-    virtual std::string sendreceive(const std::string& cmd, bool critical = false);
+    virtual std::string sendreceive(const std::string& cmd,
+                                    bool critical = false);
 
     /** Write data to device and receive reply
      *
@@ -180,7 +184,8 @@ class SerialCom : public ICom {
      * \param wlength Number of characters in `wbuf` that should be sent
      * \param rbuf Buffer where to store results
      * \param rlength Number of characters to receive.
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Number of characters received
      */

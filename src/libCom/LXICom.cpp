@@ -160,9 +160,9 @@ void LXICom::send(const std::string &buf, bool critical) {
     tcp_send(buf.c_str());
 }
 
-void LXICom::send(char *buf, size_t length, bool critical) { 
+void LXICom::send(char *buf, size_t length, bool critical) {
     checkInterlock(critical);
-    send(std::string(buf, length), critical); 
+    send(std::string(buf, length), critical);
 }
 
 std::string LXICom::receive() {
@@ -191,8 +191,8 @@ std::string LXICom::sendreceive(const std::string &cmd, bool critical) {
     return ret;
 }
 
-void LXICom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                         size_t rlength, bool critical) {
+void LXICom::sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength,
+                         bool critical) {
     send(wbuf, wlength, critical);
     receive(rbuf, rlength);
 }

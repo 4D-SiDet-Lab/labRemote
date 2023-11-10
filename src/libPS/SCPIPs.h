@@ -148,7 +148,8 @@ class SCPIPs : public IPowerSupply {
      *
      * \return Response for `cmd`
      */
-    std::string sendreceive(const std::string& cmd, unsigned channel, bool critical = false);
+    std::string sendreceive(const std::string& cmd, unsigned channel,
+                            bool critical = false);
 
  private:
     /** PS limitations @{ */

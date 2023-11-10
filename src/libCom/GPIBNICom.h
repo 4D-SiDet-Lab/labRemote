@@ -58,7 +58,8 @@ class GPIBNICom : public ICom {
      *
      * \param buf Data to be sent
      * \param length Number of characters in `buf` that should be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
     void send(char *buf, size_t length, bool critical = false);
 
@@ -67,7 +68,8 @@ class GPIBNICom : public ICom {
      * Throw `std::runtime_error` on error.
      *
      * \param buf Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      */
     void send(const std::string &buf, bool critical = false);
 
@@ -95,7 +97,8 @@ class GPIBNICom : public ICom {
      * Throw `std::runtime_error` on error.
      *
      * \param cmd Data to be sent
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Returned data
      */
@@ -109,11 +112,13 @@ class GPIBNICom : public ICom {
      * \param wlength Number of characters in `wbuf` that should be sent
      * \param rbuf Buffer where to store results
      * \param rlength Number of characters to receive.
-     * \param critical Interlock flag, true if interlock is monitoring the command
+     * \param critical Interlock flag, true if interlock is monitoring the
+     * command
      *
      * \return Number of characters received
      */
-    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength, bool critical = false);
+    void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength,
+                     bool critical = false);
 
  protected:
     /** Request exlusive access to device.

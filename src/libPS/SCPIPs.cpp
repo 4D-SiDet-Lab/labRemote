@@ -115,7 +115,8 @@ std::string SCPIPs::sendreceive(const std::string& cmd, bool critical) {
     return m_com->sendreceive(cmd);
 }
 
-std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel, bool critical) {
+std::string SCPIPs::sendreceive(const std::string& cmd, unsigned channel,
+                                bool critical) {
     if (m_maxChannels > 0) {  // In-range channel check
         if (channel > m_maxChannels)
             throw std::runtime_error("Invalid channel: " +
