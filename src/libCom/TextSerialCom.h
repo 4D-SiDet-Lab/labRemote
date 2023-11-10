@@ -80,7 +80,7 @@ class TextSerialCom : public SerialCom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(char* buf, size_t length, bool critical = false);
+    virtual void send(char* buf, size_t length, bool critical = true);
 
     /** Send data to device
      *
@@ -90,7 +90,7 @@ class TextSerialCom : public SerialCom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(const std::string& buf, bool critical = false);
+    virtual void send(const std::string& buf, bool critical = true);
 
     /** Read data from device
      *

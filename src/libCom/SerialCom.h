@@ -126,7 +126,7 @@ class SerialCom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(char* buf, size_t length, bool critical = false);
+    virtual void send(char* buf, size_t length, bool critical = true);
 
     /** Send data to device
      *
@@ -136,7 +136,7 @@ class SerialCom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(const std::string& buf, bool critical = false);
+    virtual void send(const std::string& buf, bool critical = true);
 
     /** Read data from device
      *
@@ -174,7 +174,7 @@ class SerialCom : public ICom {
      * \return Returned data
      */
     virtual std::string sendreceive(const std::string& cmd,
-                                    bool critical = false);
+                                    bool critical = true);
 
     /** Write data to device and receive reply
      *
@@ -190,7 +190,7 @@ class SerialCom : public ICom {
      * \return Number of characters received
      */
     virtual void sendreceive(char* wbuf, size_t wlength, char* rbuf,
-                             size_t rlength, bool critical = false);
+                             size_t rlength, bool critical = true);
 
     /** Flush any data in the device buffers
      */

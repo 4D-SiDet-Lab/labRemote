@@ -61,7 +61,7 @@ class GPIBNICom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    void send(char *buf, size_t length, bool critical = false);
+    void send(char *buf, size_t length, bool critical = true);
 
     /** Send data to device
      *
@@ -71,7 +71,7 @@ class GPIBNICom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    void send(const std::string &buf, bool critical = false);
+    void send(const std::string &buf, bool critical = true);
 
     /** Read data from device
      *
@@ -102,7 +102,7 @@ class GPIBNICom : public ICom {
      *
      * \return Returned data
      */
-    std::string sendreceive(const std::string &cmd, bool critical = false);
+    std::string sendreceive(const std::string &cmd, bool critical = true);
 
     /** Send data to device and receive reply
      *
@@ -118,7 +118,7 @@ class GPIBNICom : public ICom {
      * \return Number of characters received
      */
     void sendreceive(char *wbuf, size_t wlength, char *rbuf, size_t rlength,
-                     bool critical = false);
+                     bool critical = true);
 
  protected:
     /** Request exlusive access to device.
