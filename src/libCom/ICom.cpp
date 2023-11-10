@@ -1,10 +1,7 @@
 #include "ICom.h"
 
-#include <fcntl.h>
 #include <sys/file.h>
 #include <unistd.h>
-
-#include <iostream>
 
 #include "Logger.h"
 
