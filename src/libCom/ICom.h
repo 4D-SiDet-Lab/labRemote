@@ -131,6 +131,7 @@ class ICom : public ILockable {
      * Throw `std::runtime_error` on error.
      *
      * \param cmd Data to be sent
+     * \param critical Interlock flag, true if interlock is monitoring the command
      *
      * \return Returned data
      */
@@ -144,6 +145,7 @@ class ICom : public ILockable {
      * \param wlength Number of characters in `wbuf` that should be sent
      * \param rbuf Buffer where to store results
      * \param rlength Number of characters to receive.
+     * \param critical Interlock flag, true if interlock is monitoring the command
      *
      * \return Number of characters received
      */

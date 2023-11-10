@@ -27,7 +27,6 @@ void ICom::checkInterlock(bool critical) {
         } else {
             // Lock file behavior
             logger(logDEBUG) << "Interlock is not on lockdown, proceeding with send command";
-            flock(fd, LOCK_UN);
             close(fd);
         }
     }
