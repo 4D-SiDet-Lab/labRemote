@@ -16,8 +16,6 @@
 #include <netdb.h>        //hostent
 #include <netinet/tcp.h>  // linux extension: socket options (timeout)
 #include <sys/socket.h>
-#include <sys/file.h>
-#include <sys/ioctl.h>
 
 // Register com
 #include "ComRegistry.h"
@@ -156,13 +154,13 @@ void LXICom::init() {
     m_good = true;
 }
 
-void LXICom::send(const std::string &buf, bool critical = false) {
+void LXICom::send(const std::string &buf, bool critical) {
     checkInterlock(critical);
     logger(logDEBUG) << "LXICom::send " << buf;
     tcp_send(buf.c_str());
 }
 
-void LXICom::send(char *buf, size_t length, bool critical = false) { 
+void LXICom::send(char *buf, size_t length, bool critical) { 
     checkInterlock(critical);
     send(std::string(buf, length), critical); 
 }
@@ -186,7 +184,7 @@ uint32_t LXICom::receive(char *buf, size_t length) {
     return (received.size() < length ? received.size() : length);
 }
 
-std::string LXICom::sendreceive(const std::string &cmd, bool critical = false) {
+std::string LXICom::sendreceive(const std::string &cmd, bool critical) {
     send(cmd, critical);
     std::string ret = receive();
 
@@ -194,7 +192,7 @@ std::string LXICom::sendreceive(const std::string &cmd, bool critical = false) {
 }
 
 void LXICom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                         size_t rlength, bool critical = false) {
+                         size_t rlength, bool critical) {
     send(wbuf, wlength, critical);
     receive(rbuf, rlength);
 }
