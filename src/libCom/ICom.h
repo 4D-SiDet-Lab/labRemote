@@ -98,7 +98,7 @@ class ICom : public ILockable {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(char *buf, size_t length, bool critical = true) = 0;
+    virtual void send(char *buf, size_t length, bool critical = false) = 0;
 
     /** Send data to device
      *
@@ -109,7 +109,7 @@ class ICom : public ILockable {
      * command
      */
 
-    virtual void send(const std::string &buf, bool critical = true) = 0;
+    virtual void send(const std::string &buf, bool critical = false) = 0;
 
     /** Read data from device
      *
@@ -141,7 +141,7 @@ class ICom : public ILockable {
      * \return Returned data
      */
     virtual std::string sendreceive(const std::string &cmd,
-                                    bool critical = true) = 0;
+                                    bool critical = false) = 0;
 
     /** Send data to device and receive reply
      *
@@ -157,7 +157,7 @@ class ICom : public ILockable {
      * \return Number of characters received
      */
     virtual void sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                             size_t rlength, bool critical = true) = 0;
+                             size_t rlength, bool critical = false) = 0;
 
  protected:
     //! Good if communication is opened and configured correctly

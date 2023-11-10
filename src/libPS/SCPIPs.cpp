@@ -31,7 +31,7 @@ std::string SCPIPs::identify() {
     return idn;
 }
 
-void SCPIPs::turnOn(unsigned channel) { send("OUTPUT ON", channel); }
+void SCPIPs::turnOn(unsigned channel) { send("OUTPUT ON", channel, true); }
 
 void SCPIPs::turnOff(unsigned channel) { send("OUTPUT OFF", channel); }
 
@@ -55,11 +55,11 @@ void SCPIPs::setChannel(unsigned channel) {
 }
 
 void SCPIPs::setCurrentLevel(double cur, unsigned channel) {
-    send("CURRENT " + std::to_string(cur), channel);
+    send("CURRENT " + std::to_string(cur), channel, true);
 }
 
 double SCPIPs::getCurrentLevel(unsigned channel) {
-    return std::stod(sendreceive("CURRENT?", channel));
+    return std::stod(sendreceive("CURRENT?", channel, true));
 }
 
 void SCPIPs::setCurrentProtect(double maxcur, unsigned channel) {
@@ -73,7 +73,7 @@ double SCPIPs::measureCurrent(unsigned channel) {
 }
 
 void SCPIPs::setVoltageLevel(double volt, unsigned channel) {
-    send("VOLTAGE " + std::to_string(volt), channel);
+    send("VOLTAGE " + std::to_string(volt), channel, true);
 }
 
 double SCPIPs::getVoltageLevel(unsigned channel) {
@@ -81,7 +81,7 @@ double SCPIPs::getVoltageLevel(unsigned channel) {
 }
 
 void SCPIPs::setVoltageProtect(double maxvolt, unsigned channel) {
-    send("VOLTAGE " + std::to_string(maxvolt), channel);
+    send("VOLTAGE " + std::to_string(maxvolt), channel, true);
 }
 
 double SCPIPs::getVoltageProtect(unsigned channel) { return getVoltageLevel(); }

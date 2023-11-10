@@ -62,7 +62,7 @@ class GPIBSerialCom : public TextSerialCom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(char* buf, size_t length, bool critical = true);
+    virtual void send(char* buf, size_t length, bool critical = false);
 
     /** Send data to device
      *
@@ -74,7 +74,7 @@ class GPIBSerialCom : public TextSerialCom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(const std::string& buf, bool critical = true);
+    virtual void send(const std::string& buf, bool critical = false);
 
     /** Read data from device
      *

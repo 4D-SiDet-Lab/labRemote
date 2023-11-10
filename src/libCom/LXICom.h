@@ -58,7 +58,7 @@ class LXICom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(char* buf, size_t length, bool critical = true);
+    virtual void send(char* buf, size_t length, bool critical = false);
 
     /** Send data to device
      *
@@ -68,7 +68,7 @@ class LXICom : public ICom {
      * \param critical Interlock flag, true if interlock is monitoring the
      * command
      */
-    virtual void send(const std::string& buf, bool critical = true);
+    virtual void send(const std::string& buf, bool critical = false);
 
     /** Read data from device
      *
@@ -100,7 +100,7 @@ class LXICom : public ICom {
      * \return Returned data
      */
     virtual std::string sendreceive(const std::string& cmd,
-                                    bool critical = true);
+                                    bool critical = false);
 
     /** Write data to device and receive reply
      *
@@ -116,7 +116,7 @@ class LXICom : public ICom {
      * \return Number of characters received
      */
     virtual void sendreceive(char* wbuf, size_t wlength, char* rbuf,
-                             size_t rlength, bool critical = true);
+                             size_t rlength, bool critical = false);
 
     /** Locking is not supported!
      *
