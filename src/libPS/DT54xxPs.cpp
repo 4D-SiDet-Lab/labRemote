@@ -42,13 +42,13 @@ void DT54xxPs::checkCompatibilityList() {
     if (pol != m_output) throw std::runtime_error("Wrong polarity detected");
 }
 
-void DT54xxPs::turnOn(unsigned channel) {
+void DT54xxPs::turnOn(unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
     ScopeLock lock(m_com);
-    command("SET", "ON");
+    command("SET", "ON", "", critical);
     waitRamp();
 }
 
@@ -62,7 +62,7 @@ void DT54xxPs::turnOff(unsigned channel) {
     waitRamp();
 }
 
-void DT54xxPs::setCurrentLevel(double cur, unsigned channel) {
+void DT54xxPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -71,12 +71,12 @@ void DT54xxPs::setCurrentLevel(double cur, unsigned channel) {
 
     // Set the optimal range for the requested maximum current
     if (cur < m_imaxl)  // set low range for small currents
-        setIMonRange(IMonRange::Low, channel);
+        setIMonRange(IMonRange::Low, channel, critical);
     else  // use high range for large currents
-        setIMonRange(IMonRange::High, channel);
+        setIMonRange(IMonRange::High, channel, critical);
 
     // Set the maximum current
-    command("SET", "ISET", std::to_string(cur * 1e6));
+    command("SET", "ISET", std::to_string(cur * 1e6), critical);
 }
 
 double DT54xxPs::getCurrentLevel(unsigned channel) {
@@ -87,12 +87,12 @@ double DT54xxPs::getCurrentLevel(unsigned channel) {
     return convertPolarity(std::stod(command("MON", "ISET")) / 1e6);
 }
 
-void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel) {
+void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    setCurrentLevel(convertPolarity(maxcur), channel);
+    setCurrentLevel(convertPolarity(maxcur), channel, critical);
 }
 
 double DT54xxPs::getCurrentProtect(unsigned channel) {
@@ -111,12 +111,12 @@ double DT54xxPs::measureCurrent(unsigned channel) {
     return convertPolarity(std::stod(command("MON", "IMON")) / 1e6);
 }
 
-void DT54xxPs::setVoltageLevel(double volt, unsigned channel) {
+void DT54xxPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command("SET", "VSET", std::to_string(checkPolarity(volt)));
+    command("SET", "VSET", std::to_string(checkPolarity(volt)), critical);
     waitRamp();
 }
 
@@ -128,12 +128,12 @@ double DT54xxPs::getVoltageLevel(unsigned channel) {
     return convertPolarity(std::stod(command("MON", "VSET")));
 }
 
-void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel) {
+void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    setVoltageLevel(convertPolarity(maxvolt), channel);
+    setVoltageLevel(convertPolarity(maxvolt), channel, critical);
 }
 
 double DT54xxPs::getVoltageProtect(unsigned channel) {
@@ -172,12 +172,12 @@ IPowerSupply::Polarity DT54xxPs::polarity(unsigned channel) {
         return IPowerSupply::Polarity::Positive;
 }
 
-void DT54xxPs::setIMonRange(IMonRange range, unsigned channel) {
+void DT54xxPs::setIMonRange(IMonRange range, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command("SET", "IMRANGE", (range == IMonRange::Low) ? "LOW" : "HIGH");
+    command("SET", "IMRANGE", (range == IMonRange::Low) ? "LOW" : "HIGH", critical);
 }
 
 DT54xxPs::IMonRange DT54xxPs::getIMonRange(unsigned channel) {
@@ -202,13 +202,13 @@ void DT54xxPs::waitRamp(unsigned channel) {
 }
 
 std::string DT54xxPs::command(const std::string& cmd, const std::string& par,
-                              const std::string& value) {
+                              const std::string& value, bool critical) {
     // Build command
     std::string tosend = "$CMD:" + cmd + ",PAR:" + par;
     if (!value.empty()) tosend += ",VAL:" + value;
 
     // Send command and receive response
-    std::string resp = m_com->sendreceive(tosend);
+    std::string resp = m_com->sendreceive(tosend, critical);
 
     // Parse response
     if (resp.empty()) throw "DT54xx: No response :(";

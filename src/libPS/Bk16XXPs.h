@@ -36,7 +36,7 @@ class Bk16XXPs : public IPowerSupply {
 
     virtual void reset();
     virtual std::string identify();
-    virtual void turnOn(unsigned channel);
+    virtual void turnOn(unsigned channel, bool critical = true);
     virtual void turnOff(unsigned channel);
 
     /** @} */
@@ -44,9 +44,9 @@ class Bk16XXPs : public IPowerSupply {
     /** \name Current Control and Measurement
      * @{
      */
-    virtual void setCurrentLevel(double cur, unsigned channel = 0);
+    virtual void setCurrentLevel(double cur, unsigned channel = 0, bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 0);
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 0);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 0, bool critical = true);
     virtual double getCurrentProtect(unsigned channel = 0);
     virtual double measureCurrent(unsigned channel = 0);
 
@@ -55,9 +55,9 @@ class Bk16XXPs : public IPowerSupply {
      * @{
      */
 
-    virtual void setVoltageLevel(double volt, unsigned channel = 0);
+    virtual void setVoltageLevel(double volt, unsigned channel = 0, bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 0);
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0, bool critical = true);
     virtual double getVoltageProtect(unsigned channel = 0);
     virtual double measureVoltage(unsigned channel = 0);
 
@@ -75,7 +75,7 @@ class Bk16XXPs : public IPowerSupply {
      *
      * \return Power supply response split at `\r`.
      */
-    std::vector<std::string> command(const std::string& cmd);
+    std::vector<std::string> command(const std::string& cmd, bool critical = false);
 };
 
 #endif

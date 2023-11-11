@@ -27,7 +27,7 @@ class AgilentE3631APs : public AgilentPs {
      *
      * @param channel ignored
      */
-    virtual void turnOn(unsigned channel);
+    virtual void turnOn(unsigned channel, bool critical = true);
 
     /** Turn off all channels
      *

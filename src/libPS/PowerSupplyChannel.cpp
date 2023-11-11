@@ -36,26 +36,26 @@ void PowerSupplyChannel::program() {
     }
 }
 
-void PowerSupplyChannel::turnOn() { m_ps->turnOn(m_channel); }
+void PowerSupplyChannel::turnOn(bool critical) { m_ps->turnOn(m_channel, critical); }
 
 void PowerSupplyChannel::turnOff() { m_ps->turnOff(m_channel); }
 
 bool PowerSupplyChannel::isOn() { return m_ps->isOn(m_channel); }
 
-void PowerSupplyChannel::rampCurrentLevel(double cur, double rate) {
-    m_ps->rampCurrentLevel(cur, rate, m_channel);
+void PowerSupplyChannel::rampCurrentLevel(double cur, double rate, bool critical) {
+    m_ps->rampCurrentLevel(cur, rate, m_channel, critical);
 }
 
-void PowerSupplyChannel::setCurrentLevel(double cur) {
-    m_ps->setCurrentLevel(cur, m_channel);
+void PowerSupplyChannel::setCurrentLevel(double cur, bool critical) {
+    m_ps->setCurrentLevel(cur, m_channel, critical);
 }
 
 double PowerSupplyChannel::getCurrentLevel() {
     return m_ps->getCurrentLevel(m_channel);
 }
 
-void PowerSupplyChannel::setCurrentProtect(double cur) {
-    m_ps->setCurrentProtect(cur, m_channel);
+void PowerSupplyChannel::setCurrentProtect(double cur, bool critical) {
+    m_ps->setCurrentProtect(cur, m_channel, critical);
 }
 
 double PowerSupplyChannel::getCurrentProtect() {
@@ -66,20 +66,20 @@ double PowerSupplyChannel::measureCurrent() {
     return m_ps->measureCurrent(m_channel);
 }
 
-void PowerSupplyChannel::rampVoltageLevel(double volt, double rate) {
-    m_ps->rampVoltageLevel(volt, rate, m_channel);
+void PowerSupplyChannel::rampVoltageLevel(double volt, double rate, bool critical) {
+    m_ps->rampVoltageLevel(volt, rate, m_channel, critical);
 }
 
-void PowerSupplyChannel::setVoltageLevel(double volt) {
-    m_ps->setVoltageLevel(volt, m_channel);
+void PowerSupplyChannel::setVoltageLevel(double volt, bool critical) {
+    m_ps->setVoltageLevel(volt, m_channel, critical);
 }
 
 double PowerSupplyChannel::getVoltageLevel() {
     return m_ps->getVoltageLevel(m_channel);
 }
 
-void PowerSupplyChannel::setVoltageProtect(double volt) {
-    m_ps->setVoltageProtect(volt, m_channel);
+void PowerSupplyChannel::setVoltageProtect(double volt, bool critical) {
+    m_ps->setVoltageProtect(volt, m_channel, critical);
 }
 
 double PowerSupplyChannel::getVoltageProtect() {

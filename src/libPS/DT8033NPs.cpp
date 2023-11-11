@@ -39,9 +39,9 @@ void DT8033NPs::checkCompatibilityList() {
     IPowerSupply::checkCompatibilityList();
 }
 
-void DT8033NPs::turnOn(unsigned channel) {
+void DT8033NPs::turnOn(unsigned channel, bool critical) {
     ScopeLock lock(m_com);
-    command("SET", "ON", channel);
+    command("SET", "ON", channel, "", critical);
     waitRamp();
 }
 
@@ -51,16 +51,16 @@ void DT8033NPs::turnOff(unsigned channel) {
     waitRamp();
 }
 
-void DT8033NPs::setCurrentLevel(double cur, unsigned channel) {
-    command("SET", "ISET", channel, std::to_string(cur));
+void DT8033NPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
+    command("SET", "ISET", channel, std::to_string(cur), critical);
 }
 
 double DT8033NPs::getCurrentLevel(unsigned channel) {
     return std::stod(command("MON", "ISET", channel)) / 1e6;
 }
 
-void DT8033NPs::setCurrentProtect(double maxcur, unsigned channel) {
-    setCurrentLevel(maxcur, channel);
+void DT8033NPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+    setCurrentLevel(maxcur, channel, critical);
 }
 
 double DT8033NPs::getCurrentProtect(unsigned channel) {
@@ -71,8 +71,8 @@ double DT8033NPs::measureCurrent(unsigned channel) {
     return std::stod(command("MON", "IMON", channel)) / 1e6;
 }
 
-void DT8033NPs::setVoltageLevel(double volt, unsigned channel) {
-    command("SET", "VSET", channel, std::to_string(checkPolarity(volt)));
+void DT8033NPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
+    command("SET", "VSET", channel, std::to_string(checkPolarity(volt)), critical);
     waitRamp();
 }
 
@@ -80,8 +80,8 @@ double DT8033NPs::getVoltageLevel(unsigned channel) {
     return std::stod(command("MON", "VSET", channel));
 }
 
-void DT8033NPs::setVoltageProtect(double maxvolt, unsigned channel) {
-    setVoltageLevel(maxvolt, channel);
+void DT8033NPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+    setVoltageLevel(maxvolt, channel, critical);
 }
 
 double DT8033NPs::getVoltageProtect(unsigned channel) {
@@ -104,9 +104,9 @@ IPowerSupply::Polarity DT8033NPs::polarity(unsigned channel) {
         return IPowerSupply::Polarity::Positive;
 }
 
-void DT8033NPs::setIMonRange(IMonRange range, unsigned channel) {
+void DT8033NPs::setIMonRange(IMonRange range, unsigned channel, bool critical) {
     command("SET", "IMRANGE", channel,
-            (range == IMonRange::Low) ? "LOW" : "HIGH");
+            (range == IMonRange::Low) ? "LOW" : "HIGH", critical);
 }
 
 DT8033NPs::IMonRange DT8033NPs::getIMonRange(unsigned channel) {
@@ -123,7 +123,7 @@ void DT8033NPs::waitRamp(unsigned channel) {
 }
 
 std::string DT8033NPs::command(const std::string& cmd, const std::string& par,
-                               unsigned channel, const std::string& value) {
+                               unsigned channel, const std::string& value, bool critical) {
     // Build command
     std::string tosend = "$CMD:" + cmd;
     if (channel != 99) tosend += ",CH:" + std::to_string(channel);
@@ -131,7 +131,7 @@ std::string DT8033NPs::command(const std::string& cmd, const std::string& par,
     if (!value.empty()) tosend += ",VAL:" + value;
 
     // Send command and receive response
-    std::string resp = m_com->sendreceive(tosend);
+    std::string resp = m_com->sendreceive(tosend, critical);
 
     // Parse response
     if (resp.empty()) throw "DT8033: No response :(";
