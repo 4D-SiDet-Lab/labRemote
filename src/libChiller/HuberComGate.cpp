@@ -15,18 +15,18 @@ HuberComGate::HuberComGate(const std::string& name)
 void HuberComGate::init() {
     // nothing to be done
 }
-void HuberComGate::turnOn() {
-    m_com->send("START");
+void HuberComGate::turnOn(bool critical) {
+    m_com->send(std::string("START"), critical);
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 void HuberComGate::turnOff() {
     m_com->send("STOP");
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
-void HuberComGate::setTargetTemperature(float temp) {
+void HuberComGate::setTargetTemperature(float temp, bool critical) {
     std::stringstream cmd;
     cmd << "OUT_SP_00 " << std::fixed << std::setprecision(2) << temp;
-    m_com->send(cmd.str());
+    m_com->send(cmd.str(), critical);
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 float HuberComGate::getTargetTemperature() {

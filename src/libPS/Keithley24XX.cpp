@@ -95,7 +95,7 @@ void Keithley24XX::setCurrentLevel(double cur, unsigned channel,
             "Set the channel to 1 for single channel power-supply");
 
     ScopeLock lock(m_com);
-    m_com->send(":SOURCE:FUNC CURR", critical);
+    m_com->send(std::string(":SOURCE:FUNC CURR"), critical);
     if (m_autoCurrentRange)
         m_com->send(":SOURCE:CURR:RANGE " + to_string_with_precision(cur),
                     critical);
