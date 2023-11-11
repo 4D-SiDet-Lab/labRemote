@@ -94,11 +94,14 @@ class Keithley24XX : public IPowerSupply {
      * @param cur maximum expected current [A]
      * @param channel channel (if any)
      */
-    virtual void setCurrentRange(double cur, unsigned channel = 0, bool critical = true);
+    virtual void setCurrentRange(double cur, unsigned channel = 0,
+                                 bool critical = true);
 
-    virtual void setCurrentLevel(double cur, unsigned channel = 0, bool critical = true);
+    virtual void setCurrentLevel(double cur, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 0);
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 0, bool critical = true);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getCurrentProtect(unsigned channel = 0);
     virtual double measureCurrent(unsigned channel = 0);
 
@@ -124,11 +127,14 @@ class Keithley24XX : public IPowerSupply {
      * @param cur maximum expected voltage [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageRange(double volt, unsigned channel = 0, bool critical = true);
+    virtual void setVoltageRange(double volt, unsigned channel = 0,
+                                 bool critical = true);
 
-    virtual void setVoltageLevel(double volt, unsigned channel = 0, bool critical = true);
+    virtual void setVoltageLevel(double volt, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 0);
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0, bool critical = true);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getVoltageProtect(unsigned channel = 0);
     virtual double measureVoltage(unsigned channel = 0);
 

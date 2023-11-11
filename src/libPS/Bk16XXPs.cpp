@@ -31,7 +31,9 @@ void Bk16XXPs::reset() {
 
 std::string Bk16XXPs::identify() { return ""; }
 
-void Bk16XXPs::turnOn(unsigned channel, bool critical) { command("SOUT0", critical); }
+void Bk16XXPs::turnOn(unsigned channel, bool critical) {
+    command("SOUT0", critical);
+}
 
 void Bk16XXPs::turnOff(unsigned channel) {
     if (channel != 1)
@@ -163,7 +165,8 @@ double Bk16XXPs::measureVoltage(unsigned channel) {
     return volt / 100;
 }
 
-std::vector<std::string> Bk16XXPs::command(const std::string& cmd, bool critical) {
+std::vector<std::string> Bk16XXPs::command(const std::string& cmd,
+                                           bool critical) {
     ScopeLock lock(m_com);
 
     m_com->send(cmd, critical);

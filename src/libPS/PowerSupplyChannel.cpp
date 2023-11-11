@@ -36,13 +36,16 @@ void PowerSupplyChannel::program() {
     }
 }
 
-void PowerSupplyChannel::turnOn(bool critical) { m_ps->turnOn(m_channel, critical); }
+void PowerSupplyChannel::turnOn(bool critical) {
+    m_ps->turnOn(m_channel, critical);
+}
 
 void PowerSupplyChannel::turnOff() { m_ps->turnOff(m_channel); }
 
 bool PowerSupplyChannel::isOn() { return m_ps->isOn(m_channel); }
 
-void PowerSupplyChannel::rampCurrentLevel(double cur, double rate, bool critical) {
+void PowerSupplyChannel::rampCurrentLevel(double cur, double rate,
+                                          bool critical) {
     m_ps->rampCurrentLevel(cur, rate, m_channel, critical);
 }
 
@@ -66,7 +69,8 @@ double PowerSupplyChannel::measureCurrent() {
     return m_ps->measureCurrent(m_channel);
 }
 
-void PowerSupplyChannel::rampVoltageLevel(double volt, double rate, bool critical) {
+void PowerSupplyChannel::rampVoltageLevel(double volt, double rate,
+                                          bool critical) {
     m_ps->rampVoltageLevel(volt, rate, m_channel, critical);
 }
 

@@ -47,7 +47,8 @@ void SorensenPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
     if (channel != 1 && channel != 2)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
-    m_com->send("I" + std::to_string(channel) + " " + std::to_string(cur), critical);
+    m_com->send("I" + std::to_string(channel) + " " + std::to_string(cur),
+                critical);
 }
 
 double SorensenPs::getCurrentLevel(unsigned channel) {
@@ -58,7 +59,8 @@ double SorensenPs::getCurrentLevel(unsigned channel) {
         m_com->sendreceive("I" + std::to_string(channel) + "?").substr(3));
 }
 
-void SorensenPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void SorensenPs::setCurrentProtect(double maxcur, unsigned channel,
+                                   bool critical) {
     setCurrentLevel(maxcur, channel, critical);
 }
 
@@ -78,7 +80,8 @@ void SorensenPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     if (channel != 1 && channel != 2)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
-    m_com->send("V" + std::to_string(channel) + " " + std::to_string(volt), critical);
+    m_com->send("V" + std::to_string(channel) + " " + std::to_string(volt),
+                critical);
 }
 
 double SorensenPs::getVoltageLevel(unsigned channel) {
@@ -89,7 +92,8 @@ double SorensenPs::getVoltageLevel(unsigned channel) {
         m_com->sendreceive("V" + std::to_string(channel) + "?").substr(3));
 }
 
-void SorensenPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void SorensenPs::setVoltageProtect(double maxvolt, unsigned channel,
+                                   bool critical) {
     setVoltageLevel(maxvolt, channel, critical);
 }
 

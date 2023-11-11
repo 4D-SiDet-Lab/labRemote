@@ -56,7 +56,8 @@ bool Keithley22XX::isOn(unsigned channel) {
     return m_com->sendreceive(":OUTPUT?") == "1";
 }
 
-void Keithley22XX::setCurrentLevel(double cur, unsigned channel, bool critical) {
+void Keithley22XX::setCurrentLevel(double cur, unsigned channel,
+                                   bool critical) {
     if (channel != 1 && channel != 2 && channel != 3)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
@@ -75,7 +76,8 @@ double Keithley22XX::getCurrentLevel(unsigned channel) {
     return std::stod(m_com->sendreceive(":SOURCE:CURR?"));
 }
 
-void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void Keithley22XX::setCurrentProtect(double maxcur, unsigned channel,
+                                     bool critical) {
     if (channel != 1 && channel != 2 && channel != 3)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
@@ -106,7 +108,8 @@ double Keithley22XX::measureCurrent(unsigned channel) {
     return std::stod(m_com->sendreceive(":READ?"));
 }
 
-void Keithley22XX::setVoltageLevel(double volt, unsigned channel, bool critical) {
+void Keithley22XX::setVoltageLevel(double volt, unsigned channel,
+                                   bool critical) {
     if (channel != 1 && channel != 2 && channel != 3)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
@@ -125,7 +128,8 @@ double Keithley22XX::getVoltageLevel(unsigned channel) {
     return std::stod(m_com->sendreceive(":SOURCE:VOLT?"));
 }
 
-void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void Keithley22XX::setVoltageProtect(double maxvolt, unsigned channel,
+                                     bool critical) {
     if (channel != 1 && channel != 2 && channel != 3)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 

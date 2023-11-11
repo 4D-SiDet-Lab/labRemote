@@ -87,7 +87,8 @@ double DT54xxPs::getCurrentLevel(unsigned channel) {
     return convertPolarity(std::stod(command("MON", "ISET")) / 1e6);
 }
 
-void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void DT54xxPs::setCurrentProtect(double maxcur, unsigned channel,
+                                 bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -128,7 +129,8 @@ double DT54xxPs::getVoltageLevel(unsigned channel) {
     return convertPolarity(std::stod(command("MON", "VSET")));
 }
 
-void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void DT54xxPs::setVoltageProtect(double maxvolt, unsigned channel,
+                                 bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -177,7 +179,8 @@ void DT54xxPs::setIMonRange(IMonRange range, unsigned channel, bool critical) {
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command("SET", "IMRANGE", (range == IMonRange::Low) ? "LOW" : "HIGH", critical);
+    command("SET", "IMRANGE", (range == IMonRange::Low) ? "LOW" : "HIGH",
+            critical);
 }
 
 DT54xxPs::IMonRange DT54xxPs::getIMonRange(unsigned channel) {

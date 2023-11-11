@@ -64,9 +64,11 @@ class Tenma72133XX : public IPowerSupply {
      * @{
      */
 
-    virtual void setCurrentLevel(double cur, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentLevel(double cur, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 1);
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 1,
+                                   bool critical = true);
     virtual double getCurrentProtect(unsigned channel = 1);
     //! Switch OverCurrentProtection on
     virtual void OCPOn(unsigned channel = 1);
@@ -85,9 +87,11 @@ class Tenma72133XX : public IPowerSupply {
      * @{
      */
 
-    virtual void setVoltageLevel(double volt, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageLevel(double volt, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 1);
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1,
+                                   bool critical = true);
     virtual double getVoltageProtect(unsigned channel = 1);
     //! Switch OverVoltageProtection on
     virtual void OVPOn(unsigned channel = 1);

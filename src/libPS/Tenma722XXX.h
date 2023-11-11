@@ -66,11 +66,13 @@ class Tenma722XXX : public IPowerSupply {
      * @{
      */
 
-    virtual void setCurrentLevel(double cur, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentLevel(double cur, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 1);
     //! setCurrentProtect toggles OCP on or off, maxcur does not have any
     //! effect; to set current compliance, use setCurrentLevel
-    virtual void setCurrentProtect(double maxcur = 0, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentProtect(double maxcur = 0, unsigned channel = 1,
+                                   bool critical = true);
     virtual double measureCurrent(unsigned channel = 1);
 
     /** @} */
@@ -79,11 +81,13 @@ class Tenma722XXX : public IPowerSupply {
      * @{
      */
 
-    virtual void setVoltageLevel(double volt, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageLevel(double volt, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 1);
     //! setVoltageProtect toggles OVP on or off, maxvolt does not have any
     //! effect; to set voltage compliance, use setVoltageLevel
-    virtual void setVoltageProtect(double maxvolt = 0, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageProtect(double maxvolt = 0, unsigned channel = 1,
+                                   bool critical = true);
     virtual double measureVoltage(unsigned channel = 1);
 
     /** @} */

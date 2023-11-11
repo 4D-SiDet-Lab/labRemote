@@ -87,8 +87,9 @@ void Tenma722XXX::setCurrentLevel(double cur, unsigned channel, bool critical) {
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("ISET" + std::to_string(channel) + ":" +
-                to_string_with_precision(cur), critical);
+    m_com->send(
+        "ISET" + std::to_string(channel) + ":" + to_string_with_precision(cur),
+        critical);
 }
 
 double Tenma722XXX::getCurrentLevel(unsigned channel) {
@@ -100,7 +101,8 @@ double Tenma722XXX::getCurrentLevel(unsigned channel) {
         m_com->sendreceive("ISET" + std::to_string(channel) + "?"));
 }
 
-void Tenma722XXX::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void Tenma722XXX::setCurrentProtect(double maxcur, unsigned channel,
+                                    bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -118,13 +120,15 @@ double Tenma722XXX::measureCurrent(unsigned channel) {
         m_com->sendreceive("IOUT" + std::to_string(channel) + "?"));
 }
 
-void Tenma722XXX::setVoltageLevel(double volt, unsigned channel, bool critical) {
+void Tenma722XXX::setVoltageLevel(double volt, unsigned channel,
+                                  bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("VSET" + std::to_string(channel) + ":" +
-                to_string_with_precision(volt), critical);
+    m_com->send(
+        "VSET" + std::to_string(channel) + ":" + to_string_with_precision(volt),
+        critical);
 }
 
 double Tenma722XXX::getVoltageLevel(unsigned channel) {
@@ -136,7 +140,8 @@ double Tenma722XXX::getVoltageLevel(unsigned channel) {
         m_com->sendreceive("VSET" + std::to_string(channel) + "?"));
 }
 
-void Tenma722XXX::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void Tenma722XXX::setVoltageProtect(double maxvolt, unsigned channel,
+                                    bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");

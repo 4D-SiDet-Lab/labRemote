@@ -37,7 +37,9 @@ void TTIPs::turnOn(unsigned channel, bool critical) {
     m_com->send("OP" + std::to_string(channel) + " 1", critical);
 }
 
-void TTIPs::turnOnAll(bool critical) { m_com->send(std::string("OPALL 1"), critical); }
+void TTIPs::turnOnAll(bool critical) {
+    m_com->send(std::string("OPALL 1"), critical);
+}
 
 void TTIPs::turnOff(unsigned channel) {
     if (channel < 1 || channel > m_nchan)
@@ -61,7 +63,8 @@ void TTIPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
     if (channel < 1 || channel > m_nchan)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
 
-    m_com->send("I" + std::to_string(channel) + " " + std::to_string(cur), critical);
+    m_com->send("I" + std::to_string(channel) + " " + std::to_string(cur),
+                critical);
 }
 
 double TTIPs::getCurrentLevel(unsigned channel) {
@@ -95,7 +98,8 @@ double TTIPs::measureCurrent(unsigned channel) {
 void TTIPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     if (channel < 1 || channel > m_nchan)
         throw std::runtime_error("Invalid channel: " + std::to_string(channel));
-    m_com->send("V" + std::to_string(channel) + " " + std::to_string(volt), critical);
+    m_com->send("V" + std::to_string(channel) + " " + std::to_string(volt),
+                critical);
 }
 
 double TTIPs::getVoltageLevel(unsigned channel) {

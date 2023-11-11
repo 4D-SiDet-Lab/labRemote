@@ -150,7 +150,8 @@ void Tenma72133XX::recallSetting(unsigned mem) {
     m_com->send("RCL:" + std::to_string(mem));
 }
 
-void Tenma72133XX::setCurrentLevel(double cur, unsigned channel, bool critical) {
+void Tenma72133XX::setCurrentLevel(double cur, unsigned channel,
+                                   bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -166,7 +167,8 @@ double Tenma72133XX::getCurrentLevel(unsigned channel) {
     return std::stod(m_com->sendreceive("ISET?"));
 }
 
-void Tenma72133XX::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void Tenma72133XX::setCurrentProtect(double maxcur, unsigned channel,
+                                     bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -234,7 +236,8 @@ void Tenma72133XX::setCurrentPriority(unsigned channel) {
     m_com->send("PRIORITY:1");
 }
 
-void Tenma72133XX::setVoltageLevel(double volt, unsigned channel, bool critical) {
+void Tenma72133XX::setVoltageLevel(double volt, unsigned channel,
+                                   bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -250,7 +253,8 @@ double Tenma72133XX::getVoltageLevel(unsigned channel) {
     return std::stod(m_com->sendreceive("VSET?"));
 }
 
-void Tenma72133XX::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void Tenma72133XX::setVoltageProtect(double maxvolt, unsigned channel,
+                                     bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");

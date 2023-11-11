@@ -60,8 +60,8 @@ bool IPowerSupply::isOn(unsigned channel) {
     return false;
 }
 
-void IPowerSupply::rampCurrentLevel(double curr, double rate,
-                                    unsigned channel, bool critical) {
+void IPowerSupply::rampCurrentLevel(double curr, double rate, unsigned channel,
+                                    bool critical) {
     if (rate < 0)
         throw std::runtime_error(
             "rampCurrentLevel: ramp rate must be positive");
@@ -81,7 +81,8 @@ void IPowerSupply::rampCurrentLevel(double curr, double rate,
     setCurrentLevel(curr, channel, critical);
 }
 
-void IPowerSupply::setCurrentProtect(double cur, unsigned channel, bool critical) {
+void IPowerSupply::setCurrentProtect(double cur, unsigned channel,
+                                     bool critical) {
     logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";
 }
 
@@ -90,8 +91,8 @@ double IPowerSupply::getCurrentProtect(unsigned channel) {
     return 0;
 }
 
-void IPowerSupply::rampVoltageLevel(double volt, double rate,
-                                    unsigned channel, bool critical) {
+void IPowerSupply::rampVoltageLevel(double volt, double rate, unsigned channel,
+                                    bool critical) {
     if (rate < 0)
         throw std::runtime_error(
             "rampVoltageLevel: ramp rate must be positive");
@@ -111,7 +112,8 @@ void IPowerSupply::rampVoltageLevel(double volt, double rate,
     setVoltageLevel(volt, channel, critical);
 }
 
-void IPowerSupply::setVoltageProtect(double volt, unsigned channel, bool critical) {
+void IPowerSupply::setVoltageProtect(double volt, unsigned channel,
+                                     bool critical) {
     logger(logWARNING) << "setVoltageProtect() not implemented for this PS.";
 }
 

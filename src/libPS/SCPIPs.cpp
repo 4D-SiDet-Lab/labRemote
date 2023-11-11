@@ -31,7 +31,9 @@ std::string SCPIPs::identify() {
     return idn;
 }
 
-void SCPIPs::turnOn(unsigned channel, bool critical) { send("OUTPUT ON", channel, critical); }
+void SCPIPs::turnOn(unsigned channel, bool critical) {
+    send("OUTPUT ON", channel, critical);
+}
 
 void SCPIPs::turnOff(unsigned channel) { send("OUTPUT OFF", channel); }
 
@@ -80,7 +82,8 @@ double SCPIPs::getVoltageLevel(unsigned channel) {
     return std::stod(sendreceive("VOLTAGE?", channel));
 }
 
-void SCPIPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void SCPIPs::setVoltageProtect(double maxvolt, unsigned channel,
+                               bool critical) {
     send("VOLTAGE " + std::to_string(maxvolt), channel, critical);
 }
 

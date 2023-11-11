@@ -59,7 +59,8 @@ double DT8033NPs::getCurrentLevel(unsigned channel) {
     return std::stod(command("MON", "ISET", channel)) / 1e6;
 }
 
-void DT8033NPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void DT8033NPs::setCurrentProtect(double maxcur, unsigned channel,
+                                  bool critical) {
     setCurrentLevel(maxcur, channel, critical);
 }
 
@@ -72,7 +73,8 @@ double DT8033NPs::measureCurrent(unsigned channel) {
 }
 
 void DT8033NPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
-    command("SET", "VSET", channel, std::to_string(checkPolarity(volt)), critical);
+    command("SET", "VSET", channel, std::to_string(checkPolarity(volt)),
+            critical);
     waitRamp();
 }
 
@@ -80,7 +82,8 @@ double DT8033NPs::getVoltageLevel(unsigned channel) {
     return std::stod(command("MON", "VSET", channel));
 }
 
-void DT8033NPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void DT8033NPs::setVoltageProtect(double maxvolt, unsigned channel,
+                                  bool critical) {
     setVoltageLevel(maxvolt, channel, critical);
 }
 
@@ -123,7 +126,8 @@ void DT8033NPs::waitRamp(unsigned channel) {
 }
 
 std::string DT8033NPs::command(const std::string& cmd, const std::string& par,
-                               unsigned channel, const std::string& value, bool critical) {
+                               unsigned channel, const std::string& value,
+                               bool critical) {
     // Build command
     std::string tosend = "$CMD:" + cmd;
     if (channel != 99) tosend += ",CH:" + std::to_string(channel);
