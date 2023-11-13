@@ -20,13 +20,13 @@ class PyIChiller : public IChiller {
 
     void init() override { PYBIND11_OVERLOAD_PURE(void, IChiller, init, ); }
 
-    void turnOn() override { PYBIND11_OVERLOAD_PURE(void, IChiller, turnOn, ); }
+    void turnOn(bool critical = true) override { PYBIND11_OVERLOAD_PURE(void, IChiller, turnOn, ); }
 
     void turnOff() override {
         PYBIND11_OVERLOAD_PURE(void, IChiller, turnOff, );
     }
 
-    void setTargetTemperature(float temp) override {
+    void setTargetTemperature(float temp, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IChiller, setTargetTemperature, temp);
     }
 

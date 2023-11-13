@@ -56,10 +56,10 @@ class PyIPowerSupply : public IPowerSupply {
     std::string identify() override {
         PYBIND11_OVERLOAD_PURE(std::string, IPowerSupply, identify, );
     }
-    void turnOn(unsigned channel = 0) override {
+    void turnOn(unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, turnOn, channel);
     }
-    void turnOnAll() override {
+    void turnOnAll(bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, turnOnAll, );
     }
     void turnOff(unsigned channel = 0) override {
@@ -72,18 +72,18 @@ class PyIPowerSupply : public IPowerSupply {
         PYBIND11_OVERLOAD_PURE(bool, IPowerSupply, isOn, channel);
     }
     void rampCurrentLevel(double cur, double rate,
-                          unsigned channel = 0) override {
+                          unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampCurrentLevel, cur, rate,
                                channel);
     }
-    void setCurrentLevel(double cur, unsigned channel = 0) override {
+    void setCurrentLevel(double cur, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setCurrentLevel, cur,
                                channel);
     }
     double getCurrentLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, getCurrentLevel, channel);
     }
-    void setCurrentProtect(double cur, unsigned channel = 0) override {
+    void setCurrentProtect(double cur, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setCurrentProtect, cur,
                                channel);
     }
@@ -95,18 +95,18 @@ class PyIPowerSupply : public IPowerSupply {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, measureCurrent, channel);
     }
     void rampVoltageLevel(double volt, double rate,
-                          unsigned channel = 0) override {
+                          unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampVoltageLevel, volt, rate,
                                channel);
     }
-    void setVoltageLevel(double volt, unsigned channel = 0) override {
+    void setVoltageLevel(double volt, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setVoltageLevel, volt,
                                channel);
     }
     double getVoltageLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, getVoltageLevel, channel);
     }
-    void setVoltageProtect(double volt, unsigned channel = 0) override {
+    void setVoltageProtect(double volt, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setVoltageProtect, volt,
                                channel);
     }
@@ -131,24 +131,24 @@ class PyPS : public PSBase {
         PYBIND11_OVERLOAD(std::string, PSBase, identify, );
     }
     void reset() override { PYBIND11_OVERLOAD(void, PSBase, reset, ); }
-    void turnOn(unsigned channel) override {
+    void turnOn(unsigned channel, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, turnOn, channel);
     }
     void turnOff(unsigned channel) override {
         PYBIND11_OVERLOAD(void, PSBase, turnOff, channel);
     }
     void rampCurrentLevel(double cur, double rate,
-                          unsigned channel = 0) override {
+                          unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampCurrentLevel, cur, rate,
                                channel);
     }
-    void setCurrentLevel(double cur, unsigned channel = 0) override {
+    void setCurrentLevel(double cur, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setCurrentLevel, cur, channel);
     }
     double getCurrentLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD(double, PSBase, getCurrentLevel, channel);
     }
-    void setCurrentProtect(double cur, unsigned channel = 0) override {
+    void setCurrentProtect(double cur, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setCurrentProtect, cur, channel);
     }
     double getCurrentProtect(unsigned channel = 0) override {
@@ -158,17 +158,17 @@ class PyPS : public PSBase {
         PYBIND11_OVERLOAD(double, PSBase, measureCurrent, channel);
     }
     void rampVoltageLevel(double volt, double rate,
-                          unsigned channel = 0) override {
+                          unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampVoltageLevel, volt, rate,
                                channel);
     }
-    void setVoltageLevel(double volt, unsigned channel = 0) override {
+    void setVoltageLevel(double volt, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setVoltageLevel, volt, channel);
     }
     double getVoltageLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD(double, PSBase, getVoltageLevel, channel);
     }
-    void setVoltageProtect(double volt, unsigned channel = 0) override {
+    void setVoltageProtect(double volt, unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setVoltageProtect, volt, channel);
     }
     double getVoltageProtect(unsigned channel = 0) override {
@@ -190,31 +190,31 @@ void register_ps(py::module &m) {
         .def("reset", &IPowerSupply::reset)
         .def("getListOfModels", &IPowerSupply::getListOfModels)
         .def("identify", &IPowerSupply::identify)
-        .def("turnOn", &IPowerSupply::turnOn, py::arg("channel") = 0)
-        .def("turnOnAll", &IPowerSupply::turnOnAll)
+        .def("turnOn", &IPowerSupply::turnOn, py::arg("channel") = 0, py::arg("critical") = true)
+        .def("turnOnAll", &IPowerSupply::turnOnAll, py::arg("critical") = true)
         .def("turnOff", &IPowerSupply::turnOff, py::arg("channel") = 0)
         .def("turnOffAll", &IPowerSupply::turnOffAll)
         .def("isOn", &IPowerSupply::isOn, py::arg("channel") = 0)
         .def("rampCurrentLevel", &IPowerSupply::rampCurrentLevel,
-             py::arg("current"), py::arg("rate"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("rate"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("setCurrentLevel", &IPowerSupply::setCurrentLevel,
-             py::arg("current"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("getCurrentLevel", &IPowerSupply::getCurrentLevel,
              py::arg("channel") = 0)
         .def("setCurrentProtect", &IPowerSupply::setCurrentProtect,
-             py::arg("current"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("getCurrentProtect", &IPowerSupply::getCurrentProtect,
              py::arg("channel") = 0)
         .def("measureCurrent", &IPowerSupply::measureCurrent,
              py::arg("channel") = 0)
         .def("rampVoltageLevel", &IPowerSupply::rampVoltageLevel,
-             py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("setVoltageLevel", &IPowerSupply::setVoltageLevel,
-             py::arg("voltage"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("getVoltageLevel", &IPowerSupply::getVoltageLevel,
              py::arg("channel") = 0)
         .def("setVoltageProtect", &IPowerSupply::setVoltageProtect,
-             py::arg("voltage"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("channel") = 0, py::arg("critical") = true)
         .def("getVoltageProtect", &IPowerSupply::getVoltageProtect,
              py::arg("channel") = 0)
         .def("measureVoltage", &IPowerSupply::measureVoltage,
