@@ -26,6 +26,16 @@ float IChiller::getRampRate() {
     return 0.0;
 }
 
+float IChiller::measurePressure() {
+    logger(logWARNING) << "measurePressure is not implemented in this chiller!";
+    return 0.0;
+}
+
+float IChiller::measureFlow() {
+    logger(logWARNING) << "measureFlow is not implemented in this chiller!";
+    return 0.0;
+}
+
 float IChiller::ctof(float t) { return (t * 9.0 / 5.0) + 32.0; }
 
 float IChiller::ftoc(float t) { return (t - 32.0) * 5.0 / 9.0; }

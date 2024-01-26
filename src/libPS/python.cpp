@@ -9,6 +9,7 @@
 #include "DT5471NPs.h"
 #include "DT5472NPs.h"
 #include "DT54xxPs.h"
+#include "DT8033NPs.h"
 #include "IPowerSupply.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
@@ -16,6 +17,7 @@
 #include "PowerSupplyRegistry.h"
 #include "RS_HMP2020.h"
 #include "RS_HMP4040.h"
+#include "RS_NGP804.h"
 #include "RigolDP832.h"
 #include "SCPIPs.h"
 #include "SorensenPs.h"
@@ -287,6 +289,10 @@ void register_ps(py::module &m) {
     py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
         .def(py::init<const std::string &>());
 
+    py::class_<DT8033NPs, PyPS<DT8033NPs>, IPowerSupply,
+               std::shared_ptr<DT8033NPs>>(m, "DT8033NPs")
+        .def(py::init<const std::string &>());
+
     py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply,
                std::shared_ptr<Keithley22XX>>(m, "Keithley22XX")
         .def(py::init<const std::string &>());
@@ -303,6 +309,9 @@ void register_ps(py::module &m) {
         .def(py::init<const std::string &>());
 
     py::class_<RS_HMP2020, SCPIPs, std::shared_ptr<RS_HMP2020>>(m, "RS_HMP2020")
+        .def(py::init<const std::string &>());
+
+    py::class_<RS_NGP804, SCPIPs, std::shared_ptr<RS_NGP804>>(m, "RS_NGP804")
         .def(py::init<const std::string &>());
 
     py::class_<RigolDP832, SCPIPs, std::shared_ptr<RigolDP832>>(m, "RigolDP832")
