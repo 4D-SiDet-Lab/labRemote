@@ -10,4 +10,4 @@
 REGISTER_POWERSUPPLY(TTIXXXSPPs)
 
 TTIXXXSPPs::TTIXXXSPPs(const std::string& name)
-    : TTIPs(name, {"TSX1820P"}, 1) {}
+    : TTIPs(name, {"TSX1820P", "CPX400SP"}, 1) {}
