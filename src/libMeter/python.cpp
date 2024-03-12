@@ -14,6 +14,7 @@
 #include "IMeter.h"
 #include "Keithley2000.h"
 #include "KeysightDAQ970A.h"
+#include "RigolDM30XX.h"
 
 namespace py = pybind11;
 
@@ -151,6 +152,20 @@ void register_meter(py::module& m) {
         .def("measureRES", static_cast<std::vector<double> (Keithley2000::*)(
                                const std::vector<unsigned>&, bool)>(
                                &Keithley2000::measureRES));
+
+    // RigolDM30XX
+    py::class_<RigolDM30XX, IMeter, std::shared_ptr<RigolDM30XX>>(m,
+                                                                  "RigolDM30XX")
+        .def(py::init<const std::string&>())
+        .def("ping", &RigolDM30XX::ping)
+        .def("identify", &RigolDM30XX::identify)
+        .def("reset", &RigolDM30XX::reset)
+        .def("measureDCV", static_cast<double (RigolDM30XX::*)(unsigned)>(
+                               &RigolDM30XX::measureDCV))
+        .def("measureDCI", static_cast<double (RigolDM30XX::*)(unsigned)>(
+                               &RigolDM30XX::measureDCI))
+        .def("measureRES", static_cast<double (RigolDM30XX::*)(unsigned, bool)>(
+                               &RigolDM30XX::measureRES));
 
     // KeysightDAQ970A
     py::class_<KeysightDAQ970A, IMeter, std::shared_ptr<KeysightDAQ970A>>
