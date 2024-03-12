@@ -53,6 +53,10 @@ class IChiller {
     virtual void setRampRate(float RR);
     //! Return the ramp rate that the chiller is set to in degree/minute
     virtual float getRampRate();
+    //! Return the current pressure of the chiller in PSI
+    virtual float measurePressure();
+    //! Return chiller flow in LPM
+    virtual float measureFlow();
     //! Set the target temperature of the chiller
     /**
      * \param temp The target temperature in Celsius

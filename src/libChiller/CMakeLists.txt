@@ -6,6 +6,7 @@ target_sources(Chiller
   HuberChiller.cpp
   SPSRC211.cpp
   PolySciLM.cpp
+  Julabo.cpp
   HuberComGate.cpp
   )
 target_link_libraries(Chiller PRIVATE Com Utils)

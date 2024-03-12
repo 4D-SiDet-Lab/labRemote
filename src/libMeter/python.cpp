@@ -9,11 +9,13 @@
 
 // labRemote
 #include "DMM6500.h"
+#include "Fluke45.h"
 #include "Fluke8842.h"
 #include "ICom.h"
 #include "IMeter.h"
 #include "Keithley2000.h"
 #include "KeysightDAQ970A.h"
+#include "RigolDM30XX.h"
 
 namespace py = pybind11;
 
@@ -152,6 +154,20 @@ void register_meter(py::module& m) {
                                const std::vector<unsigned>&, bool)>(
                                &Keithley2000::measureRES));
 
+    // RigolDM30XX
+    py::class_<RigolDM30XX, IMeter, std::shared_ptr<RigolDM30XX>>(m,
+                                                                  "RigolDM30XX")
+        .def(py::init<const std::string&>())
+        .def("ping", &RigolDM30XX::ping)
+        .def("identify", &RigolDM30XX::identify)
+        .def("reset", &RigolDM30XX::reset)
+        .def("measureDCV", static_cast<double (RigolDM30XX::*)(unsigned)>(
+                               &RigolDM30XX::measureDCV))
+        .def("measureDCI", static_cast<double (RigolDM30XX::*)(unsigned)>(
+                               &RigolDM30XX::measureDCI))
+        .def("measureRES", static_cast<double (RigolDM30XX::*)(unsigned, bool)>(
+                               &RigolDM30XX::measureRES));
+
     // KeysightDAQ970A
     py::class_<KeysightDAQ970A, IMeter, std::shared_ptr<KeysightDAQ970A>>
         daq970a(m, "KeysightDAQ970A");
@@ -194,6 +210,19 @@ void register_meter(py::module& m) {
         .value("Minimum", KeysightDAQ970A::Statistic::Minimum)
         .value("Maximum", KeysightDAQ970A::Statistic::Maximum)
         .value("PeakToPeak", KeysightDAQ970A::Statistic::PeakToPeak);
+
+    // Fluke45
+    py::class_<Fluke45, IMeter, std::shared_ptr<Fluke45>>(m, "Fluke45")
+        .def(py::init<const std::string&>())
+        .def("ping", &Fluke45::ping)
+        .def("identify", &Fluke45::identify)
+        .def("reset", &Fluke45::reset)
+        .def("measureDCV",
+             static_cast<double (Fluke45::*)(unsigned)>(&Fluke45::measureDCV))
+        .def("measureDCI",
+             static_cast<double (Fluke45::*)(unsigned)>(&Fluke45::measureDCI))
+        .def("measureRES", static_cast<double (Fluke45::*)(unsigned, bool)>(
+                               &Fluke45::measureRES));
 
     // Fluke8842
     py::class_<Fluke8842, IMeter, std::shared_ptr<Fluke8842>>(m, "Fluke8842")

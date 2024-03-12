@@ -10,4 +10,4 @@
 REGISTER_POWERSUPPLY(TTIXXXTPPs)
 
 TTIXXXTPPs::TTIXXXTPPs(const std::string& name)
-    : TTIPs(name, {"MX180TP", "QL355TP"}, 3) {}
+    : TTIPs(name, {"MX100TP", "MX180TP", "QL355TP"}, 3) {}

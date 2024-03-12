@@ -7,6 +7,7 @@ namespace py = pybind11;
 
 #include "HuberChiller.h"
 #include "IChiller.h"
+#include "Julabo.h"
 #include "PolySciLM.h"
 
 class PyIChiller : public IChiller {
@@ -53,6 +54,8 @@ void register_chiller(py::module& m) {
         .def("setTargetTemperature", &IChiller::setTargetTemperature)
         .def("getTargetTemperature", &IChiller::getTargetTemperature)
         .def("measureTemperature", &IChiller::measureTemperature)
+        .def("measurePressure", &IChiller::measurePressure)
+        .def("measureFlow", &IChiller::measureFlow)
         .def("getStatus", &IChiller::getStatus);
 
     py::class_<HuberChiller, IChiller, std::shared_ptr<HuberChiller>>(
@@ -65,6 +68,8 @@ void register_chiller(py::module& m) {
         .def("setTargetTemperature", &HuberChiller::setTargetTemperature)
         .def("getTargetTemperature", &HuberChiller::getTargetTemperature)
         .def("measureTemperature", &HuberChiller::measureTemperature)
+        .def("measurePressure", &HuberChiller::measurePressure)
+        .def("measureFlow", &HuberChiller::measureFlow)
         .def("getStatus", &HuberChiller::getStatus)
         .def("getFaultStatus", &HuberChiller::getFaultStatus);
 
@@ -80,4 +85,16 @@ void register_chiller(py::module& m) {
         .def("measureFlow", &PolySciLM::measureFlow)
         .def("getStatus", &PolySciLM::getStatus)
         .def("getFaultStatus", &PolySciLM::getFaultStatus);
+
+    py::class_<Julabo, IChiller, std::shared_ptr<Julabo>>(m, "Julabo")
+        .def(py::init<const std::string&>())
+        .def("init", &Julabo::init)
+        .def("turnOn", &Julabo::turnOn)
+        .def("turnOff", &Julabo::turnOff)
+        .def("setTargetTemperature", &Julabo::setTargetTemperature)
+        .def("getTargetTemperature", &Julabo::getTargetTemperature)
+        .def("measureTemperature", &Julabo::measureTemperature)
+        .def("measurePressure", &Julabo::measurePressure)
+        .def("measureFlow", &Julabo::measureFlow)
+        .def("getStatus", &Julabo::getStatus);
 }

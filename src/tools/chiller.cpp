@@ -31,6 +31,10 @@ void usage(char* argv[]) {
     std::cerr << " meas-temp        Get reading of current temperature in "
                  "degrees-Celsius"
               << std::endl;
+    std::cerr << " meas-pressure        Get reading of current pressure in PSI"
+              << std::endl;
+    std::cerr << " meas-flow        Get reading of current flow in LPM"
+              << std::endl;
     std::cerr << " turn-on          Turn on the chiller" << std::endl;
     std::cerr << " turn-off         Turn off the chiller" << std::endl;
     std::cerr << "List of options:" << std::endl;
@@ -171,6 +175,16 @@ int main(int argc, char* argv[]) {
         if (logIt::loglevel >= logDEBUG) std::cout << "Measured-temp: ";
         std::cout << chiller->measureTemperature();
         if (logIt::loglevel >= logDEBUG) std::cout << " deg-C";
+        std::cout << std::endl;
+    } else if (command == "meas-pressure") {
+        if (logIt::loglevel >= logDEBUG) std::cout << "Measured-pressure: ";
+        std::cout << chiller->measurePressure();
+        if (logIt::loglevel >= logDEBUG) std::cout << " PSI";
+        std::cout << std::endl;
+    } else if (command == "meas-flow") {
+        if (logIt::loglevel >= logDEBUG) std::cout << "Measured-flow: ";
+        std::cout << chiller->measureFlow();
+        if (logIt::loglevel >= logDEBUG) std::cout << " LPM";
         std::cout << std::endl;
     } else if (command == "turn-on") {
         logger(logDEBUG) << "Turning chiller ON";
