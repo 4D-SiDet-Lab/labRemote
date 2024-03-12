@@ -9,6 +9,7 @@
 
 // labRemote
 #include "DMM6500.h"
+#include "Fluke45.h"
 #include "Fluke8842.h"
 #include "ICom.h"
 #include "IMeter.h"
@@ -194,6 +195,19 @@ void register_meter(py::module& m) {
         .value("Minimum", KeysightDAQ970A::Statistic::Minimum)
         .value("Maximum", KeysightDAQ970A::Statistic::Maximum)
         .value("PeakToPeak", KeysightDAQ970A::Statistic::PeakToPeak);
+
+    // Fluke45
+    py::class_<Fluke45, IMeter, std::shared_ptr<Fluke45>>(m, "Fluke45")
+        .def(py::init<const std::string&>())
+        .def("ping", &Fluke45::ping)
+        .def("identify", &Fluke45::identify)
+        .def("reset", &Fluke45::reset)
+        .def("measureDCV",
+             static_cast<double (Fluke45::*)(unsigned)>(&Fluke45::measureDCV))
+        .def("measureDCI",
+             static_cast<double (Fluke45::*)(unsigned)>(&Fluke45::measureDCI))
+        .def("measureRES", static_cast<double (Fluke45::*)(unsigned, bool)>(
+                               &Fluke45::measureRES));
 
     // Fluke8842
     py::class_<Fluke8842, IMeter, std::shared_ptr<Fluke8842>>(m, "Fluke8842")
