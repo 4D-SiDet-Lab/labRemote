@@ -6,6 +6,7 @@ target_sources(Meter
   Keithley2000.cpp
   Keithley199.cpp
   Fluke8842.cpp
+  Fluke45.cpp
   HP3478A.cpp
   PM6680.cpp
   DMM6500.cpp
