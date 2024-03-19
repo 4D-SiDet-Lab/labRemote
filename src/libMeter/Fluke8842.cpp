@@ -26,7 +26,7 @@ std::string Fluke8842::identify() {
     if (idn == "+1.0071E+21") {
         // The version of this model at LBNL does not respond to the G8 command,
         // hence hardcode model here
-        logger(logINFO) << "In your specific model of power supply, G8 command "
+        logger(logINFO) << "In your specific model of meter, G8 command "
                            "does not work, by-passing it";
         // reset PS otherwise it gets stuck
         this->reset();
@@ -149,8 +149,8 @@ void Fluke8842::checkCompatibilityList() {
     std::vector<std::string> models = IMeter::getListOfModels();
 
     if (models.empty()) {
-        logger(logINFO) << "No model identifier implemented for this power "
-                           "supply. No check is performed.";
+        logger(logINFO) << "No model identifier implemented for this meter. "
+                           "No check is performed.";
         return;
     }
 
