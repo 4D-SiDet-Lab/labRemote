@@ -13,7 +13,7 @@ bool Fluke8842::ping(unsigned dev) {
     if (dev == 0) {
         logger(logDEBUG) << "ping the multimeter.....";
         result = this->sendreceive("G7");
-	logger(logDEBUG) <<"last error message in buffer :"<< result;
+        logger(logDEBUG) << "last error message in buffer :" << result;
     } else {
         throw std::runtime_error("Other channels not implemented! ");
     }
@@ -21,15 +21,16 @@ bool Fluke8842::ping(unsigned dev) {
 }
 
 std::string Fluke8842::identify() {
-    std::string idn = this->sendreceive("G8");      
+    std::string idn = this->sendreceive("G8");
 
-    if (idn == "+1.0071E+21"){
-      // The version of this model at LBNL does not respond to the G8 command, hence hardcode model here
-      logger(logINFO) << "In your specific model of power supply, G8 command does not work, by-passing it" ;    
-      //reset PS otherwise it gets stuck
-      this->reset();
-      idn = "FLUKE,8842A";
-      
+    if (idn == "+1.0071E+21") {
+        // The version of this model at LBNL does not respond to the G8 command,
+        // hence hardcode model here
+        logger(logINFO) << "In your specific model of power supply, G8 command "
+                           "does not work, by-passing it";
+        // reset PS otherwise it gets stuck
+        this->reset();
+        idn = "FLUKE,8842A";
     }
 
     return idn;
@@ -142,37 +143,38 @@ void Fluke8842::SetMode(enum FlukeMode mode) {
 }
 
 void Fluke8842::checkCompatibilityList() {
-
     std::string idn = identify();
 
     // get list of models
     std::vector<std::string> models = IMeter::getListOfModels();
 
     if (models.empty()) {
-      logger(logINFO) << "No model identifier implemented for this power "
-                           "supply. No check is performed.";       
-      return;
+        logger(logINFO) << "No model identifier implemented for this power "
+                           "supply. No check is performed.";
+        return;
     }
 
-   
-    std::string idn_lower=idn;
-    std::transform(idn_lower.begin(), idn_lower.end(), idn_lower.begin(), [](unsigned char c){ return std::tolower(c); });
-    
+    std::string idn_lower = idn;
+    std::transform(idn_lower.begin(), idn_lower.end(), idn_lower.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+
     std::size_t pos = idn_lower.find("fluke");
-    if (pos == std::string::npos){
-      logger(logERROR) << "Not a fluke meter: " << idn;
-      throw std::runtime_error("Not a fluke meter: " + idn);
+    if (pos == std::string::npos) {
+        logger(logERROR) << "Not a fluke meter: " << idn;
+        throw std::runtime_error("Not a fluke meter: " + idn);
     }
     std::string brand = idn_lower.substr(pos, 5);
-    std::string type = idn_lower.substr(pos+6, 4);
-    
-    for (const std::string& model : models) {
-      std::string model_lower=model;
-      std::transform(model_lower.begin(), model_lower.end(), model_lower.begin(), [](unsigned char c){ return std::tolower(c); });
+    std::string type = idn_lower.substr(pos + 6, 4);
 
-      if (model_lower.find(brand) != std::string::npos  &&
-	  model_lower.find(type) != std::string::npos )
-	return;
+    for (const std::string& model : models) {
+        std::string model_lower = model;
+        std::transform(model_lower.begin(), model_lower.end(),
+                       model_lower.begin(),
+                       [](unsigned char c) { return std::tolower(c); });
+
+        if (model_lower.find(brand) != std::string::npos &&
+            model_lower.find(type) != std::string::npos)
+            return;
     }
 
     logger(logERROR) << "Unknown meter: " << idn;
