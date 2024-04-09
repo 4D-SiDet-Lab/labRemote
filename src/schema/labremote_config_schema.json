@@ -84,6 +84,15 @@
                     },
                     "required": ["protocol", "port", "termination"],
                     "additionalProperties": false
+                },
+                {
+                    "properties": {
+                        "protocol": { "const": "LXICom" },
+                        "port": { "type": "integer" },
+                        "host": { "type": "string" }
+                    },
+                    "required": ["protocol", "port", "host"],
+                    "additionalProperties": false
                 }
             ]
         },
