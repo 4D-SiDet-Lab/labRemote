@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <iomanip>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -83,6 +84,11 @@ static inline std::string to_string_with_precision(const T a_value,
     std::ostringstream out;
     out << std::setprecision(n) << a_value;
     return out.str();
+}
+
+static inline std::string trim_last_char(std::string str) {
+    str.pop_back();
+    return str;
 }
 
 };  // namespace utils

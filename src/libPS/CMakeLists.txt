@@ -16,6 +16,8 @@ target_sources(PS
   DT5471NPs.cpp
   DT5472NPs.cpp
   DT8033NPs.cpp
+  IsegPs.cpp
+  IsegSHR20xxPs.cpp
   SorensenPs.cpp
   RigolDP832.cpp
   Keithley24XX.cpp

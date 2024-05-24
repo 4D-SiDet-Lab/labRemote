@@ -1,6 +1,8 @@
 #ifndef OUTOFRANGEEXCEPTION_H
 #define OUTOFRANGEEXCEPTION_H
 
+#include <stdint.h>
+
 #include <iostream>
 
 #include "ComException.h"

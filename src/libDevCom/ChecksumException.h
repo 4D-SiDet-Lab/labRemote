@@ -1,6 +1,8 @@
 #ifndef CHECKSUMEXCEPTION_H
 #define CHECKSUMEXCEPTION_H
 
+#include <stdint.h>
+
 #include <iostream>
 
 #include "ComException.h"

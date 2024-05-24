@@ -48,11 +48,6 @@ class DT8033NPs : public IPowerSupply {
     };
 
     /**
-     * Polarity of the power supply output
-     */
-    enum Polarity { Positive, Negative };
-
-    /**
      * Range of the current monitor
      */
     enum IMonRange { High, Low };
@@ -195,7 +190,7 @@ class DT8033NPs : public IPowerSupply {
      *
      * @return polarity of the channel
      */
-    Polarity polarity(unsigned channel = 1);
+    IPowerSupply::Polarity polarity(unsigned channel = 1);
 
     /**
      * Set the current monitoring range
@@ -256,7 +251,7 @@ class DT8033NPs : public IPowerSupply {
 
     //! \brief Specify whether power supply outputs a negative voltage (N vs P
     //! model)
-    Polarity m_output = Polarity::Negative;
+    IPowerSupply::Polarity m_output = IPowerSupply::Polarity::Negative;
 };
 
 #endif  // DT8033NPS_H

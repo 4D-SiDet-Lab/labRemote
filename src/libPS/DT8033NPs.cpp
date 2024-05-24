@@ -96,12 +96,12 @@ uint16_t DT8033NPs::status(unsigned channel) {
     return std::stoi(command("MON", "STAT", channel)) & 0xFFFF;
 }
 
-DT8033NPs::Polarity DT8033NPs::polarity(unsigned channel) {
+IPowerSupply::Polarity DT8033NPs::polarity(unsigned channel) {
     std::string polstr = command("MON", "POLARITY", channel);
     if (polstr == "-")
-        return Polarity::Negative;
+        return IPowerSupply::Polarity::Negative;
     else
-        return Polarity::Positive;
+        return IPowerSupply::Polarity::Positive;
 }
 
 void DT8033NPs::setIMonRange(IMonRange range, unsigned channel) {
@@ -162,11 +162,11 @@ std::string DT8033NPs::command(const std::string& cmd, const std::string& par,
 }
 
 double DT8033NPs::checkPolarity(double input) {
-    if (m_output == Polarity::Negative && input > 0)
+    if (m_output == IPowerSupply::Polarity::Negative && input > 0)
         throw std::runtime_error(
             "Specified positive output value for a power supply that only "
             "supports negative output.");
-    if (m_output == Polarity::Positive && input < 0)
+    if (m_output == IPowerSupply::Polarity::Positive && input < 0)
         throw std::runtime_error(
             "Specified negative output value for a power supply that only "
             "supports positive output.");
