@@ -2,6 +2,7 @@
 #define IPOWERSUPPLY_H
 
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 #include <string>
 
 #include "ICom.h"
@@ -221,6 +222,21 @@ class IPowerSupply {
     virtual double measureVoltage(unsigned channel = 0) = 0;
 
     /** @} */
+
+    /** An exception to be thrown when an operation is executed which
+     * would trigger a polarity change while to power supply is turned on.
+     * Implemented in order for application to explicitly catch these types
+     * of errors and implement fault handling.
+     */
+    struct polarity_error : public std::runtime_error {
+        polarity_error(std::string const& what = "")
+            : std::runtime_error(what) {}
+    };
+
+    /**
+     * Polarity of the power supply output
+     */
+    enum class Polarity : int { Positive, Negative };
 
  protected:
     /** Communication */

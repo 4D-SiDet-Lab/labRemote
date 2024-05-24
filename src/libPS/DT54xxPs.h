@@ -49,11 +49,6 @@ class DT54xxPs : public IPowerSupply {
     };
 
     /**
-     * Polarity of the power supply output
-     */
-    enum Polarity { Positive, Negative };
-
-    /**
      * Range of the current monitor
      */
     enum IMonRange { High, Low };
@@ -69,7 +64,8 @@ class DT54xxPs : public IPowerSupply {
      */
     DT54xxPs(const std::string& name,
              const std::vector<std::string>& models = {},
-             Polarity output = Polarity::Positive, double imaxl = 105e-6);
+             IPowerSupply::Polarity output = IPowerSupply::Polarity::Positive,
+             double imaxl = 105e-6);
     ~DT54xxPs() = default;
 
     /** \name Communication
@@ -198,7 +194,7 @@ class DT54xxPs : public IPowerSupply {
      *
      * @return polarity of the channel
      */
-    Polarity polarity(unsigned channel = 1);
+    IPowerSupply::Polarity polarity(unsigned channel = 1);
 
     /**
      * Set the current monitoring range
@@ -271,7 +267,7 @@ class DT54xxPs : public IPowerSupply {
 
     //! \brief Specify whether power supply outputs a negative voltage (N vs P
     //! model)
-    Polarity m_output = Polarity::Positive;
+    IPowerSupply::Polarity m_output = IPowerSupply::Polarity::Positive;
 
     //! \brief Specify maximum current [A] for low IMon range
     double m_imaxl = 105e-6;

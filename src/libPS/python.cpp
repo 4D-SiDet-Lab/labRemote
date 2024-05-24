@@ -11,6 +11,8 @@
 #include "DT54xxPs.h"
 #include "DT8033NPs.h"
 #include "IPowerSupply.h"
+#include "IsegPs.h"
+#include "IsegSHR20xxPs.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
 #include "PowerSupplyChannel.h"
@@ -254,7 +256,7 @@ void register_ps(py::module &m) {
 
     py_DT54xxPs
         .def(py::init<const std::string &, const std::vector<std::string> &,
-                      DT54xxPs::Polarity, double>())
+                      IPowerSupply::Polarity, double>())
         .def("status", &DT54xxPs::status)
         .def("polarity", &DT54xxPs::polarity)
         .def("setIMonRange", &DT54xxPs::setIMonRange)
@@ -276,8 +278,8 @@ void register_ps(py::module &m) {
         .value("CalError", DT54xxPs::Status::CalError);
 
     py::enum_<DT54xxPs::Polarity>(py_DT54xxPs, "Polarity")
-        .value("Positive", DT54xxPs::Polarity::Positive)
-        .value("Negative", DT54xxPs::Polarity::Negative);
+        .value("Positive", IPowerSupply::Polarity::Positive)
+        .value("Negative", IPowerSupply::Polarity::Negative);
 
     py::enum_<DT54xxPs::IMonRange>(py_DT54xxPs, "IMonRange")
         .value("High", DT54xxPs::IMonRange::High)
@@ -291,6 +293,17 @@ void register_ps(py::module &m) {
 
     py::class_<DT8033NPs, PyPS<DT8033NPs>, IPowerSupply,
                std::shared_ptr<DT8033NPs>>(m, "DT8033NPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<IsegPs, PyPS<IsegPs>, IPowerSupply, std::shared_ptr<IsegPs>>(
+        m, "IsegPs")
+        .def(py::init<const std::string &, std::vector<std::string> &,
+                      unsigned>(),
+             py::arg("name"), py::arg("models") = py::list(),
+             py::arg("maxChannels") = 0);
+
+    py::class_<IsegSHR20xxPs, IsegPs, std::shared_ptr<IsegSHR20xxPs>>(
+        m, "IsegSHR20xxPs")
         .def(py::init<const std::string &>());
 
     py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply,

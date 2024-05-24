@@ -12,8 +12,8 @@
 REGISTER_POWERSUPPLY(DT54xxPs)
 
 DT54xxPs::DT54xxPs(const std::string& name,
-                   const std::vector<std::string>& models, Polarity output,
-                   double imaxl)
+                   const std::vector<std::string>& models,
+                   IPowerSupply::Polarity output, double imaxl)
     : IPowerSupply(name, models), m_output(output), m_imaxl(imaxl) {}
 
 void DT54xxPs::reset() {
@@ -38,7 +38,7 @@ bool DT54xxPs::ping() {
 void DT54xxPs::checkCompatibilityList() {
     IPowerSupply::checkCompatibilityList();
 
-    Polarity pol = polarity();
+    IPowerSupply::Polarity pol = polarity();
     if (pol != m_output) throw std::runtime_error("Wrong polarity detected");
 }
 
@@ -160,16 +160,16 @@ uint16_t DT54xxPs::status(unsigned channel) {
     return std::stoi(command("MON", "STAT")) & 0xFFFF;
 }
 
-DT54xxPs::Polarity DT54xxPs::polarity(unsigned channel) {
+IPowerSupply::Polarity DT54xxPs::polarity(unsigned channel) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
     std::string polstr = command("MON", "POLARITY");
     if (polstr == "-")
-        return Polarity::Negative;
+        return IPowerSupply::Polarity::Negative;
     else
-        return Polarity::Positive;
+        return IPowerSupply::Polarity::Positive;
 }
 
 void DT54xxPs::setIMonRange(IMonRange range, unsigned channel) {
@@ -239,11 +239,11 @@ std::string DT54xxPs::command(const std::string& cmd, const std::string& par,
 }
 
 double DT54xxPs::checkPolarity(double input) {
-    if (m_output == Polarity::Negative && input > 0)
+    if (m_output == IPowerSupply::Polarity::Negative && input > 0)
         throw std::runtime_error(
             "Specified positive output value for a power supply that only "
             "supports negative output.");
-    if (m_output == Polarity::Positive && input < 0)
+    if (m_output == IPowerSupply::Polarity::Positive && input < 0)
         throw std::runtime_error(
             "Specified negative output value for a power supply that only "
             "supports positive output.");
@@ -252,5 +252,5 @@ double DT54xxPs::checkPolarity(double input) {
 }
 
 double DT54xxPs::convertPolarity(double value) {
-    return (m_output == Polarity::Negative) ? -value : value;
+    return (m_output == IPowerSupply::Polarity::Negative) ? -value : value;
 }
