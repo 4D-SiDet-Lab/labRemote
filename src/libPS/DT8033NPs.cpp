@@ -13,7 +13,7 @@
 REGISTER_POWERSUPPLY(DT8033NPs)
 
 DT8033NPs::DT8033NPs(const std::string& name)
-    : IPowerSupply(name, {"DT8033"}) {}
+    : IPowerSupply(name, {"DT8033", "DT8032B"}) {}
 
 void DT8033NPs::reset() {
     command("SET", "OFF");
