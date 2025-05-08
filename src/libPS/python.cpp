@@ -9,6 +9,9 @@
 #include "DT5471NPs.h"
 #include "DT5472NPs.h"
 #include "DT54xxPs.h"
+#include "DT803xPs.h"
+#include "DT8032Ps.h"
+#include "DT8032NPs.h"
 #include "DT8033NPs.h"
 #include "IPowerSupply.h"
 #include "IsegPs.h"
@@ -289,6 +292,18 @@ void register_ps(py::module &m) {
         .def(py::init<const std::string &>());
 
     py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT803xPs, PyPS<DT803xPs>, IPowerSupply,
+               std::shared_ptr<DT803xPs>>(m, "DT803xPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT8032Ps, PyPS<DT8032Ps>, IPowerSupply,
+               std::shared_ptr<DT8032Ps>>(m, "DT8032Ps")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT8032NPs, PyPS<DT8032NPs>, IPowerSupply,
+               std::shared_ptr<DT8032NPs>>(m, "DT8032NPs")
         .def(py::init<const std::string &>());
 
     py::class_<DT8033NPs, PyPS<DT8033NPs>, IPowerSupply,
