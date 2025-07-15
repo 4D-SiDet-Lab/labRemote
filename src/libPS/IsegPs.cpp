@@ -33,11 +33,11 @@ std::string IsegPs::identify() {
     return idn;
 }
 
-void IsegPs::turnOn(unsigned channel) { send(":VOLT ON,", channel); }
+void IsegPs::turnOn(unsigned channel, bool critical) { send(":VOLT ON,", channel); }
 
 void IsegPs::turnOff(unsigned channel) { send(":VOLT OFF,", channel); }
 
-void IsegPs::setCurrentLevel(double cur, unsigned channel) {
+void IsegPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
     send(":CURR " + std::to_string(cur) + ",", channel);
 }
 
@@ -46,7 +46,7 @@ double IsegPs::getCurrentLevel(unsigned channel) {
     return std::stod(utils::trim_last_char(recv));  // remove the A from the end
 }
 
-void IsegPs::setCurrentProtect(double maxcur, unsigned channel) {
+void IsegPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
     logger(logWARNING) << "setCurrentProtect() not implemented for this PS. "
                           "Manual adjustment at PS required.";
 }
@@ -61,7 +61,7 @@ double IsegPs::measureCurrent(unsigned channel) {
     return std::stod(utils::trim_last_char(recv));  // remove the A from the end
 }
 
-void IsegPs::setVoltageLevel(double volt, unsigned channel) {
+void IsegPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     auto channelOn = isOn(channel);
     auto PSPolarity = getPolarity(channel);  // the current polarity set
     auto ReqPolarityPos =
@@ -98,7 +98,7 @@ double IsegPs::getVoltageLevel(unsigned channel) {
     return std::stod(utils::trim_last_char(recv));  // remove the V from the end
 }
 
-void IsegPs::setVoltageProtect(double maxvolt, unsigned channel) {
+void IsegPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
     logger(logWARNING) << "setVoltageProtect() not implemented for this PS. "
                           "Manual adjustment at PS required.";
 }

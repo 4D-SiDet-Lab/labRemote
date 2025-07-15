@@ -58,12 +58,12 @@ void DT803xPs::checkCompatibilityList() {
     }
 }
 
-void DT803xPs::turnOn(unsigned channel) {
+void DT803xPs::turnOn(unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command(channel, "SET", "PW", "ON");
+    command(channel, "SET", "PW", "ON", critical);
     waitRamp(channel);
 }
 
@@ -191,7 +191,7 @@ void DT803xPs::rampVoltageLevel(double volt, double rate, unsigned channel) {
     waitRamp(channel);
 }
 
-void DT803xPs::setCurrentLevel(double cur, unsigned channel) {
+void DT803xPs::setCurrentLevel(double cur, unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -200,12 +200,12 @@ void DT803xPs::setCurrentLevel(double cur, unsigned channel) {
 
     // Set the optimal range for the requested maximum current
     if (cur < m_imaxl) {  // set low range for small currents
-        setIMonRange(IMonRange::Low, channel);
+        setIMonRange(IMonRange::Low, channel, critical);
     } else {  // use high range for large currents
-        setIMonRange(IMonRange::High, channel);
+        setIMonRange(IMonRange::High, channel, critical);
     }
     // Set the maximum current
-    command(channel, "SET", "ISET", std::to_string(cur * 1e6));
+    command(channel, "SET", "ISET", std::to_string(cur * 1e6), critical);
 }
 
 double DT803xPs::getCurrentLevel(unsigned channel) {
@@ -235,12 +235,12 @@ std::vector<double> DT803xPs::getCurrentLevelAll() {
     return output;
 }
 
-void DT803xPs::setCurrentProtect(double maxcur, unsigned channel) {
+void DT803xPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    setCurrentLevel(convertPolarity(maxcur), channel);
+    setCurrentLevel(convertPolarity(maxcur), channel, critical);
 }
 
 double DT803xPs::getCurrentProtect(unsigned channel) {
@@ -278,12 +278,12 @@ std::vector<double> DT803xPs::measureCurrentAll() {
     return output;
 }
 
-void DT803xPs::setVoltageLevel(double volt, unsigned channel) {
+void DT803xPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command(channel, "SET", "VSET", std::to_string(checkPolarity(volt)));
+    command(channel, "SET", "VSET", std::to_string(checkPolarity(volt)), critical);
     waitRamp(channel);
 }
 
@@ -314,12 +314,12 @@ std::vector<double> DT803xPs::getVoltageLevelAll() {
     return output;
 }
 
-void DT803xPs::setVoltageProtect(double maxvolt, unsigned channel) {
+void DT803xPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    setVoltageLevel(convertPolarity(maxvolt), channel);
+    setVoltageLevel(convertPolarity(maxvolt), channel, critical);
 }
 
 double DT803xPs::getVoltageProtect(unsigned channel) {
@@ -392,13 +392,13 @@ DT803xPs::Polarity DT803xPs::polarity(unsigned channel) {
         return Polarity::Positive;
 }
 
-void DT803xPs::setIMonRange(IMonRange range, unsigned channel) {
+void DT803xPs::setIMonRange(IMonRange range, unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
     command(channel, "SET", "IMRANGE",
-            (range == IMonRange::Low) ? "LOW" : "HIGH");
+            (range == IMonRange::Low) ? "LOW" : "HIGH", critical);
 }
 
 DT803xPs::IMonRange DT803xPs::getIMonRange(unsigned channel) {
@@ -424,13 +424,13 @@ void DT803xPs::waitRamp(unsigned channel) {
 }
 
 std::string DT803xPs::command(const std::string& cmd, const std::string& par,
-                                const std::string& value) {
-    return command(999, cmd, par, value);
+                                const std::string& value, bool critical) {
+    return command(999, cmd, par, value, critical);
 }
 
 std::string DT803xPs::command(unsigned channel, const std::string& cmd,
                                 const std::string& par,
-                                const std::string& value) {
+                                const std::string& value, bool critical) {
     // Build command
     std::string tosend = "$CMD:" + cmd;  //+ ",PAR:" + par;
     if ((m_maxChannels > 1) && (channel != 999) && (channel <= m_maxChannels)) {
@@ -446,7 +446,7 @@ std::string DT803xPs::command(unsigned channel, const std::string& cmd,
 
     // Send command and receive response
     ScopeLock lock(m_com);
-    std::string resp = m_com->sendreceive(tosend);
+    std::string resp = m_com->sendreceive(tosend, critical);
     /*
         // if LXICom in multiapp mode, sleep for 1sec
         std::shared_ptr<LXICom> lxi_com =

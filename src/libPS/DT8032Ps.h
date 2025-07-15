@@ -3,11 +3,10 @@
 
 #include "DT803xPs.h"
 
-//! \brief Implementation for the CAEN DT5472N power supplies
+//! \brief Base implementation for the CAEN DT8033NPs power supplies
 /**
- * [Reference](https://www.caen.it/products/dt5472/)
  *
- * Note: This is the negative output voltage variation.
+ * [Programming Manual](https://www.caen.it/products/dt8032/)
  */
 class DT8032Ps : public DT803xPs {
  public:
