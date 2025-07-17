@@ -275,9 +275,9 @@ class DT803xPs : public IPowerSupply {
      * @return The returned VAL value.
      */
     std::string command(const std::string& cmd, const std::string& par,
-                        const std::string& value = "", bool critical = true);
+                        const std::string& value = "", bool critical = false);
     std::string command(unsigned channel, const std::string& cmd,
-                        const std::string& par, const std::string& value = "", bool critical = true);
+                        const std::string& par, const std::string& value = "", bool critical = false);
 
     //! \brief Check that the input (voltage or current) has the right sign and
     //! convert to absolute
