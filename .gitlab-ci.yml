@@ -62,7 +62,7 @@ check_format:
     entrypoint: [""]
   stage: check
   script:
-    - run-clang-format --version
+    - clang-format --version
     - run-clang-format -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
 
 check_json:
