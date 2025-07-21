@@ -15,9 +15,9 @@ REGISTER_POWERSUPPLY(DT803xPs)
 #include <thread>
 
 DT803xPs::DT803xPs(const std::string& name,
-                       const std::vector<std::string>& models, Polarity output,
-                       bool configurablePolarity, double imaxl,
-                       unsigned maxChannels)
+                   const std::vector<std::string>& models, Polarity output,
+                   bool configurablePolarity, double imaxl,
+                   unsigned maxChannels)
     : IPowerSupply(name, models),
       m_output(output),
       m_configPolarity(configurablePolarity),
@@ -235,7 +235,8 @@ std::vector<double> DT803xPs::getCurrentLevelAll() {
     return output;
 }
 
-void DT803xPs::setCurrentProtect(double maxcur, unsigned channel, bool critical) {
+void DT803xPs::setCurrentProtect(double maxcur, unsigned channel,
+                                 bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -283,7 +284,8 @@ void DT803xPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    command(channel, "SET", "VSET", std::to_string(checkPolarity(volt)), critical);
+    command(channel, "SET", "VSET", std::to_string(checkPolarity(volt)),
+            critical);
     waitRamp(channel);
 }
 
@@ -314,7 +316,8 @@ std::vector<double> DT803xPs::getVoltageLevelAll() {
     return output;
 }
 
-void DT803xPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void DT803xPs::setVoltageProtect(double maxvolt, unsigned channel,
+                                 bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -424,13 +427,13 @@ void DT803xPs::waitRamp(unsigned channel) {
 }
 
 std::string DT803xPs::command(const std::string& cmd, const std::string& par,
-                                const std::string& value, bool critical) {
+                              const std::string& value, bool critical) {
     return command(999, cmd, par, value, critical);
 }
 
 std::string DT803xPs::command(unsigned channel, const std::string& cmd,
-                                const std::string& par,
-                                const std::string& value, bool critical) {
+                              const std::string& par, const std::string& value,
+                              bool critical) {
     // Build command
     std::string tosend = "$CMD:" + cmd;  //+ ",PAR:" + par;
     if ((m_maxChannels > 1) && (channel != 999) && (channel <= m_maxChannels)) {
@@ -473,8 +476,10 @@ std::string DT803xPs::command(unsigned channel, const std::string& cmd,
         } else if (token.substr(0, seppos) ==
                    "#CMD") {  // This is the value part!
             cmdvalue = token.substr(seppos + 1);
-        } else if (token.substr(0, seppos) == "#LOC"){
-            throw std::runtime_error("DTxxxxET: Power supply is in 'LOCAL' mode only, change to 'REMOTE' to use this library");
+        } else if (token.substr(0, seppos) == "#LOC") {
+            throw std::runtime_error(
+                "DTxxxxET: Power supply is in 'LOCAL' mode only, change to "
+                "'REMOTE' to use this library");
         }
     }
 

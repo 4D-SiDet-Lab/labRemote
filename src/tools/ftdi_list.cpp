@@ -57,7 +57,7 @@ int main(int argc, char* argv[]) {
                           << std::endl;
                 return 1;
         }  // switch
-    }      // while
+    }  // while
 
     if ((argc - optind) > 1) {
         logger(logERROR) << "Too many position arguments provided";

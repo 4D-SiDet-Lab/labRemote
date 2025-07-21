@@ -169,9 +169,7 @@ class MPSSEChip {
         std::make_pair(0x0403, 0x6014)};
 
     struct mpsse_context* m_mpsse;
-    struct mpsse_context* mpsse_ctx() {
-        return m_mpsse;
-    }
+    struct mpsse_context* mpsse_ctx() { return m_mpsse; }
 
     Protocol m_protocol;
     Speed m_speed;

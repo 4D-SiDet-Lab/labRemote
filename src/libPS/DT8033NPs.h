@@ -9,9 +9,9 @@
  * [Programming Manual](https://www.caen.it/products/dt8033/)
  */
 class DT8033NPs : public DT803xPs {
-    public:
-       DT8033NPs(const std::string& name);
-       ~DT8033NPs() = default;
-   };
+ public:
+    DT8033NPs(const std::string& name);
+    ~DT8033NPs() = default;
+};
 
 #endif  // DT8033NPS_H

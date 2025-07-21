@@ -33,7 +33,9 @@ std::string IsegPs::identify() {
     return idn;
 }
 
-void IsegPs::turnOn(unsigned channel, bool critical) { send(":VOLT ON,", channel); }
+void IsegPs::turnOn(unsigned channel, bool critical) {
+    send(":VOLT ON,", channel);
+}
 
 void IsegPs::turnOff(unsigned channel) { send(":VOLT OFF,", channel); }
 
@@ -98,7 +100,8 @@ double IsegPs::getVoltageLevel(unsigned channel) {
     return std::stod(utils::trim_last_char(recv));  // remove the V from the end
 }
 
-void IsegPs::setVoltageProtect(double maxvolt, unsigned channel, bool critical) {
+void IsegPs::setVoltageProtect(double maxvolt, unsigned channel,
+                               bool critical) {
     logger(logWARNING) << "setVoltageProtect() not implemented for this PS. "
                           "Manual adjustment at PS required.";
 }

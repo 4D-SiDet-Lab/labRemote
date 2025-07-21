@@ -20,7 +20,9 @@ class PyIChiller : public IChiller {
 
     void init() override { PYBIND11_OVERLOAD_PURE(void, IChiller, init, ); }
 
-    void turnOn(bool critical = true) override { PYBIND11_OVERLOAD_PURE(void, IChiller, turnOn, ); }
+    void turnOn(bool critical = true) override {
+        PYBIND11_OVERLOAD_PURE(void, IChiller, turnOn, );
+    }
 
     void turnOff() override {
         PYBIND11_OVERLOAD_PURE(void, IChiller, turnOff, );

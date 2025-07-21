@@ -18,10 +18,12 @@ void register_equipconf(py::module &m) {
         .def(py::init<>())
         .def(py::init<const std::string &>())
         .def(py::init<const nl::json &>())
-        .def("setHardwareConfig", (void (EquipConf::*)(const std::string &)) &
-                                      EquipConf::setHardwareConfig)
-        .def("setHardwareConfig", (void (EquipConf::*)(const nl::json &)) &
-                                      EquipConf::setHardwareConfig)
+        .def("setHardwareConfig",
+             (void (EquipConf::*)(
+                 const std::string &))&EquipConf::setHardwareConfig)
+        .def("setHardwareConfig",
+             (void (EquipConf::*)(
+                 const nl::json &))&EquipConf::setHardwareConfig)
         .def("getDeviceConf", &EquipConf::getDeviceConf)
         .def("getChannelConf", &EquipConf::getChannelConf)
         .def("getPowerSupply", &EquipConf::getPowerSupply)
@@ -34,10 +36,11 @@ void register_equipconf(py::module &m) {
         .def(py::init<const std::string &>())
         .def(py::init<const nl::json &>())
         .def("setHardwareConfig",
-             (void (DataSinkConf::*)(const std::string &)) &
-                 DataSinkConf::setHardwareConfig)
-        .def("setHardwareConfig", (void (DataSinkConf::*)(const nl::json &)) &
-                                      DataSinkConf::setHardwareConfig)
+             (void (DataSinkConf::*)(
+                 const std::string &))&DataSinkConf::setHardwareConfig)
+        .def("setHardwareConfig",
+             (void (DataSinkConf::*)(
+                 const nl::json &))&DataSinkConf::setHardwareConfig)
         .def("getDataSinkConf", &DataSinkConf::getDataSinkConf)
         .def("getDataSink", &DataSinkConf::getDataSink)
         .def("getDataStreamConf", &DataSinkConf::getDataStreamConf)

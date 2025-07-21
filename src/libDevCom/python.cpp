@@ -653,44 +653,46 @@ void register_devcom(py::module& m) {
                std::shared_ptr<DeviceCom>>(m, "DeviceCom")
         .def(py::init<>())
         .def("write_reg32",
-             (void (DeviceCom::*)(uint32_t address, uint32_t data)) &
-                 DeviceCom::write_reg32)
-        .def("write_reg16",
-             (void (DeviceCom::*)(uint32_t address, uint16_t data)) &
-                 DeviceCom::write_reg16)
-        .def("write_reg8",
-             (void (DeviceCom::*)(uint32_t address, uint8_t data)) &
-                 DeviceCom::write_reg8)
-        .def("write_reg32",
-             (void (DeviceCom::*)(uint32_t data)) & DeviceCom::write_reg32)
-        .def("write_reg16",
-             (void (DeviceCom::*)(uint16_t data)) & DeviceCom::write_reg16)
-        .def("write_reg8",
-             (void (DeviceCom::*)(uint8_t data)) & DeviceCom::write_reg8)
-        .def("write_block",
              (void (DeviceCom::*)(uint32_t address,
-                                  const std::vector<uint8_t>& data)) &
-                 DeviceCom::write_block)
+                                  uint32_t data))&DeviceCom::write_reg32)
+        .def("write_reg16",
+             (void (DeviceCom::*)(uint32_t address,
+                                  uint16_t data))&DeviceCom::write_reg16)
+        .def("write_reg8",
+             (void (DeviceCom::*)(uint32_t address,
+                                  uint8_t data))&DeviceCom::write_reg8)
+        .def("write_reg32",
+             (void (DeviceCom::*)(uint32_t data))&DeviceCom::write_reg32)
+        .def("write_reg16",
+             (void (DeviceCom::*)(uint16_t data))&DeviceCom::write_reg16)
+        .def("write_reg8",
+             (void (DeviceCom::*)(uint8_t data))&DeviceCom::write_reg8)
         .def("write_block",
-             (void (DeviceCom::*)(const std::vector<uint8_t>& data)) &
-                 DeviceCom::write_block)
+             (void (DeviceCom::*)(
+                 uint32_t address,
+                 const std::vector<uint8_t>& data))&DeviceCom::write_block)
+        .def("write_block",
+             (void (DeviceCom::*)(
+                 const std::vector<uint8_t>& data))&DeviceCom::write_block)
         .def("read_reg32",
-             (uint32_t(DeviceCom::*)(uint32_t address)) & DeviceCom::read_reg32)
+             (uint32_t (DeviceCom::*)(uint32_t address))&DeviceCom::read_reg32)
         .def("read_reg24",
-             (uint32_t(DeviceCom::*)(uint32_t address)) & DeviceCom::read_reg24)
+             (uint32_t (DeviceCom::*)(uint32_t address))&DeviceCom::read_reg24)
         .def("read_reg16",
-             (uint16_t(DeviceCom::*)(uint32_t address)) & DeviceCom::read_reg16)
+             (uint16_t (DeviceCom::*)(uint32_t address))&DeviceCom::read_reg16)
         .def("read_reg8",
-             (uint8_t(DeviceCom::*)(uint32_t address)) & DeviceCom::read_reg8)
-        .def("read_reg32", (uint32_t(DeviceCom::*)()) & DeviceCom::read_reg32)
-        .def("read_reg24", (uint32_t(DeviceCom::*)()) & DeviceCom::read_reg24)
-        .def("read_reg16", (uint16_t(DeviceCom::*)()) & DeviceCom::read_reg16)
-        .def("read_reg8", (uint8_t(DeviceCom::*)()) & DeviceCom::read_reg8)
-        .def("read_block", (void (DeviceCom::*)(uint32_t address,
-                                                std::vector<uint8_t> & data)) &
-                               DeviceCom::read_block)
-        .def("read_block", (void (DeviceCom::*)(std::vector<uint8_t> & data)) &
-                               DeviceCom::read_block);
+             (uint8_t (DeviceCom::*)(uint32_t address))&DeviceCom::read_reg8)
+        .def("read_reg32", (uint32_t (DeviceCom::*)())&DeviceCom::read_reg32)
+        .def("read_reg24", (uint32_t (DeviceCom::*)())&DeviceCom::read_reg24)
+        .def("read_reg16", (uint16_t (DeviceCom::*)())&DeviceCom::read_reg16)
+        .def("read_reg8", (uint8_t (DeviceCom::*)())&DeviceCom::read_reg8)
+        .def("read_block",
+             (void (DeviceCom::*)(
+                 uint32_t address,
+                 std::vector<uint8_t>& data))&DeviceCom::read_block)
+        .def("read_block",
+             (void (DeviceCom::*)(
+                 std::vector<uint8_t>& data))&DeviceCom::read_block);
 
     py::class_<I2CCom, PyPureVirtualCom<I2CCom>, DeviceCom,
                std::shared_ptr<I2CCom>>(m, "I2CCom")

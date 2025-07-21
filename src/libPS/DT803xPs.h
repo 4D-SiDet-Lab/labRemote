@@ -69,10 +69,10 @@ class DT803xPs : public IPowerSupply {
      * @param imaxl Maximum current [A] for low IMon range
      */
     DT803xPs(const std::string& name,
-               const std::vector<std::string>& models = {},
-               Polarity output = Polarity::Positive,
-               bool configurablePolarity = false, double imaxl = 105e-6,
-               unsigned m_maxChannels = 1);
+             const std::vector<std::string>& models = {},
+             Polarity output = Polarity::Positive,
+             bool configurablePolarity = false, double imaxl = 105e-6,
+             unsigned m_maxChannels = 1);
     ~DT803xPs() = default;
 
     /** \name Communication
@@ -133,7 +133,8 @@ class DT803xPs : public IPowerSupply {
     /**
      * Calls `setCurrentProtect` with `cur` as the maximum level.
      */
-    virtual void setCurrentLevel(double cur, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentLevel(double cur, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 1);
     virtual std::vector<double> getCurrentLevelAll();
 
@@ -147,7 +148,8 @@ class DT803xPs : public IPowerSupply {
      * @param maxcur maximum current (absolute value) [A]
      * @param channel channel (if any)
      */
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 1, bool critical = true);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 1,
+                                   bool critical = true);
 
     //! \brief Get current protection
     /**
@@ -173,7 +175,8 @@ class DT803xPs : public IPowerSupply {
      * @param volt voltage [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageLevel(double volt, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageLevel(double volt, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 1);
     virtual std::vector<double> getVoltageLevelAll();
     virtual void rampVoltageLevel(double volt, double rate, unsigned channel);
@@ -183,7 +186,8 @@ class DT803xPs : public IPowerSupply {
      * @param maxvolt maximum voltage (absolute value) [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1, bool critical = true);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1,
+                                   bool critical = true);
 
     //! \brief Get voltage protection
     /**
@@ -232,7 +236,8 @@ class DT803xPs : public IPowerSupply {
      *
      * @param range to set
      */
-    void setIMonRange(IMonRange range = Low, unsigned channel = 1, bool critical = true);
+    void setIMonRange(IMonRange range = Low, unsigned channel = 1,
+                      bool critical = true);
 
     /**
      * Get the current monitoring range
@@ -277,7 +282,8 @@ class DT803xPs : public IPowerSupply {
     std::string command(const std::string& cmd, const std::string& par,
                         const std::string& value = "", bool critical = false);
     std::string command(unsigned channel, const std::string& cmd,
-                        const std::string& par, const std::string& value = "", bool critical = false);
+                        const std::string& par, const std::string& value = "",
+                        bool critical = false);
 
     //! \brief Check that the input (voltage or current) has the right sign and
     //! convert to absolute
