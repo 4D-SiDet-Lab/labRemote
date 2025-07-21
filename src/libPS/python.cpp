@@ -9,8 +9,13 @@
 #include "DT5471NPs.h"
 #include "DT5472NPs.h"
 #include "DT54xxPs.h"
+#include "DT8032NPs.h"
+#include "DT8032Ps.h"
 #include "DT8033NPs.h"
+#include "DT803xPs.h"
 #include "IPowerSupply.h"
+#include "IsegPs.h"
+#include "IsegSHR20xxPs.h"
 #include "Keithley22XX.h"
 #include "Keithley24XX.h"
 #include "PowerSupplyChannel.h"
@@ -54,10 +59,10 @@ class PyIPowerSupply : public IPowerSupply {
     std::string identify() override {
         PYBIND11_OVERLOAD_PURE(std::string, IPowerSupply, identify, );
     }
-    void turnOn(unsigned channel = 0) override {
+    void turnOn(unsigned channel = 0, bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, turnOn, channel);
     }
-    void turnOnAll() override {
+    void turnOnAll(bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, turnOnAll, );
     }
     void turnOff(unsigned channel = 0) override {
@@ -69,19 +74,21 @@ class PyIPowerSupply : public IPowerSupply {
     bool isOn(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(bool, IPowerSupply, isOn, channel);
     }
-    void rampCurrentLevel(double cur, double rate,
-                          unsigned channel = 0) override {
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0,
+                          bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampCurrentLevel, cur, rate,
                                channel);
     }
-    void setCurrentLevel(double cur, unsigned channel = 0) override {
+    void setCurrentLevel(double cur, unsigned channel = 0,
+                         bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setCurrentLevel, cur,
                                channel);
     }
     double getCurrentLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, getCurrentLevel, channel);
     }
-    void setCurrentProtect(double cur, unsigned channel = 0) override {
+    void setCurrentProtect(double cur, unsigned channel = 0,
+                           bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setCurrentProtect, cur,
                                channel);
     }
@@ -92,19 +99,21 @@ class PyIPowerSupply : public IPowerSupply {
     double measureCurrent(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, measureCurrent, channel);
     }
-    void rampVoltageLevel(double volt, double rate,
-                          unsigned channel = 0) override {
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0,
+                          bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampVoltageLevel, volt, rate,
                                channel);
     }
-    void setVoltageLevel(double volt, unsigned channel = 0) override {
+    void setVoltageLevel(double volt, unsigned channel = 0,
+                         bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setVoltageLevel, volt,
                                channel);
     }
     double getVoltageLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD_PURE(double, IPowerSupply, getVoltageLevel, channel);
     }
-    void setVoltageProtect(double volt, unsigned channel = 0) override {
+    void setVoltageProtect(double volt, unsigned channel = 0,
+                           bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, setVoltageProtect, volt,
                                channel);
     }
@@ -129,24 +138,26 @@ class PyPS : public PSBase {
         PYBIND11_OVERLOAD(std::string, PSBase, identify, );
     }
     void reset() override { PYBIND11_OVERLOAD(void, PSBase, reset, ); }
-    void turnOn(unsigned channel) override {
+    void turnOn(unsigned channel, bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, turnOn, channel);
     }
     void turnOff(unsigned channel) override {
         PYBIND11_OVERLOAD(void, PSBase, turnOff, channel);
     }
-    void rampCurrentLevel(double cur, double rate,
-                          unsigned channel = 0) override {
+    void rampCurrentLevel(double cur, double rate, unsigned channel = 0,
+                          bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampCurrentLevel, cur, rate,
                                channel);
     }
-    void setCurrentLevel(double cur, unsigned channel = 0) override {
+    void setCurrentLevel(double cur, unsigned channel = 0,
+                         bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setCurrentLevel, cur, channel);
     }
     double getCurrentLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD(double, PSBase, getCurrentLevel, channel);
     }
-    void setCurrentProtect(double cur, unsigned channel = 0) override {
+    void setCurrentProtect(double cur, unsigned channel = 0,
+                           bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setCurrentProtect, cur, channel);
     }
     double getCurrentProtect(unsigned channel = 0) override {
@@ -155,18 +166,20 @@ class PyPS : public PSBase {
     double measureCurrent(unsigned channel = 0) override {
         PYBIND11_OVERLOAD(double, PSBase, measureCurrent, channel);
     }
-    void rampVoltageLevel(double volt, double rate,
-                          unsigned channel = 0) override {
+    void rampVoltageLevel(double volt, double rate, unsigned channel = 0,
+                          bool critical = true) override {
         PYBIND11_OVERLOAD_PURE(void, IPowerSupply, rampVoltageLevel, volt, rate,
                                channel);
     }
-    void setVoltageLevel(double volt, unsigned channel = 0) override {
+    void setVoltageLevel(double volt, unsigned channel = 0,
+                         bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setVoltageLevel, volt, channel);
     }
     double getVoltageLevel(unsigned channel = 0) override {
         PYBIND11_OVERLOAD(double, PSBase, getVoltageLevel, channel);
     }
-    void setVoltageProtect(double volt, unsigned channel = 0) override {
+    void setVoltageProtect(double volt, unsigned channel = 0,
+                           bool critical = true) override {
         PYBIND11_OVERLOAD(void, PSBase, setVoltageProtect, volt, channel);
     }
     double getVoltageProtect(unsigned channel = 0) override {
@@ -188,31 +201,38 @@ void register_ps(py::module &m) {
         .def("reset", &IPowerSupply::reset)
         .def("getListOfModels", &IPowerSupply::getListOfModels)
         .def("identify", &IPowerSupply::identify)
-        .def("turnOn", &IPowerSupply::turnOn, py::arg("channel") = 0)
-        .def("turnOnAll", &IPowerSupply::turnOnAll)
+        .def("turnOn", &IPowerSupply::turnOn, py::arg("channel") = 0,
+             py::arg("critical") = true)
+        .def("turnOnAll", &IPowerSupply::turnOnAll, py::arg("critical") = true)
         .def("turnOff", &IPowerSupply::turnOff, py::arg("channel") = 0)
         .def("turnOffAll", &IPowerSupply::turnOffAll)
         .def("isOn", &IPowerSupply::isOn, py::arg("channel") = 0)
         .def("rampCurrentLevel", &IPowerSupply::rampCurrentLevel,
-             py::arg("current"), py::arg("rate"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("rate"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("setCurrentLevel", &IPowerSupply::setCurrentLevel,
-             py::arg("current"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("getCurrentLevel", &IPowerSupply::getCurrentLevel,
              py::arg("channel") = 0)
         .def("setCurrentProtect", &IPowerSupply::setCurrentProtect,
-             py::arg("current"), py::arg("channel") = 0)
+             py::arg("current"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("getCurrentProtect", &IPowerSupply::getCurrentProtect,
              py::arg("channel") = 0)
         .def("measureCurrent", &IPowerSupply::measureCurrent,
              py::arg("channel") = 0)
         .def("rampVoltageLevel", &IPowerSupply::rampVoltageLevel,
-             py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("rate"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("setVoltageLevel", &IPowerSupply::setVoltageLevel,
-             py::arg("voltage"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("getVoltageLevel", &IPowerSupply::getVoltageLevel,
              py::arg("channel") = 0)
         .def("setVoltageProtect", &IPowerSupply::setVoltageProtect,
-             py::arg("voltage"), py::arg("channel") = 0)
+             py::arg("voltage"), py::arg("channel") = 0,
+             py::arg("critical") = true)
         .def("getVoltageProtect", &IPowerSupply::getVoltageProtect,
              py::arg("channel") = 0)
         .def("measureVoltage", &IPowerSupply::measureVoltage,
@@ -254,7 +274,7 @@ void register_ps(py::module &m) {
 
     py_DT54xxPs
         .def(py::init<const std::string &, const std::vector<std::string> &,
-                      DT54xxPs::Polarity, double>())
+                      IPowerSupply::Polarity, double>())
         .def("status", &DT54xxPs::status)
         .def("polarity", &DT54xxPs::polarity)
         .def("setIMonRange", &DT54xxPs::setIMonRange)
@@ -276,8 +296,8 @@ void register_ps(py::module &m) {
         .value("CalError", DT54xxPs::Status::CalError);
 
     py::enum_<DT54xxPs::Polarity>(py_DT54xxPs, "Polarity")
-        .value("Positive", DT54xxPs::Polarity::Positive)
-        .value("Negative", DT54xxPs::Polarity::Negative);
+        .value("Positive", IPowerSupply::Polarity::Positive)
+        .value("Negative", IPowerSupply::Polarity::Negative);
 
     py::enum_<DT54xxPs::IMonRange>(py_DT54xxPs, "IMonRange")
         .value("High", DT54xxPs::IMonRange::High)
@@ -289,8 +309,31 @@ void register_ps(py::module &m) {
     py::class_<DT5472NPs, DT54xxPs, std::shared_ptr<DT5472NPs>>(m, "DT5472NPs")
         .def(py::init<const std::string &>());
 
+    py::class_<DT803xPs, PyPS<DT803xPs>, IPowerSupply,
+               std::shared_ptr<DT803xPs>>(m, "DT803xPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT8032Ps, PyPS<DT8032Ps>, IPowerSupply,
+               std::shared_ptr<DT8032Ps>>(m, "DT8032Ps")
+        .def(py::init<const std::string &>());
+
+    py::class_<DT8032NPs, PyPS<DT8032NPs>, IPowerSupply,
+               std::shared_ptr<DT8032NPs>>(m, "DT8032NPs")
+        .def(py::init<const std::string &>());
+
     py::class_<DT8033NPs, PyPS<DT8033NPs>, IPowerSupply,
                std::shared_ptr<DT8033NPs>>(m, "DT8033NPs")
+        .def(py::init<const std::string &>());
+
+    py::class_<IsegPs, PyPS<IsegPs>, IPowerSupply, std::shared_ptr<IsegPs>>(
+        m, "IsegPs")
+        .def(py::init<const std::string &, std::vector<std::string> &,
+                      unsigned>(),
+             py::arg("name"), py::arg("models") = py::list(),
+             py::arg("maxChannels") = 0);
+
+    py::class_<IsegSHR20xxPs, IsegPs, std::shared_ptr<IsegSHR20xxPs>>(
+        m, "IsegSHR20xxPs")
         .def(py::init<const std::string &>());
 
     py::class_<Keithley22XX, PyPS<Keithley22XX>, IPowerSupply,

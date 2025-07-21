@@ -25,7 +25,7 @@ void SPSRC211::init() {
     logger(logDEBUG) << "Chiller is currently " << (getStatus() ? "ON" : "OFF");
 }
 
-std::string SPSRC211::command(const std::string& cmd) {
+std::string SPSRC211::command(const std::string& cmd, bool critical) {
     // There are two types of commands which will give two different types of
     // response
 
@@ -36,7 +36,7 @@ std::string SPSRC211::command(const std::string& cmd) {
 
     // Keep reading the buffer until a '!' is seen
 
-    m_com->send(cmd);
+    m_com->send(cmd, critical);
     std::string response;
     do {
         response = m_com->receive();
@@ -68,10 +68,10 @@ float SPSRC211::parseString(const std::string& output) {
     return std::stof(output.substr(5, 8));
 }
 
-void SPSRC211::turnOn() {
-    command("START");
-    command("PUMPSW=-1");
-    command("REFRSW=-1");
+void SPSRC211::turnOn(bool critical) {
+    command("START", critical);
+    command("PUMPSW=-1", critical);
+    command("REFRSW=-1", critical);
     logger(logDEBUG) << "Chiller has been turned "
                      << (getStatus() ? "ON" : "OFF");
 }
@@ -96,14 +96,14 @@ float SPSRC211::getRampRate() {
     return parseString(response);
 }
 
-void SPSRC211::setTargetTemperature(float temp) {
+void SPSRC211::setTargetTemperature(float temp, bool critical) {
     std::string cmd = "SP=";
     if (temp < 0)
         cmd.append("-");
     else
         cmd.append("+");
     cmd.append(std::to_string(abs(temp)));
-    command(cmd);
+    command(cmd, critical);
 }
 
 float SPSRC211::getTargetTemperature() {

@@ -44,15 +44,15 @@ void GPIBSerialCom::setConfiguration(const nlohmann::json& config) {
     TextSerialCom::setConfiguration(config);
 }
 
-void GPIBSerialCom::send(const std::string& buf) {
+void GPIBSerialCom::send(const std::string& buf, bool critical) {
     ScopeLock lock(this);
 
-    TextSerialCom::send("++addr " + std::to_string(m_gpib_addr));
-    TextSerialCom::send(buf);
+    TextSerialCom::send("++addr " + std::to_string(m_gpib_addr), critical);
+    TextSerialCom::send(buf, critical);
 }
 
-void GPIBSerialCom::send(char* buf, size_t length) {
-    send(std::string(buf, length));
+void GPIBSerialCom::send(char* buf, size_t length, bool critical) {
+    send(std::string(buf, length), critical);
 }
 
 std::string GPIBSerialCom::receive() {

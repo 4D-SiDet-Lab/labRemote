@@ -11,4 +11,4 @@
 REGISTER_POWERSUPPLY(DT5471NPs)
 
 DT5471NPs::DT5471NPs(const std::string& name)
-    : DT54xxPs(name, {"DT5471"}, Polarity::Negative, 51e-6) {}
+    : DT54xxPs(name, {"DT5471"}, IPowerSupply::Polarity::Negative, 51e-6) {}

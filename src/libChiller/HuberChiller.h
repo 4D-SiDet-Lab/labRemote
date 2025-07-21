@@ -56,14 +56,14 @@ class HuberChiller : public IChiller {
      */
     void setCom(std::shared_ptr<ICom> com);
     //! Turn the chiller on
-    void turnOn();
+    void turnOn(bool critical = -true);
     //! Turn the chiller off
     void turnOff();
     //! Set the target temperature of the chiller
     /**
      * \param temp The target temperature in Celsius
      */
-    void setTargetTemperature(float temp);
+    void setTargetTemperature(float temp, bool critical = true);
     //! Return the temperature that the chiller is set to in Celsius
     float getTargetTemperature();
     //! Return the current temperature of the chiller in Celsius
@@ -87,7 +87,7 @@ class HuberChiller : public IChiller {
     //! Hold the information about the chiller identification
     std::string m_identity = "";
     //! Send a command to the chiller
-    std::string command(const std::string& cmd);
+    std::string command(const std::string& cmd, bool critical = false);
 };
 
 #endif

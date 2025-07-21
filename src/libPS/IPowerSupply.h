@@ -2,6 +2,7 @@
 #define IPOWERSUPPLY_H
 
 #include <nlohmann/json.hpp>
+#include <stdexcept>
 #include <string>
 
 #include "ICom.h"
@@ -105,11 +106,11 @@ class IPowerSupply {
     /** Turn on power supply.
      * @param channel channel, if any
      */
-    virtual void turnOn(unsigned channel = 0) = 0;
+    virtual void turnOn(unsigned channel = 0, bool critical = true) = 0;
 
     /** Turn on all channels of the power supply.
      */
-    virtual void turnOnAll();
+    virtual void turnOnAll(bool critical = true);
 
     /** \brief Turn off power supply
      * @param channel channel, if any
@@ -140,14 +141,15 @@ class IPowerSupply {
      * @param rate absolute rate of current change [A/s]
      * @param channel channel (if any)
      */
-    virtual void rampCurrentLevel(double cur, double rate,
-                                  unsigned channel = 0);
+    virtual void rampCurrentLevel(double cur, double rate, unsigned channel = 0,
+                                  bool critical = true);
 
     /** \brief Set current of PS
      * @param cur current [A]
      * @param channel channel (if any)
      */
-    virtual void setCurrentLevel(double cur, unsigned channel = 0) = 0;
+    virtual void setCurrentLevel(double cur, unsigned channel = 0,
+                                 bool critical = true) = 0;
 
     /** \brief Get set current of PS
      * @param channel channel (if any)
@@ -159,7 +161,8 @@ class IPowerSupply {
      * @param cur maximum current [A]
      * @param channel channel (if any)
      */
-    virtual void setCurrentProtect(double cur, unsigned channel = 0);
+    virtual void setCurrentProtect(double cur, unsigned channel = 0,
+                                   bool critical = true);
 
     /** \brief Get current protection [optional]
      * @param channel channel (if any)
@@ -188,14 +191,15 @@ class IPowerSupply {
      * @param rate absolute rate of voltage change [V/s]
      * @param channel channel (if any)
      */
-    virtual void rampVoltageLevel(double cur, double rate,
-                                  unsigned channel = 0);
+    virtual void rampVoltageLevel(double cur, double rate, unsigned channel = 0,
+                                  bool critical = true);
 
     /** \brief Set voltage of PS
      * @param volt voltage [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageLevel(double volt, unsigned channel = 0) = 0;
+    virtual void setVoltageLevel(double volt, unsigned channel = 0,
+                                 bool critical = true) = 0;
 
     /** \brief Get set voltage of PS.
      * @param channel channel (if any)
@@ -207,7 +211,8 @@ class IPowerSupply {
      * @param volt maximum current [A]
      * @param channel channel (if any)
      */
-    virtual void setVoltageProtect(double volt, unsigned channel = 0);
+    virtual void setVoltageProtect(double volt, unsigned channel = 0,
+                                   bool critical = true);
 
     /** \brief Get voltage protection [optional]
      * @param channel channel (if any)
@@ -221,6 +226,21 @@ class IPowerSupply {
     virtual double measureVoltage(unsigned channel = 0) = 0;
 
     /** @} */
+
+    /** An exception to be thrown when an operation is executed which
+     * would trigger a polarity change while to power supply is turned on.
+     * Implemented in order for application to explicitly catch these types
+     * of errors and implement fault handling.
+     */
+    struct polarity_error : public std::runtime_error {
+        polarity_error(std::string const& what = "")
+            : std::runtime_error(what) {}
+    };
+
+    /**
+     * Polarity of the power supply output
+     */
+    enum class Polarity : int { Positive, Negative };
 
  protected:
     /** Communication */

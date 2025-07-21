@@ -47,7 +47,7 @@ void IPowerSupply::checkCompatibilityList() {
 
 std::vector<std::string> IPowerSupply::getListOfModels() { return m_models; }
 
-void IPowerSupply::turnOnAll() {
+void IPowerSupply::turnOnAll(bool critical) {
     logger(logWARNING) << "turnOnAll() not implemented for this PS.";
 }
 
@@ -60,8 +60,8 @@ bool IPowerSupply::isOn(unsigned channel) {
     return false;
 }
 
-void IPowerSupply::rampCurrentLevel(double curr, double rate,
-                                    unsigned channel) {
+void IPowerSupply::rampCurrentLevel(double curr, double rate, unsigned channel,
+                                    bool critical) {
     if (rate < 0)
         throw std::runtime_error(
             "rampCurrentLevel: ramp rate must be positive");
@@ -74,14 +74,15 @@ void IPowerSupply::rampCurrentLevel(double curr, double rate,
     // discrete `ramp` steps
     uint32_t nsteps = std::floor(std::fabs(curr - currentCurrent) / rate);
     for (uint32_t i = 1; i < nsteps; i++) {
-        setCurrentLevel(currentCurrent + i * dir * rate, channel);
+        setCurrentLevel(currentCurrent + i * dir * rate, channel, critical);
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     // Set final current. The final step size should be less than rate
-    setCurrentLevel(curr, channel);
+    setCurrentLevel(curr, channel, critical);
 }
 
-void IPowerSupply::setCurrentProtect(double cur, unsigned channel) {
+void IPowerSupply::setCurrentProtect(double cur, unsigned channel,
+                                     bool critical) {
     logger(logWARNING) << "setCurrentProtect() not implemented for this PS.";
 }
 
@@ -90,8 +91,8 @@ double IPowerSupply::getCurrentProtect(unsigned channel) {
     return 0;
 }
 
-void IPowerSupply::rampVoltageLevel(double volt, double rate,
-                                    unsigned channel) {
+void IPowerSupply::rampVoltageLevel(double volt, double rate, unsigned channel,
+                                    bool critical) {
     if (rate < 0)
         throw std::runtime_error(
             "rampVoltageLevel: ramp rate must be positive");
@@ -104,14 +105,15 @@ void IPowerSupply::rampVoltageLevel(double volt, double rate,
     // discrete `ramp` steps
     uint32_t nsteps = std::floor(std::fabs(volt - currentVoltage) / rate);
     for (uint32_t i = 1; i < nsteps; i++) {
-        setVoltageLevel(currentVoltage + i * dir * rate, channel);
+        setVoltageLevel(currentVoltage + i * dir * rate, channel, critical);
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     // Set final voltage. The final step size should be less than rate
-    setVoltageLevel(volt, channel);
+    setVoltageLevel(volt, channel, critical);
 }
 
-void IPowerSupply::setVoltageProtect(double volt, unsigned channel) {
+void IPowerSupply::setVoltageProtect(double volt, unsigned channel,
+                                     bool critical) {
     logger(logWARNING) << "setVoltageProtect() not implemented for this PS.";
 }
 

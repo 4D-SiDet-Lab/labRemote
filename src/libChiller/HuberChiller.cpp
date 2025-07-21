@@ -26,8 +26,8 @@ void HuberChiller::setCom(std::shared_ptr<ICom> com) {
     m_com = textCom;
 }
 
-std::string HuberChiller::command(const std::string& cmd) {
-    std::string response = m_com->sendreceive(cmd);
+std::string HuberChiller::command(const std::string& cmd, bool critical) {
+    std::string response = m_com->sendreceive(cmd, critical);
     // The send commands always begin with "[M01", answers always with "[S01",
     // followed by the command qualifier "V" (Verify), "L" (Limits) or "G"
     // (General)
@@ -50,8 +50,8 @@ std::string HuberChiller::command(const std::string& cmd) {
     return response;
 }
 
-void HuberChiller::turnOn() {
-    std::string response = command("CA@ 00001");
+void HuberChiller::turnOn(bool critical) {
+    std::string response = command("CA@ 00001", critical);
     // Expected Slave Response "CA +00001"
 }
 
@@ -60,7 +60,7 @@ void HuberChiller::turnOff() {
     // Expected Slave Response "CA +00000"
 }
 
-void HuberChiller::setTargetTemperature(float temp) {
+void HuberChiller::setTargetTemperature(float temp, bool critical) {
     std::string cmd = "SP@ ";  // TODO
     if (temp < 0)
         cmd.append("-");
@@ -71,7 +71,7 @@ void HuberChiller::setTargetTemperature(float temp) {
     int setpt = round(abs(temp * 100));
     cmd.append(std::to_string(setpt));
     std::cout << cmd << std::endl;
-    command(cmd);
+    command(cmd, critical);
     // Example Master Command: "SP@ -01234" sets to -12.34C
     // Expected Slave Response: "SP -01234"
 }
