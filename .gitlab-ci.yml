@@ -7,6 +7,9 @@ stages:
 .base:
   image: registry.cern.ch/docker.io/library/centos:7
   before_script:
+    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
+    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
+    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
     - yum -y install epel-release
     - yum -y update
     - yum -y install make
@@ -17,6 +20,15 @@ stages:
                      json-devel
                      libusb-devel
                      python3-devel
+    - gcc --version
+    - yum -y install centos-release-scl
+    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
+    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
+    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
+    - yum -y install devtoolset-9-gcc devtoolset-9-gcc-c++ devtoolset-9-binutils
+    - echo "source /opt/rh/devtoolset-9/enable" >> ~/.bashrc 
+    - source ~/.bashrc
+    - gcc --version
 
 .cibuildwheel:
   image: registry.cern.ch/docker.io/library/python:3.8
@@ -56,7 +68,10 @@ check_json:
   image: registry.cern.ch/docker.io/library/centos:7
   stage: check
   before_script:
-    - yum -y install yajl
+          - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
+          - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
+          - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
+          - yum -y install yajl
   script:
     - json_verify  < src/configs/input-hw.json
 
@@ -157,67 +172,68 @@ package_image:
     - /kaniko/executor --context $CI_PROJECT_DIR
                        --dockerfile $CI_PROJECT_DIR/ci/Dockerfile
                        --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+                       --force
 
-package_linux_cpy36:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp36-*
-    CIBW_PLATFORM: linux
+#package_linux_cpy36:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp36-*
+#    CIBW_PLATFORM: linux
 
-package_linux_py37:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp37-*
-    CIBW_PLATFORM: linux
+#package_linux_py37:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp37-*
+#    CIBW_PLATFORM: linux
 
-package_linux_py38:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp38-*
-    CIBW_PLATFORM: linux
-
-package_linux_py39:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp39-*
-    CIBW_PLATFORM: linux
-
-package_linux_py310:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp310-*
-    CIBW_PLATFORM: linux
-
-package_macos_cpy36:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp36-*
-    CIBW_PLATFORM: linux
-
-package_macos_py37:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp37-*
-    CIBW_PLATFORM: linux
-
-package_macos_py38:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp38-*
-    CIBW_PLATFORM: linux
-
-package_macos_py39:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp39-*
-    CIBW_PLATFORM: linux
-
-package_macos_py310:
-  extends: .cibuildwheel
-  variables:
-    CIBW_BUILD: cp310-*
-    CIBW_PLATFORM: linux
-
+#package_linux_py38:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp38-*
+#    CIBW_PLATFORM: linux
+#
+#package_linux_py39:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp39-*
+#    CIBW_PLATFORM: linux
+#
+#package_linux_py310:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp310-*
+#    CIBW_PLATFORM: linux
+#
+#package_macos_cpy36:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp36-*
+#    CIBW_PLATFORM: linux
+#
+#package_macos_py37:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp37-*
+#    CIBW_PLATFORM: linux
+#
+#package_macos_py38:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp38-*
+#    CIBW_PLATFORM: linux
+#
+#package_macos_py39:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp39-*
+#    CIBW_PLATFORM: linux
+#
+#package_macos_py310:
+#  extends: .cibuildwheel
+#  variables:
+#    CIBW_BUILD: cp310-*
+#    CIBW_PLATFORM: linux
+#
 package_sdist:
   image: registry.cern.ch/docker.io/library/python:3.8
   stage: package
@@ -238,6 +254,9 @@ build_doxygen:
     paths:
       - build/doc/html
   script:
+    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
+    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
+    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
     - dnf -y install dnf-plugins-core
     - dnf -y config-manager --set-enabled powertools
     - dnf -y install make
