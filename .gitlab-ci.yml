@@ -5,7 +5,7 @@ stages:
   - deploy
 
 .base:
-  image: centos:7
+  image: registry.cern.ch/docker.io/library/centos:7
   before_script:
     - yum -y install epel-release
     - yum -y update
@@ -19,7 +19,7 @@ stages:
                      python3-devel
 
 .cibuildwheel:
-  image: python:3.8
+  image: registry.cern.ch/docker.io/library/python:3.8
   stage: package
   # make a docker daemon available for cibuildwheel to use
   tags:
@@ -46,14 +46,14 @@ stages:
 
 check_format:
   image:
-    name: kratsg/clang-format
+    name: registry.cern.ch/docker.io/kratsg/clang-format
     entrypoint: [""]
   stage: check
   script:
     - run-clang-format -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
 
 check_json:
-  image: centos:7
+  image: registry.cern.ch/docker.io/library/centos:7
   stage: check
   before_script:
     - yum -y install yajl
@@ -61,7 +61,7 @@ check_json:
     - json_verify  < src/configs/input-hw.json
 
 check_manifest:
-  image: python:3.8
+  image: registry.cern.ch/docker.io/library/python:3.8
   stage: check
   script:
     - python -m pip install --upgrade pip setuptools wheel
@@ -219,7 +219,7 @@ package_macos_py310:
     CIBW_PLATFORM: linux
 
 package_sdist:
-  image: python:3.8
+  image: registry.cern.ch/docker.io/library/python:3.8
   stage: package
   script:
     - python -m pip install --upgrade pip setuptools wheel
@@ -271,7 +271,7 @@ deploy_doxygen:
     - CI_OUTPUT_DIR=./ deploy-eos
 
 deploy_python:
-  image: python:3.8
+  image: registry.cern.ch/docker.io/library/python:3.8
   stage: deploy
   only:
     refs:
