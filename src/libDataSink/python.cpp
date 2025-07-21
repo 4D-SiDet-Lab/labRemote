@@ -154,28 +154,28 @@ void register_datasink(py::module& m) {
         .def("setConfiguration", &IDataSink::setConfiguration)
         .def("init", &IDataSink::init)
         .def("setTag",
-             (void (IDataSink::*)(const std::string&,
-                                  const std::string&))&IDataSink::setTag)
-        .def("setTag", (void (IDataSink::*)(const std::string&,
-                                            int8_t))&IDataSink::setTag)
-        .def("setTag", (void (IDataSink::*)(const std::string&,
-                                            int32_t))&IDataSink::setTag)
-        .def("setTag", (void (IDataSink::*)(const std::string&,
-                                            int64_t))&IDataSink::setTag)
-        .def("setTag", (void (IDataSink::*)(const std::string&,
-                                            double))&IDataSink::setTag)
+             (void (IDataSink::*)(const std::string&, const std::string&)) &
+                 IDataSink::setTag)
+        .def("setTag", (void (IDataSink::*)(const std::string&, int8_t)) &
+                           IDataSink::setTag)
+        .def("setTag", (void (IDataSink::*)(const std::string&, int32_t)) &
+                           IDataSink::setTag)
+        .def("setTag", (void (IDataSink::*)(const std::string&, int64_t)) &
+                           IDataSink::setTag)
+        .def("setTag", (void (IDataSink::*)(const std::string&, double)) &
+                           IDataSink::setTag)
         .def("startMeasurement", &IDataSink::startMeasurement)
         .def("setField",
-             (void (IDataSink::*)(const std::string&,
-                                  const std::string&))&IDataSink::setField)
-        .def("setField", (void (IDataSink::*)(const std::string&,
-                                              int8_t))&IDataSink::setField)
-        .def("setField", (void (IDataSink::*)(const std::string&,
-                                              int32_t))&IDataSink::setField)
-        .def("setField", (void (IDataSink::*)(const std::string&,
-                                              int64_t))&IDataSink::setField)
-        .def("setField", (void (IDataSink::*)(const std::string&,
-                                              double))&IDataSink::setField)
+             (void (IDataSink::*)(const std::string&, const std::string&)) &
+                 IDataSink::setField)
+        .def("setField", (void (IDataSink::*)(const std::string&, int8_t)) &
+                             IDataSink::setField)
+        .def("setField", (void (IDataSink::*)(const std::string&, int32_t)) &
+                             IDataSink::setField)
+        .def("setField", (void (IDataSink::*)(const std::string&, int64_t)) &
+                             IDataSink::setField)
+        .def("setField", (void (IDataSink::*)(const std::string&, double)) &
+                             IDataSink::setField)
         .def("recordPoint", &IDataSink::recordPoint)
         .def("endMeasurement", &IDataSink::endMeasurement);
 

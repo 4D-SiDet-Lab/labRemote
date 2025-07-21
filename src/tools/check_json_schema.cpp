@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
                           << "\" provided\n";
                 return 1;
         }  // switch
-    }  // while
+    }      // while
 
     if ((argc - optind) > 2) {
         std::cerr
