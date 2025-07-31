@@ -62,9 +62,13 @@ void DT803xPs::turnOn(unsigned channel, bool critical) {
     if (m_maxChannels == 1 && channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
-
+    command("SET", "BDCLR");  // try to clear the interlock
     command(channel, "SET", "PW", "ON", critical);
     waitRamp(channel);
+    if ((status(channel) & (Status::Interlock)) != 0)
+        throw std::runtime_error(
+            "PS is interlocked and cannot be reset by software, cannot turn "
+            "on");
 }
 
 void DT803xPs::turnOff(unsigned channel) {
