@@ -29,12 +29,12 @@ void Tenma72133XX::reset() {
     if (!ping()) throw std::runtime_error("No communication after reset.");
 }
 
-void Tenma72133XX::turnOn(unsigned channel) {
+void Tenma72133XX::turnOn(unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("OUT:1");
+    m_com->send(std::string("OUT:1"), critical);
 }
 
 void Tenma72133XX::turnOff(unsigned channel) {
@@ -150,12 +150,13 @@ void Tenma72133XX::recallSetting(unsigned mem) {
     m_com->send("RCL:" + std::to_string(mem));
 }
 
-void Tenma72133XX::setCurrentLevel(double cur, unsigned channel) {
+void Tenma72133XX::setCurrentLevel(double cur, unsigned channel,
+                                   bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("ISET:" + to_string_with_precision(cur));
+    m_com->send("ISET:" + to_string_with_precision(cur), critical);
 }
 
 double Tenma72133XX::getCurrentLevel(unsigned channel) {
@@ -166,13 +167,14 @@ double Tenma72133XX::getCurrentLevel(unsigned channel) {
     return std::stod(m_com->sendreceive("ISET?"));
 }
 
-void Tenma72133XX::setCurrentProtect(double maxcur, unsigned channel) {
+void Tenma72133XX::setCurrentProtect(double maxcur, unsigned channel,
+                                     bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("OCP:" + to_string_with_precision(maxcur));
-    m_com->send("OCP:ON");
+    m_com->send("OCP:" + to_string_with_precision(maxcur), critical);
+    m_com->send(std::string("OCP:ON"), critical);
 }
 
 double Tenma72133XX::getCurrentProtect(unsigned channel) {
@@ -191,12 +193,12 @@ void Tenma72133XX::OCPOn(unsigned channel) {
     m_com->send("OCP:ON");
 }
 
-void Tenma72133XX::OCPOff(unsigned channel) {
+void Tenma72133XX::OCPOff(unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("OCP:OFF");
+    m_com->send(std::string("OCP:OFF"), critical);
 }
 
 void Tenma72133XX::setCurrentSlope(double slope, unsigned channel) {
@@ -234,12 +236,13 @@ void Tenma72133XX::setCurrentPriority(unsigned channel) {
     m_com->send("PRIORITY:1");
 }
 
-void Tenma72133XX::setVoltageLevel(double volt, unsigned channel) {
+void Tenma72133XX::setVoltageLevel(double volt, unsigned channel,
+                                   bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("VSET:" + to_string_with_precision(volt));
+    m_com->send("VSET:" + to_string_with_precision(volt), critical);
 }
 
 double Tenma72133XX::getVoltageLevel(unsigned channel) {
@@ -250,13 +253,14 @@ double Tenma72133XX::getVoltageLevel(unsigned channel) {
     return std::stod(m_com->sendreceive("VSET?"));
 }
 
-void Tenma72133XX::setVoltageProtect(double maxvolt, unsigned channel) {
+void Tenma72133XX::setVoltageProtect(double maxvolt, unsigned channel,
+                                     bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("OVP:" + to_string_with_precision(maxvolt));
-    m_com->send("OVP:ON");
+    m_com->send("OVP:" + to_string_with_precision(maxvolt), critical);
+    m_com->send(std::string("OVP:ON"), critical);
 }
 
 void Tenma72133XX::OVPOn(unsigned channel) {
@@ -267,12 +271,12 @@ void Tenma72133XX::OVPOn(unsigned channel) {
     m_com->send("OVP:ON");
 }
 
-void Tenma72133XX::OVPOff(unsigned channel) {
+void Tenma72133XX::OVPOff(unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
 
-    m_com->send("OVP:OFF");
+    m_com->send(std::string("OVP:OFF"), critical);
 }
 
 double Tenma72133XX::getVoltageProtect(unsigned channel) {

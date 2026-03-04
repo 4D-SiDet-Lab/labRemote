@@ -8,8 +8,8 @@ PolySciLM::PolySciLM(const std::string& name)
 
 void PolySciLM::init() { m_convert = !getTemperatureUnit(); }
 
-void PolySciLM::command(const std::string& cmd) {
-    std::string response = m_com->sendreceive(cmd);
+void PolySciLM::command(const std::string& cmd, bool critical) {
+    std::string response = m_com->sendreceive(cmd, critical);
     if (!response.empty()) {
         if (response[0] == '!')
             return;
@@ -26,15 +26,15 @@ void PolySciLM::command(const std::string& cmd) {
     throw std::runtime_error("Unexpected response from chiller");
 }
 
-void PolySciLM::turnOn() { command("SO1"); }
+void PolySciLM::turnOn(bool critical) { command("SO1", critical); }
 
 void PolySciLM::turnOff() { command("SO0"); }
 
-void PolySciLM::setTargetTemperature(float temp) {
+void PolySciLM::setTargetTemperature(float temp, bool critical) {
     std::string cmd = "SS";
     if (m_convert) temp = ctof(temp);
     cmd.append(std::to_string(temp));
-    command(cmd);
+    command(cmd, critical);
 }
 
 float PolySciLM::getTargetTemperature() {

@@ -46,7 +46,7 @@ class SPSRC211 : public IChiller {
     //! Initialize the serial communication channel
     void init();
     //! Turn the chiller on
-    void turnOn();
+    void turnOn(bool critical = true);
     //! Turn the chiller off
     void turnOff();
     //! Set the ramp rate (degree/minute) of the chiller
@@ -61,7 +61,7 @@ class SPSRC211 : public IChiller {
     /**
      * \param temp The target temperature in Celsius
      */
-    void setTargetTemperature(float temp);
+    void setTargetTemperature(float temp, bool critical = true);
     //! Return the temperature that the chiller is set to in Celsius
     float getTargetTemperature();
     //! Return the current temperature of the chiller in Celsius
@@ -90,7 +90,7 @@ class SPSRC211 : public IChiller {
      *
      * \return the response from chiller after this cmd
      */
-    std::string command(const std::string& cmd);
+    std::string command(const std::string& cmd, bool critical = false);
     //! Extract the float from the output of the chiller, example output could
     //! be F044=+0021.78!
     float parseString(const std::string& output);

@@ -43,7 +43,7 @@ class IChiller {
     //! Initialize the chiller and the interface
     virtual void init() = 0;
     //! Turn the chiller on
-    virtual void turnOn() = 0;
+    virtual void turnOn(bool critical = true) = 0;
     //! Turn the chiller off
     virtual void turnOff() = 0;
     //! Set the ramp rate (degree/minute) of the chiller
@@ -61,7 +61,7 @@ class IChiller {
     /**
      * \param temp The target temperature in Celsius
      */
-    virtual void setTargetTemperature(float temp) = 0;
+    virtual void setTargetTemperature(float temp, bool critical = true) = 0;
     //! Return the temperature that the chiller is set to in Celsius
     virtual float getTargetTemperature() = 0;
     //! Return the current temperature of the chiller in Celsius

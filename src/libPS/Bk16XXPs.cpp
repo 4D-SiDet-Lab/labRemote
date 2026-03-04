@@ -31,7 +31,9 @@ void Bk16XXPs::reset() {
 
 std::string Bk16XXPs::identify() { return ""; }
 
-void Bk16XXPs::turnOn(unsigned channel) { command("SOUT0"); }
+void Bk16XXPs::turnOn(unsigned channel, bool critical) {
+    command("SOUT0", critical);
+}
 
 void Bk16XXPs::turnOff(unsigned channel) {
     if (channel != 1)
@@ -41,7 +43,7 @@ void Bk16XXPs::turnOff(unsigned channel) {
     command("SOUT1");
 }
 
-void Bk16XXPs::setCurrentLevel(double curr, unsigned channel) {
+void Bk16XXPs::setCurrentLevel(double curr, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -49,7 +51,7 @@ void Bk16XXPs::setCurrentLevel(double curr, unsigned channel) {
     int curr_int = (int)curr;
     std::ostringstream cmd;
     cmd << "CURR" << std::setfill('0') << std::setw(3) << curr_int;
-    command(cmd.str());
+    command(cmd.str(), critical);
 }
 
 double Bk16XXPs::getCurrentLevel(unsigned channel) {
@@ -65,7 +67,7 @@ double Bk16XXPs::getCurrentLevel(unsigned channel) {
     return (double)curr / 10.0;
 }
 
-void Bk16XXPs::setCurrentProtect(double curr, unsigned channel) {
+void Bk16XXPs::setCurrentProtect(double curr, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -73,7 +75,7 @@ void Bk16XXPs::setCurrentProtect(double curr, unsigned channel) {
     int curr_int = (int)curr;
     std::ostringstream cmd;
     cmd << "SOCP" << std::setfill('0') << std::setw(3) << curr_int;
-    command(cmd.str());
+    command(cmd.str(), critical);
 }
 
 double Bk16XXPs::getCurrentProtect(unsigned channel) {
@@ -101,7 +103,7 @@ double Bk16XXPs::measureCurrent(unsigned channel) {
     return curr / 100;
 }
 
-void Bk16XXPs::setVoltageLevel(double volt, unsigned channel) {
+void Bk16XXPs::setVoltageLevel(double volt, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -112,7 +114,7 @@ void Bk16XXPs::setVoltageLevel(double volt, unsigned channel) {
     int volt_int = (int)volt;
     std::ostringstream cmd;
     cmd << "VOLT" << std::setfill('0') << std::setw(3) << volt_int;
-    command(cmd.str());
+    command(cmd.str(), critical);
 }
 
 double Bk16XXPs::getVoltageLevel(unsigned channel) {
@@ -128,7 +130,7 @@ double Bk16XXPs::getVoltageLevel(unsigned channel) {
     return volt / 10;
 }
 
-void Bk16XXPs::setVoltageProtect(double volt, unsigned channel) {
+void Bk16XXPs::setVoltageProtect(double volt, unsigned channel, bool critical) {
     if (channel != 1)
         throw std::runtime_error(
             "Set the channel to 1 for single channel power-supply");
@@ -136,7 +138,7 @@ void Bk16XXPs::setVoltageProtect(double volt, unsigned channel) {
     int volt_int = (int)volt;
     std::ostringstream cmd;
     cmd << "SOVP" << std::setfill('0') << std::setw(3) << volt_int;
-    command(cmd.str());
+    command(cmd.str(), critical);
 }
 
 double Bk16XXPs::getVoltageProtect(unsigned channel) {
@@ -163,10 +165,11 @@ double Bk16XXPs::measureVoltage(unsigned channel) {
     return volt / 100;
 }
 
-std::vector<std::string> Bk16XXPs::command(const std::string& cmd) {
+std::vector<std::string> Bk16XXPs::command(const std::string& cmd,
+                                           bool critical) {
     ScopeLock lock(m_com);
 
-    m_com->send(cmd);
+    m_com->send(cmd, critical);
     std::vector<std::string> ret;
 
     // Read until we see the last "OK"

@@ -7,16 +7,18 @@ Julabo::Julabo(const std::string& name) : IChiller(name, {"Julabo"}) {}
 
 void Julabo::init() {}
 
-void Julabo::turnOn() { m_com->send("out_mode_05 1"); }
+void Julabo::turnOn(bool critical) {
+    m_com->send(std::string("out_mode_05 1"), critical);
+}
 
 void Julabo::turnOff() { m_com->send("out_mode_05 0"); }
 
-void Julabo::setTargetTemperature(float temp) {
+void Julabo::setTargetTemperature(float temp, bool critical) {
     std::string cmd = "out_sp_00";
     std::stringstream ss;
     ss << temp;
     cmd.append(" " + ss.str());
-    m_com->send(cmd);
+    m_com->send(cmd, critical);
 }
 
 float Julabo::getTargetTemperature() {

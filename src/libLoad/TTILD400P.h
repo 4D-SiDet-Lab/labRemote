@@ -1,11 +1,11 @@
 #ifndef TTILD400P_H
 #define TTILD400P_H
 
-//###############
-// TTILD400 PS
-// April 2019
-// Prologix GPIB Comm
-//###############
+// ###############
+//  TTILD400 PS
+//  April 2019
+//  Prologix GPIB Comm
+// ###############
 
 #include <chrono>
 #include <iostream>

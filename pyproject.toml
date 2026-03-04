@@ -1,8 +1,9 @@
 [build-system]
-requires = ["setuptools>=42", "wheel", "scikit-build==0.13.1", "cmake", "ninja", "setuptools_scm[toml]>=3.4"]
+requires = ["setuptools>=42", "wheel", "scikit-build", "cmake<4", "ninja", "setuptools_scm[toml]>=3.4"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
+local_scheme = "no-local-version"
 write_to = "src/labRemote/version.py"
 
 [tool.check-manifest]

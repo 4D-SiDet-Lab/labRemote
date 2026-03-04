@@ -44,14 +44,14 @@ class Julabo : public IChiller {
     //! Initialize the serial communication channel
     void init();
     //! Turn the chiller on
-    void turnOn();
+    void turnOn(bool critical = true);
     //! Turn the chiller off
     void turnOff();
     //! Set the target temperature of the chiller
     /**
      * \param temp The target temperature in Celsius
      */
-    void setTargetTemperature(float temp);
+    void setTargetTemperature(float temp, bool critical = true);
     //! Return the temperature that the chiller is set to in Celsius
     float getTargetTemperature();
     //! Return the current temperature of the chiller in Celsius

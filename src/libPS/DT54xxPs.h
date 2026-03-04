@@ -96,7 +96,7 @@ class DT54xxPs : public IPowerSupply {
      *
      * @param channel channel, if any
      */
-    virtual void turnOn(unsigned channel);
+    virtual void turnOn(unsigned channel, bool critical = true);
 
     /** \brief Turn off power supply
      *
@@ -114,7 +114,8 @@ class DT54xxPs : public IPowerSupply {
     /**
      * Calls `setCurrentProtect` with `cur` as the maximum level.
      */
-    virtual void setCurrentLevel(double cur, unsigned channel = 1);
+    virtual void setCurrentLevel(double cur, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 1);
 
     //! \brief Set current protection
@@ -127,7 +128,8 @@ class DT54xxPs : public IPowerSupply {
      * @param maxcur maximum current (absolute value) [A]
      * @param channel channel (if any)
      */
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 1);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 1,
+                                   bool critical = true);
 
     //! \brief Get current protection
     /**
@@ -152,7 +154,8 @@ class DT54xxPs : public IPowerSupply {
      * @param volt voltage [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageLevel(double volt, unsigned channel = 1);
+    virtual void setVoltageLevel(double volt, unsigned channel = 1,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 1);
 
     //! \brief Set voltage protection
@@ -160,7 +163,8 @@ class DT54xxPs : public IPowerSupply {
      * @param maxvolt maximum voltage (absolute value) [V]
      * @param channel channel (if any)
      */
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 1,
+                                   bool critical = true);
 
     //! \brief Get voltage protection
     /**
@@ -201,7 +205,8 @@ class DT54xxPs : public IPowerSupply {
      *
      * @param range to set
      */
-    void setIMonRange(IMonRange range = Low, unsigned channel = 1);
+    void setIMonRange(IMonRange range = Low, unsigned channel = 1,
+                      bool critical = true);
 
     /**
      * Get the current monitoring range
@@ -236,7 +241,7 @@ class DT54xxPs : public IPowerSupply {
      * @return The returned VAL value.
      */
     std::string command(const std::string& cmd, const std::string& par,
-                        const std::string& value = "");
+                        const std::string& value = "", bool critical = false);
 
     //! \brief Check that the input (voltage or current) has the right sign and
     //! convert to absolute

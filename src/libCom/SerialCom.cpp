@@ -189,7 +189,8 @@ void SerialCom::setDTR(bool on) {
                                  ": " + std::strerror(errno));
 }
 
-void SerialCom::send(const std::string &buf) {
+void SerialCom::send(const std::string &buf, bool critical) {
+    checkInterlock(critical);
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf.c_str(), buf.size());
 
@@ -198,7 +199,8 @@ void SerialCom::send(const std::string &buf) {
                                  std::strerror(errno));
 }
 
-void SerialCom::send(char *buf, size_t length) {
+void SerialCom::send(char *buf, size_t length, bool critical) {
+    checkInterlock(critical);
     ScopeLock lock(this);
     int n_write = ::write(m_dev, buf, length);
 
@@ -251,20 +253,20 @@ uint32_t SerialCom::receive(char *buf, size_t length) {
     return n_read;
 }
 
-std::string SerialCom::sendreceive(const std::string &cmd) {
+std::string SerialCom::sendreceive(const std::string &cmd, bool critical) {
     ScopeLock lock(this);
 
-    send(cmd);
+    send(cmd, critical);
     std::string ret = receive();
 
     return ret;
 }
 
 void SerialCom::sendreceive(char *wbuf, size_t wlength, char *rbuf,
-                            size_t rlength) {
+                            size_t rlength, bool critical) {
     ScopeLock lock(this);
 
-    send(wbuf, wlength);
+    send(wbuf, wlength, critical);
     receive(rbuf, rlength);
 }
 

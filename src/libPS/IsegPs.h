@@ -51,7 +51,7 @@ class IsegPs : public IPowerSupply {
      *
      * @param channel the channel to turn on
      */
-    virtual void turnOn(unsigned channel);
+    virtual void turnOn(unsigned channel, bool critical = true);
 
     /** Turn off specific channel
      *
@@ -72,9 +72,11 @@ class IsegPs : public IPowerSupply {
      * @{
      */
 
-    virtual void setCurrentLevel(double cur, unsigned channel = 0);
+    virtual void setCurrentLevel(double cur, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 0);
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 0);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getCurrentProtect(unsigned channel = 0);
     virtual double measureCurrent(unsigned channel = 0);
 
@@ -93,9 +95,11 @@ class IsegPs : public IPowerSupply {
      * @param volt the voltage to set
      * @param channel the channel to set the voltage
      */
-    virtual void setVoltageLevel(double volt, unsigned channel = 0);
+    virtual void setVoltageLevel(double volt, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 0);
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getVoltageProtect(unsigned channel = 0);
     virtual double measureVoltage(unsigned channel = 0);
 

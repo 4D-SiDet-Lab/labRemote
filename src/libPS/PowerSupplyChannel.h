@@ -60,7 +60,7 @@ class PowerSupplyChannel {
      *
      * Warning: Not all power supplies support per-channel on/off control.
      */
-    void turnOn();
+    void turnOn(bool critical = true);
 
     /** Turn off power supply
      *
@@ -89,12 +89,12 @@ class PowerSupplyChannel {
      * @param cur current [A]
      * @param rate absolute rate of current change [A/s]
      */
-    void rampCurrentLevel(double cur, double rate);
+    void rampCurrentLevel(double cur, double rate, bool critical = true);
 
     /** Set current of PS
      * @param cur current [A]
      */
-    void setCurrentLevel(double cur);
+    void setCurrentLevel(double cur, bool critical = true);
 
     /** Get current of PS
      * @return current level [A]
@@ -104,7 +104,7 @@ class PowerSupplyChannel {
     /** Set current protection
      * @param cur maximum current [A]
      */
-    void setCurrentProtect(double cur);
+    void setCurrentProtect(double cur, bool critical = true);
 
     /** \brief Get current protection [optional]
      * @return current, convert to [A]
@@ -131,12 +131,12 @@ class PowerSupplyChannel {
      * @param volt voltage [V]
      * @param rate absolute rate of voltage change [V/s]
      */
-    void rampVoltageLevel(double volt, double rate);
+    void rampVoltageLevel(double volt, double rate, bool critical = true);
 
     /** Set voltage of PS
      * @param volt voltage [V]
      */
-    void setVoltageLevel(double volt);
+    void setVoltageLevel(double volt, bool critical = true);
 
     /** Get voltage level of PS
      * @return voltage level [V]
@@ -146,7 +146,7 @@ class PowerSupplyChannel {
     /** Set voltage protection [optional]
      * @param volt maximum voltage [V]
      */
-    void setVoltageProtect(double volt);
+    void setVoltageProtect(double volt, bool critical = true);
 
     /** \brief Get voltage protection of PS.
      * @return voltage, convert to [V]

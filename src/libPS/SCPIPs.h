@@ -57,7 +57,7 @@ class SCPIPs : public IPowerSupply {
      *
      * @param channel ignored
      */
-    virtual void turnOn(unsigned channel);
+    virtual void turnOn(unsigned channel, bool critical = true);
 
     /** Turn off all channels
      *
@@ -80,9 +80,11 @@ class SCPIPs : public IPowerSupply {
      * @{
      */
 
-    virtual void setCurrentLevel(double cur, unsigned channel = 0);
+    virtual void setCurrentLevel(double cur, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getCurrentLevel(unsigned channel = 0);
-    virtual void setCurrentProtect(double maxcur, unsigned channel = 0);
+    virtual void setCurrentProtect(double maxcur, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getCurrentProtect(unsigned channel = 0);
     virtual double measureCurrent(unsigned channel = 0);
 
@@ -92,9 +94,11 @@ class SCPIPs : public IPowerSupply {
      * @{
      */
 
-    virtual void setVoltageLevel(double volt, unsigned channel = 0);
+    virtual void setVoltageLevel(double volt, unsigned channel = 0,
+                                 bool critical = true);
     virtual double getVoltageLevel(unsigned channel = 0);
-    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0);
+    virtual void setVoltageProtect(double maxvolt, unsigned channel = 0,
+                                   bool critical = true);
     virtual double getVoltageProtect(unsigned channel = 0);
     virtual double measureVoltage(unsigned channel = 0);
 
@@ -111,7 +115,7 @@ class SCPIPs : public IPowerSupply {
      *
      * \param cmd Power supply command to transmit.
      */
-    void send(const std::string& cmd);
+    void send(const std::string& cmd, bool critical = false);
 
     //! \brief Add channel set to power supply send
     /**
@@ -123,7 +127,7 @@ class SCPIPs : public IPowerSupply {
      * \param cmd Power supply command to transmit.
      * \param channel Target channel
      */
-    void send(const std::string& cmd, unsigned channel);
+    void send(const std::string& cmd, unsigned channel, bool critical = false);
 
     //\brief Send power supply command and return response.
     /**
@@ -133,7 +137,7 @@ class SCPIPs : public IPowerSupply {
      *
      * \return Parameter response.
      */
-    std::string sendreceive(const std::string& cmd);
+    std::string sendreceive(const std::string& cmd, bool critical = false);
 
     //! \brief Add channel set to power supply sendreceive
     /**
@@ -148,7 +152,8 @@ class SCPIPs : public IPowerSupply {
      *
      * \return Response for `cmd`
      */
-    std::string sendreceive(const std::string& cmd, unsigned channel);
+    std::string sendreceive(const std::string& cmd, unsigned channel,
+                            bool critical = false);
 
  private:
     /** PS limitations @{ */
