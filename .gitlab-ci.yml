@@ -5,33 +5,23 @@ stages:
   - deploy
 
 .base:
-  image: registry.cern.ch/docker.io/library/centos:7
+  image: gitlab-registry.cern.ch/linuxsupport/alma9-base:latest
   before_script:
-    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
-    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
-    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
-    - yum -y install epel-release
-    - yum -y update
-    - yum -y install make
+    - dnf install -y epel-release
+    - dnf update -y
+    - dnf install -y make
                      gcc
                      gcc-c++
                      autoconf
-                     cmake3
+                     cmake
                      json-devel
                      libusb-devel
                      python3-devel
     - gcc --version
-    - yum -y install centos-release-scl
-    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
-    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
-    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
-    - yum -y install devtoolset-9-gcc devtoolset-9-gcc-c++ devtoolset-9-binutils
-    - echo "source /opt/rh/devtoolset-9/enable" >> ~/.bashrc 
-    - source ~/.bashrc
-    - gcc --version
+    - cmake --version
 
 .cibuildwheel:
-  image: registry.cern.ch/docker.io/library/python:3.8
+  image: registry.cern.ch/docker.io/library/python:3.11
   stage: package
   # make a docker daemon available for cibuildwheel to use
   tags:
@@ -47,6 +37,7 @@ stages:
     DOCKER_TLS_CERTDIR: ""
     CIBW_ARCHS_LINUX: x86_64
     CIBW_ARCHS_MACOS: x86_64
+    CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
     GIT_SUBMODULE_STRATEGY: recursive
   script:
     - curl -sSL https://get.docker.com/ | sh
@@ -66,7 +57,7 @@ check_format:
     - run-clang-format -r ./src/ ./arduino/ --extensions c,h,cpp,hpp,cxx,hxx,ino
 
 check_json:
-  image: registry.cern.ch/docker.io/library/centos:7
+  image: gitlab-registry.cern.ch/linuxsupport/alma9-base:latest
   stage: check
   before_script:
           - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
@@ -115,10 +106,10 @@ build_pip-install:
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
   script:
-    - yum install -y git
+    - dnf install -y git
     - python3 -m venv myenv
     - source myenv/bin/activate
-    - pip install -U pip
+    - pip install -U pip setuptools setuptools-scm
     - pip install .
     - python3 -c "import labRemote"
     - python3 -c "import labRemote; testPS = labRemote.ps.AgilentPs('testPS'); testChannel = labRemote.ps.PowerSupplyChannel('testChannel', testPS, 123)"
@@ -192,13 +183,13 @@ package_image:
 #  variables:
 #    CIBW_BUILD: cp38-*
 #    CIBW_PLATFORM: linux
-#
+
 #package_linux_py39:
 #  extends: .cibuildwheel
 #  variables:
 #    CIBW_BUILD: cp39-*
 #    CIBW_PLATFORM: linux
-#
+
 #package_linux_py310:
 #  extends: .cibuildwheel
 #  variables:
@@ -235,6 +226,7 @@ package_image:
 #    CIBW_BUILD: cp310-*
 #    CIBW_PLATFORM: linux
 #
+
 package_sdist:
   image: registry.cern.ch/docker.io/library/python:3.8
   stage: package
@@ -247,7 +239,7 @@ package_sdist:
       - dist/
 
 build_doxygen:
-  image: quay.io/centos/centos:stream8
+  image: gitlab-registry.cern.ch/linuxsupport/alma9-base:latest
   stage: build
   variables:
     GIT_SUBMODULE_STRATEGY: recursive
@@ -259,7 +251,7 @@ build_doxygen:
     - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
     - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
     - dnf -y install dnf-plugins-core
-    - dnf -y config-manager --set-enabled powertools
+    - dnf -y config-manager --set-enabled crb
     - dnf -y install make
                      gcc
                      gcc-c++

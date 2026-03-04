@@ -3,6 +3,7 @@ requires = ["setuptools>=42", "wheel", "scikit-build", "cmake<4", "ninja", "setu
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
+local_scheme = "no-local-version"
 write_to = "src/labRemote/version.py"
 
 [tool.check-manifest]
