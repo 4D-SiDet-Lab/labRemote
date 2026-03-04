@@ -21,7 +21,7 @@ RUN dnf -y install epel-release && \
         swig \
         json-c-devel \
         python3-devel \
-        libftdi1-devel \
+        libftdi-devel \
         opencv-devel \
         libusb1-devel && \
     dnf clean all
