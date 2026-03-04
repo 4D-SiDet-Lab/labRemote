@@ -60,10 +60,7 @@ check_json:
   image: gitlab-registry.cern.ch/linuxsupport/alma9-base:latest
   stage: check
   before_script:
-          - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
-          - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
-          - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
-          - yum -y install yajl
+          - dnf install -y yajl
   script:
     - json_verify  < src/configs/input-hw.json
 
@@ -247,18 +244,15 @@ build_doxygen:
     paths:
       - build/doc/html
   script:
-    - sed -i s/mirror.centos.org/vault.centos.org/g /etc/yum.repos.d/*.repo
-    - sed -i s/^#.*baseurl=http/baseurl=http/g /etc/yum.repos.d/*.repo
-    - sed -i s/^mirrorlist=http/#mirrorlist=http/g /etc/yum.repos.d/*.repo
-    - dnf -y install dnf-plugins-core
-    - dnf -y config-manager --set-enabled crb
-    - dnf -y install make
+    - dnf install -y dnf-plugins-core
+    - dnf config-manager -y --set-enabled crb
+    - dnf install -y make
                      gcc
                      gcc-c++
                      autoconf
                      cmake
                      libarchive
-    - dnf -y install doxygen
+    - dnf install -y doxygen
     - sed -i '1 s/^#\(.*\)$/\1 {#mainpage}\n============/' README.md
     - mkdir build
     - cd build
