@@ -83,6 +83,8 @@ that the user is responsible for installing them on their system if required.
 One can also refer to the [.gitlab-ci.yml](.gitlab-ci.yml) file for a complete listing
 of installation and dependencies.
 
+Note that for libmpsse: you should follow [these](https://github.com/l29ah/libmpsse/blob/master/docs/INSTALL) install instructions, EXCEPT: (a) not install swig nor pythondev in the prereq list and (b) run $ ./configure --disable-python instead of simply ./configure
+
 <!---------------------------------------------------------------------------->
 <!---------------------------------------------------------------------------->
 <!---------------------------------------------------------------------------->
