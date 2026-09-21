@@ -38,6 +38,7 @@ const std::unordered_map<std::string, SerialCom::BaudRate>
                               {"B57600", SerialCom::BaudRate::Baud57600},
                               {"B115200", SerialCom::BaudRate::Baud115200},
                               {"B230400", SerialCom::BaudRate::Baud230400},
+#ifdef __linux__
                               {"B460800", SerialCom::BaudRate::Baud460800},
                               {"B500000", SerialCom::BaudRate::Baud500000},
                               {"B576000", SerialCom::BaudRate::Baud576000},
@@ -49,7 +50,9 @@ const std::unordered_map<std::string, SerialCom::BaudRate>
                               {"B2500000", SerialCom::BaudRate::Baud2500000},
                               {"B3000000", SerialCom::BaudRate::Baud3000000},
                               {"B3500000", SerialCom::BaudRate::Baud3500000},
-                              {"B4000000", SerialCom::BaudRate::Baud4000000}};
+                              {"B4000000", SerialCom::BaudRate::Baud4000000}
+#endif
+};
 
 const std::unordered_map<std::string, SerialCom::CharSize>
     SerialCom::mapCHARSIZE = {{"CS5", SerialCom::CharSize::CharSize5},

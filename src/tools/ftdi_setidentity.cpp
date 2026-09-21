@@ -1,5 +1,5 @@
+#include <ftdi.h>
 #include <getopt.h>
-#include <libftdi1/ftdi.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>

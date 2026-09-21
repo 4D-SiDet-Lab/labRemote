@@ -1,7 +1,7 @@
 // ftdi/usb
 #ifdef LIBUSB_ENABLED
-#include <libftdi1/ftdi.h>
-#include <libusb-1.0/libusb.h>
+#include <ftdi.h>
+#include <libusb.h>
 #endif
 
 // std/stl

@@ -39,10 +39,12 @@ int LXICom::tcp_connect() {
         throw std::runtime_error("LXICom::tcp_connect could not create socket");
     }
 
+#ifdef __linux__
     // timeout settings (linux-only)
     const int synRetries = 1;  // Send a total of 3 SYN packets => Timeout ~7s
     setsockopt(m_socket_desc, IPPROTO_TCP, TCP_SYNCNT, &synRetries,
                sizeof(synRetries));
+#endif
 
     // Connect
     if (connect(m_socket_desc, (struct sockaddr *)&m_server_addr,

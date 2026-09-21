@@ -45,6 +45,7 @@ class SerialCom : public ICom {
         Baud57600 = B57600,
         Baud115200 = B115200,
         Baud230400 = B230400,
+#ifdef __linux__
         Baud460800 = B460800,
         Baud500000 = B500000,
         Baud576000 = B576000,
@@ -57,6 +58,7 @@ class SerialCom : public ICom {
         Baud3000000 = B3000000,
         Baud3500000 = B3500000,
         Baud4000000 = B4000000
+#endif
     };
 
     /** Available character sizes */
