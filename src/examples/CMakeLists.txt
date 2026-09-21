@@ -70,9 +70,11 @@ target_sources(Si7021_example PRIVATE Si7021_example.cpp)
 target_link_libraries(Si7021_example PRIVATE Utils DevCom)
 
 # temp hum monitor
-add_executable(temp_hum_monitor_example)
-target_sources(temp_hum_monitor_example PRIVATE temp_hum_monitor_example.cpp)
-target_link_libraries(temp_hum_monitor_example PRIVATE Com DevCom EquipConf)
+if ( ${ENABLE_FTDI} )
+    add_executable(temp_hum_monitor_example)
+    target_sources(temp_hum_monitor_example PRIVATE temp_hum_monitor_example.cpp)
+    target_link_libraries(temp_hum_monitor_example PRIVATE Com DevCom EquipConf)
+endif()
 
 # tempsensor monitor
 if ( ${ENABLE_FTDI} )
