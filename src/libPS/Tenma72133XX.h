@@ -1,8 +1,7 @@
 #ifndef TENMA72133XX_H
 #define TENMA72133XX_H
 
-#include <bits/stdc++.h>
-
+#include <bitset>
 #include <chrono>
 #include <iomanip>
 #include <memory>
