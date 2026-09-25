@@ -42,7 +42,7 @@ void SHT85::read() {
 
 float SHT85::temperature() const { return m_temperature; }
 
-float SHT85::humidity() const { return m_humidity; }
+float SHT85::humidity() const { return m_humidity > 1.0 ? m_humidity : 1.0; }
 
 float SHT85::pressure() const {
     throw NotSupportedException("SHT85 does not have a pressure sensor");

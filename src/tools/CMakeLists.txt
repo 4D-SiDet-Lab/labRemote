@@ -32,6 +32,13 @@ target_link_libraries(powersupply PRIVATE Utils Com PS EquipConf)
 install(TARGETS powersupply)
 
 #
+# CAENSY5527_loop
+add_executable(CAENSY5527_loop)
+target_sources(CAENSY5527_loop PRIVATE CAENSY5527_loop.cpp)
+target_link_libraries(CAENSY5527_loop PRIVATE Utils Com PS EquipConf)
+install(TARGETS CAENSY5527_loop)
+
+#
 # meter
 add_executable(meter)
 target_sources(meter PRIVATE meter.cpp)
