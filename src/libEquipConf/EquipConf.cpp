@@ -167,8 +167,7 @@ std::shared_ptr<IPowerSupply> EquipConf::getPowerSupply(
             << "Requested device is missing communication configuration";
         return nullptr;
     }
-    if (reqPSConf["communication"]["protocol"] != "IPcustom")
-        ps->setCom(createCommunication(reqPSConf["communication"]));
+    ps->setCom(createCommunication(reqPSConf["communication"]));
 
     // Check
     ps->checkCompatibilityList();
