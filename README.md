@@ -1,5 +1,7 @@
 # Small library to control and read out lab equipment.
 
+Adapted from Berkeley Lab https://gitlab.cern.ch/berkeleylab/labRemote.
+
 <!---------------------------------------------------------------------------->
 <!------------------------- TABLE OF CONTENTS -------------------------------->
 <!---------------------------------------------------------------------------->
